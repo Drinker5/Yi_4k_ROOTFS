@@ -1,0 +1,2 @@
+bootcmd.sh text eol=lf
+test-host.sh text eol=lf
