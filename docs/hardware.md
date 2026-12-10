@@ -55,6 +55,30 @@ nm -u ambarella_udc.ko libcomposite.ko g_ether.ko
 
 ## Endpoints: двоичный драйвер YI и выводы из исходников
 
+Контрольные размеры структур **из DWARF поставляемого `g_ether.ko`** (`readelf --debug-dump=info`, поле `DW_AT_byte_size` у `DW_TAG_structure_type`), байт:
+
+| `module` | `usb_request` | `usb_ep` | `usb_gadget` | `usb_gadget_driver` | `usb_function` | `usb_configuration` | `usb_composite_dev` | `usb_composite_driver` |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 336 | 52 | 36 | 280 | 92 | 88 | 116 | 68 | 132 |
+
+У `ambarella_udc`, `libcomposite` и `g_mass_storage` секция `.debug_info` отсутствует. Размеры дают быструю проверку сборочных заголовков; одинаковый размер не исключает разных смещений полей или других расхождений ABI.
+
+**Стендовая проверка заголовков.** Из дерева DJI `e27b678e` с входным IKCONFIG от YI собран `drivers/usb/gadget/ether.o` с DWARF. Использован [kernel.org GCC 4.9.4 nolibc](https://mirrors.edge.kernel.org/pub/tools/crosstool/files/bin/x86_64/4.9.4/x86_64-gcc-4.9.4-nolibc-arm-linux-gnueabi.tar.xz) (SHA‑256 архива `df4bbafb808f6d55dbcb983904193a54a90825153a355e74717fff9a30161630` по `sha256sums.asc`), не оригинальный Linaro. На Ubuntu 22.04 для `cc1` понадобилась `libmpfr.so.4` (распакован Debian `libmpfr4_3.1.5-1_amd64.deb`, путь `usr/lib/x86_64-linux-gnu` включён в `LD_LIBRARY_PATH`); `HOSTCFLAGS=-fcommon` нужен для старого `dtc`. Команды в WSL2 (`src`, `out`, `repo` — абсолютные пути к DJI, пустому каталогу вывода и этому репозиторию):
+
+```bash
+export ARCH=arm CROSS_COMPILE=/path/to/gcc-4.9.4-nolibc/arm-linux-gnueabi/bin/arm-linux-gnueabi-
+cp rel.config "$out/.config"
+make -C "$src" O="$out" olddefconfig
+make -C "$src" O="$out" HOSTCFLAGS=-fcommon modules_prepare
+make -C "$src" O="$out" HOSTCFLAGS=-fcommon KCFLAGS=-g drivers/usb/gadget/ether.o
+# Python 3 с пакетом python3-pyelftools
+python3 "$repo/tools/build/compare_usb_layouts.py" \
+    "$repo/1.10.9/lib/modules/3.10.71/kernel/drivers/usb/gadget/g_ether.ko" \
+    "$out/drivers/usb/gadget/ether.o"
+```
+
+Для всех девяти структур совпали размер и расположение **163 членов**, включая имена и положения битовых полей. Проверка отклоняет файл без определений DWARF (проверено на `libcomposite.ko`). Получились `UTS_RELEASE="3.10.71"` и SHA‑256 `.config` `1371a54f3b8af6ae96542660de3febdaef4804ec91279b1c59c3fb6dd8c1a559`. `olddefconfig` дополнительно включил `CONFIG_ARM_ERRATA_754322=y`, `CONFIG_ARM_ERRATA_775420=y` и `CONFIG_RPMSG_TRANSFER=m`. Сверялись позиции членов, **не** сигнатуры функций/экспортов или все типы ядра. Это основание использовать заголовки для следующего стендового прототипа; загружаемый `.ko` не создавался.
+
 **По `ambarella_udc.ko`:** `strings` даёт `ep0-out` (одна из сторон управляющего EP0), `ep1in-bulk`…`ep15in-bulk` кроме **`ep4in-int`**, `ep1out-bulk`…`ep15out-bulk`. Это 15 кандидатов IN и 15 OUT сверх EP0, **не** 30 доказанно одновременных каналов. В `ambarella_udc_probe` инициализируется таблица из 32 записей (включая обе стороны EP0); предел профиля — High Speed (значение `3` на `0x27a4`, `USB_SPEED_HIGH` из Linux `include/uapi/linux/usb/ch9.h`), фактическую скорость измерить на хосте. В `ambarella_udc_ep_enable` (`0x7d4`, в т.ч. `0x83c`, `0x8c4`–`0x90c`, `0x984`–`0x990`) тип программируется из младших двух бит `bmAttributes`; из `wMaxPacketSize` берутся младшие 11 бит. Название `-bulk` не доказывает аппаратный запрет программирования другого типа, но и выставление типа не доказывает передачу или несколько транзакций за микрокадр.
 
 **Linux autoconfig:** [`epautoconf.c` в DJI](https://github.com/sin5678/DJI_Ambarella_Linux/blob/e27b678e50fcd5836c072365815288ae03e4d6e1/drivers/usb/gadget/epautoconf.c) учитывает направление и суффикс. Подтверждение для **целевого** `libcomposite.ko`: внутренний матчинг перед `usb_ep_autoconfig_ss` (`0x5a8`, проверка iso на `0x670`) при типе ISO для имени с суффиксом требует `s` в `-iso`; ветка `strcmp` на `0x61c` относится к interrupt, не ISO. В списке YI нет `-iso`, так что штатное автоназначение ISO на этом наборе имён не сработает. Заменой суффикса нельзя доказать работу ISO. У родственного DJI драйвера [другие имена, ISO IN DMA/IRQ и комментарий о суммарном IN FIFO `576 * 4` байт](https://github.com/sin5678/DJI_Ambarella_Linux/blob/e27b678e50fcd5836c072365815288ae03e4d6e1/drivers/usb/gadget/ambarella_udc.c); переносить этот лимит и поведение на YI как измеренные нельзя. Команды для сверки:
@@ -83,6 +107,8 @@ arm-linux-gnueabi-objdump -dr libcomposite.ko | less    # 0x5a8–0x894, usb_ep_
   | `0x5e5aa4` | `07 05 82 03 10 00 0f` | interrupt IN, 16 байт |
   | `0x5e5c1b` | `07 05 81 02 00 02 00` | bulk IN, 512 байт |
   | `0x5e5e53` | `07 05 81 02 40 00 00` | bulk IN, 64 байта |
+
+  В `v1.10.52` цепочка `bLength` от `0x5e5a20` до `0x5e5c22` разбирается как шаблон устройства `4255:00bf`: два интерфейса, по три записи формата кадра MJPEG (`0x07`) и frame-based H264 (`0x11`), поля размеров 848×480, 1280×720, 1920×1080 и интервал по умолчанию 333333 × 100 нс. **Это не измеренные режимы камеры:** в дескрипторе конфигурации `wTotalLength` равен нулю, поэтому эти байты не готовы к выдаче хосту без доработки во время исполнения. В сохранённых устройствах этого ПК `USB\VID_4255&PID_00BF*` не найден; реальная запись Files имеет другой ID (`070a:4026`).
 
 - **Статическая трассировка переключателя:** при базе RTOS `0xa0100000` (см. [заметки по разбору YI 4K](https://github.com/irungentoo/Xiaomi_Yi_4k_Camera/tree/master/firmware_unpacker)) таблица по смещению `0x46b57c` связывает строку `usb_mode` с `0xa01a8e88`. В той же таблице есть `rtmp_start` (`0x46b4d4`), для которого [публичный пример `autoexec.ash`](https://github.com/ddimensia/yi_4k_hacks/blob/e338086bc2505623addb76dd9e575881baaf4716/autoexec.ash#L22) использует семейство `t ants`; регистрация `ants` видна у `0xa01ace50`. Обработчик сопоставляет `msc`/`amage`/`uart`/`uvc` со значениями 0/1/2/3, записывает байт настройки по `+0x77` и вызывает `0xa018c6d8`. Этот вызов при определённых условиях уходит в запись данных настроек в раздел (индекс 9; цепочка `0xa018c630` → `0xa04a0a14` → `0xa04a006c`, где строка диагностики на смещении `0x52f3f0` называет `AmbaNFTL_Write`). Поэтому **считать переключение потенциально постоянным**, а извлечение microSD — недостаточным откатом. Ничего из этого на камере не вызывалось.
 
