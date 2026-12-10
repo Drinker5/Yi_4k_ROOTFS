@@ -1,6 +1,6 @@
 #!/bin/sh
 # One offline snapshot, on a dedicated card, with USB physically disconnected.
-# rcS may halt the camera if S99postboot returns failure.
+# Leave stock startup alone when the opt-in or snapshot fails.
 PATH=/bin:/usr/bin
 export PATH
 umask 077
@@ -12,6 +12,10 @@ awk '$1 == "c:" && $2 == "/tmp/SD0" && $3 == "ambafs" { found=1 }
      END { exit !found }' /proc/mounts || exit 0
 awk '$2 == "/tmp" && $3 == "tmpfs" { found=1 } END { exit !found }' /proc/mounts || exit 0
 [ -d "$request" ] && [ ! -L "$request" ] || exit 0
+# An empty directory is the opt-in, not just a directory with a familiar name.
+for entry in "$request"/* "$request"/.[!.]* "$request"/..?*; do
+    if [ -e "$entry" ] || [ -L "$entry" ]; then exit 0; fi
+done
 # Never resume or overwrite a previous snapshot (including an incomplete one).
 mkdir "$result" || exit 0
 

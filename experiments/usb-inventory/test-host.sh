@@ -30,6 +30,17 @@ echo 'a: /tmp/SD0 ambafs rw 0 0' > "$root/proc/mounts"
 start                          # wrong volume
 test ! -e "$request/result"
 mounts
+for name in other .hidden ..hidden; do
+    printf 'keep\n' > "$request/$name"
+    start
+    test ! -e "$request/result"
+    grep -Fxq keep "$request/$name"
+    mv "$request/$name" "$root/$name"
+done
+ln -s /absent "$request/.dangling"
+start
+test ! -e "$request/result"
+rm "$request/.dangling"
 ln -s /proc "$request/result"
 start                          # occupied destination
 test ! -e "$root/proc/incomplete.txt"
@@ -52,14 +63,14 @@ if grep -Eq 'unrelated|0x1234|0xabcd' "$report"; then exit 1; fi
 cp "$report" "$root/first-report"
 start
 cmp "$root/first-report" "$report"
-mv "$request/result" "$request/previous"
+mv "$request/result" "$root/previous"
 
 printf 'broken' > "$root/proc/config.gz"
 start                          # read/decompression failure
 test ! -e "$report"
 test -f "$request/result/incomplete.txt"
 test -z "$(find "$root/tmp" -maxdepth 1 -name 'yi-usb-config.*' -print)"
-mv "$request/result" "$request/interrupted"
+mv "$request/result" "$root/interrupted"
 rm "$root/proc/"{config.gz,modules}
 rm -r "$root/sys/class/udc/controller"
 start                          # optional kernel interfaces absent
@@ -67,7 +78,7 @@ grep -Fx 'config_sha256=unavailable' "$report"
 grep -Fx 'usb_modules=unavailable' "$report"
 grep -Fx 'snapshot=complete' "$report"
 
-mv "$request/result" "$request/last-good"
+mv "$request/result" "$root/last-good"
 mv "$root/bin/mv" "$root/bin/mv.off"
 start                          # final rename fails; no success filename
 test ! -e "$report"
