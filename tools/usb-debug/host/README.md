@@ -1,5 +1,20 @@
 # YID1 на Windows
 
+## USB RNDIS
+
+В режиме USB Ethernet вне Files и Live, с адресом ПК из `192.168.100.0/24` на адаптере YI:
+
+```powershell
+pwsh -NoProfile -File tools/usb-debug/host/check-camera.ps1
+# Убедиться, что USB direct route: True и camera = 192.168.100.1.
+py -3 -m pip install av==19.0.2
+py -3 tools/usb-debug/host/usb_preview.py
+```
+
+Второй скрипт запускает видоискатель, декодирует 60 кадров в памяти, останавливает запущенный им видоискатель и закрывает сеанс. Запись на карту не запускает. Видео с камеры доступно по `rtsp://192.168.100.1/live` во время работы видоискателя.
+
+## Диагностика YID1
+
 Из корня репозитория в PowerShell 5.1 или 7. Стенд не открывает COM, не устанавливает драйвер и не требует камеры:
 
 ```powershell
