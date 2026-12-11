@@ -15,6 +15,9 @@
 #include <unistd.h>
 
 static volatile sig_atomic_t interrupted;
+#ifdef YID_LIVE
+int request_live(int runtime, bool start);
+#endif
 static const char active_name[] = "active";
 static const char stop_name[] = "stop";
 
@@ -157,8 +160,17 @@ static int run_session(int runtime)
     if (active < 0)
         return fail("inactive-runtime");
     struct wifi_session session = {.runtime = runtime};
-    int rc = fstat(active, &session.active) == 0 && active_marker(&session.active)
-        ? serve_session(&session) : fail("inactive-runtime");
+    int rc;
+    if (fstat(active, &session.active) != 0 || !active_marker(&session.active))
+        rc = fail("inactive-runtime");
+#ifdef YID_LIVE
+    else if (strcmp(getenv("SSH_ORIGINAL_COMMAND"), "yid1"))
+        rc = session_active(&session) && !interrupted
+            ? request_live(runtime, !strcmp(getenv("SSH_ORIGINAL_COMMAND"), "live-start"))
+            : fail("inactive-runtime");
+#endif
+    else
+        rc = serve_session(&session);
     close(active);
     return rc;
 }
@@ -166,7 +178,11 @@ static int run_session(int runtime)
 int main(int argc, char **argv)
 {
     const char *cmd = getenv("SSH_ORIGINAL_COMMAND");
-    if (!cmd || strcmp(cmd, "yid1"))
+    if (!cmd || (strcmp(cmd, "yid1")
+#ifdef YID_LIVE
+                 && strcmp(cmd, "live-start") && strcmp(cmd, "live-stop")
+#endif
+                 ))
         return fail("expected-original-command-yid1");
     if (getenv("SSH_TTY") || isatty(STDIN_FILENO) || isatty(STDOUT_FILENO))
         return fail("pty-not-allowed");

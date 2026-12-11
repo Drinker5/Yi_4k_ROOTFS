@@ -2,12 +2,12 @@
 set -eu
 
 mode=usb
-if [ "$#" -eq 2 ] && [ "$1" = --wifi ]; then
-    mode=wifi
+if [ "$#" -eq 2 ] && { [ "$1" = --wifi ] || [ "$1" = --live ]; }; then
+    mode=${1#--}
     shift
 fi
 if [ "$#" -ne 1 ]; then
-    echo "usage: $0 [--wifi] OUTSIDE_REPO_OUTPUT_DIR" >&2
+    echo "usage: $0 [--wifi|--live] OUTSIDE_REPO_OUTPUT_DIR" >&2
     exit 2
 fi
 src=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
@@ -29,7 +29,9 @@ build() {
         -std=c99 -O2 -Wall -Wextra -Werror -pedantic -static -s \
         -Wl,--build-id=none "$@"
 }
-if [ "$mode" = wifi ]; then
+if [ "$mode" = live ]; then
+    build -DYID_LIVE "$src/live.c" "$src/wifi.c" "$src/transport.c" "$src/yid1.c" "$src/status.c" -o yi-live-session
+elif [ "$mode" = wifi ]; then
     build "$src/wifi.c" "$src/transport.c" "$src/yid1.c" "$src/status.c" -o yi-wifi-session
 else
     build "$src/camera.c" "$src/gate.c" -o yi-usb-debug-camera-blocked

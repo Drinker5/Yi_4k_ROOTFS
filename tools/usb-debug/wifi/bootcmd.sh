@@ -41,6 +41,7 @@
     finish() {
         if [ -n "$runtime" ]; then
             rm -f "$runtime/active" "$runtime/stop" "$runtime/listener.pid" \
+                "$runtime/live.conf" "$runtime/live.stop" \
                 "$runtime/authorized_keys" "$runtime/host-key" "$runtime/dropbear" \
                 "$runtime/yi-wifi-session" "$runtime/yi-wifi-supervise"
             rmdir "$runtime"

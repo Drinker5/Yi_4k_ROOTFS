@@ -112,6 +112,22 @@ def verify_ingress(peer_cmd, peer_pid):
 
 def exercise(args):
     run("mount", "-t", "tmpfs", "-o", "mode=1777", "tmpfs", RAM)
+    if args.live:
+        # A private overlay shadows the notifier, never executing the real one.
+        upper = RAM / "mock-bin"
+        work = RAM / "overlay-work"
+        upper.mkdir()
+        work.mkdir()
+        notifier = upper / "SendToRTOS"
+        notifier.write_text('#!/bin/sh\nset -eu\n[ "$#" = 2 ] && [ "$1" = rtmp ] || exit 9\n'
+                            'echo "$2" >> /tmp/events\n'
+                            'case "$2" in\n'
+                            '1) touch /tmp/network.active ;;\n'
+                            '7) rm /tmp/network.active ;;\n'
+                            '*) exit 10 ;;\nesac\n')
+        notifier.chmod(0o755)
+        run("mount", "-t", "overlay", "overlay", "-o",
+            f"lowerdir=/usr/bin,upperdir={upper},workdir={work}", "/usr/bin")
     run("ip", "link", "set", "lo", "up")
     with subprocess.Popen(["unshare", "--net", "--", "sleep", "180"]) as peer:
         try:
@@ -221,6 +237,41 @@ def test_bundle(args, peer_cmd, peer_pid, report_log):
     rejected(["-R", "23000:127.0.0.1:22", "-o", "ExitOnForwardFailure=yes"])
     rejected(["-s"], command="sftp")
 
+    if args.live:
+        def action(command, expected):
+            result = run(*ssh, "-i", client_key, f"root@{ADDR}", command,
+                         input=b"", capture_output=True, check=False)
+            assert result.returncode == expected, (command, result)
+
+        config = RAM / "rtmp_info.conf"
+        marker = RAM / "network.active"
+        events = RAM / "events"
+        action("live-stop", 3)
+        rejected([], command="live-start extra")
+        marker.touch()
+        action("live-start", 3)
+        marker.unlink()
+        config.write_text("foreign")
+        action("live-start", 3)
+        assert config.read_text() == "foreign" and not events.exists()
+        config.unlink()
+        action("live-start", 0)
+        assert events.read_text() == "1\n" and marker.exists()
+        assert "<rtmpurl>rtmp://192.168.100.7:1935/live/camera</rtmpurl>" in config.read_text()
+        assert "<resolution>1080p</resolution>" in config.read_text()
+        action("live-start", 3)
+        config.rename(RAM / "original")
+        config.write_bytes((RAM / "original").read_bytes())
+        action("live-stop", 3)
+        (RAM / "original").replace(config)
+        action("live-stop", 0)
+        action("live-stop", 3)
+        assert events.read_text() == "1\n7\n" and not marker.exists()
+        print("PASS: fixed live-start/stop via SSH, mock events 1,7 once; foreign Live preserved")
+    else:
+        rejected([], command="live-start")
+        rejected([], command="live-stop")
+
     argv = [*ssh, "-i", client_key, f"root@{ADDR}", "yid1"]
     with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as client:
         assert exchange(client, "ping") == "pong"
@@ -292,7 +343,10 @@ if __name__ == "__main__":
     parser.add_argument("--qemu", type=lambda path: str(Path(path).resolve()))
     parser.add_argument("--rootfs", type=lambda path: str(Path(path).resolve()))
     parser.add_argument("--rndis", action="store_true")
+    parser.add_argument("--live", action="store_true")
     config = parser.parse_args()
+    if config.live and (not config.rndis or not config.qemu):
+        parser.error("--live requires --rndis and ARM QEMU")
     LINK = "usb0" if config.rndis else "wlan0"
     if config.rndis:
         ADDR, PEER = "192.168.100.1", "192.168.100.7"
