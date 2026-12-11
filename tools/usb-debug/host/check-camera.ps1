@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $station = '192.168.0.20'
 $usb = '192.168.100.1'
 function Get-Live {
-    @(Get-NetTCPConnection -RemoteAddress $station -LocalPort 1935 -State Established `
+    @(Get-NetTCPConnection -RemoteAddress $station,$usb -LocalPort 1935 -State Established `
         -ErrorAction SilentlyContinue).Count -gt 0
 }
 function Read-Settings([string]$Address) {

@@ -45,6 +45,18 @@ py -3 -B tools/usb-debug/host/usb_webcam.py
 
 Выберите **OBS Virtual Camera** в приложении видеосвязи. Остановка — Ctrl+C, ограниченный сеанс — `--seconds 35`. Скрипт передаёт видео по RTSP/TCP, не пишет кадры на диск. Штатный `/live` в опыте 11 не содержал аудиодорожки. Для проверки в другом окне запустите `py -3 -B tools/usb-debug/host/check-webcam.py` и смените сцену в течение трёх секунд. Среднее изменение блоков — ориентир, не замена визуальной проверке.
 
+### Live через USB с аудиодорожкой
+
+Проверено при активном RNDIS и включённом Wi-Fi камеры. Для ПК `192.168.100.7` локальный `E:\Devices\yi-camera\usb-live-qr.html` позволяет выбрать 720p или 1080p. После запуска MediaMTX и сканирования через Live убедитесь в направлении входящего соединения: камера `192.168.100.1` → адрес ПК на RNDIS. Если адрес ПК сменился, потребуется новый QR.
+
+```powershell
+Get-NetTCPConnection -LocalPort 1935 -State Established | Select-Object RemoteAddress,LocalAddress
+py -3 -B tools/usb-debug/host/check-live.py
+py -3 -B tools/usb-debug/host/usb_webcam.py --live
+```
+
+Для просмотра со звуком в VLC: Ctrl+N → `rtsp://127.0.0.1:8554/live/camera`. Мост `--live` передаёт только видео в OBS Virtual Camera; Ctrl+C закрывает мост, сам Live остановите на камере.
+
 ## Диагностика YID1
 
 Из корня репозитория в PowerShell 5.1 или 7. Стенд не открывает COM, не устанавливает драйвер и не требует камеры:
