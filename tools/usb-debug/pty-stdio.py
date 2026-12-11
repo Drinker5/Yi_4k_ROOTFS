@@ -5,6 +5,7 @@ import os
 import selectors
 import subprocess
 import sys
+import time
 import tty
 
 
@@ -28,20 +29,31 @@ def bridge(command):
             stdout=sys.stderr,
         )
         try:
+            input_fd = sys.stdin.fileno()
+            output_fd = sys.stdout.fileno()
             with selectors.DefaultSelector() as selector:
-                selector.register(master, selectors.EVENT_READ, sys.stdout.fileno())
-                selector.register(sys.stdin.fileno(), selectors.EVENT_READ, master)
+                selector.register(master, selectors.EVENT_READ, output_fd)
+                selector.register(input_fd, selectors.EVENT_READ, master)
+                input_closed_at = None
                 while True:
                     events = selector.select(timeout=0.1)
                     for key, _ in events:
-                        if not forward(key.fd, key.data):
-                            return 0
+                        if forward(key.fd, key.data):
+                            continue
+                        if key.fd != input_fd:
+                            raise OSError("PTY closed before the responder exited")
+                        selector.unregister(input_fd)
+                        input_closed_at = time.monotonic()
                     if child.poll() is not None:
                         # The slave stays open here so output queued by stop survives exit.
-                        selector.unregister(sys.stdin.fileno())
+                        if input_closed_at is None:
+                            selector.unregister(input_fd)
                         while selector.select(timeout=0):
-                            forward(master, sys.stdout.fileno())
+                            forward(master, output_fd)
                         return child.returncode
+                    if input_closed_at is not None and time.monotonic() - input_closed_at >= 2:
+                        print("Responder did not exit after input closed", file=sys.stderr)
+                        return 1
         finally:
             if child.poll() is None:
                 child.terminate()
