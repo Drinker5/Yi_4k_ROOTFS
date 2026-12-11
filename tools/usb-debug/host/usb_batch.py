@@ -46,7 +46,7 @@ class Session:
                 self.camera = None
                 if attempt:
                     raise
-                if number not in (1, 5, 13):
+                if number not in (1, 5, 9, 13):
                     try:
                         self.connect()
                     except (OSError, ValueError, RuntimeError) as reconnect:
@@ -85,6 +85,7 @@ class Session:
     def exercise(self, args):
         with ExitStack() as restore:
             self.expect("app_status", "idle")
+            changes = []
             for key in ("iso", "ev", "wb"):
                 value = getattr(args, key)
                 if value is None:
@@ -94,9 +95,18 @@ class Session:
                 if not isinstance(original, str) or not original:
                     raise RuntimeError(f"missing original {field}")
                 if original != value:
-                    print(field, "original", original, flush=True)
-                    restore.callback(self.set_verified, field, original)
-                    self.set_verified(field, value)
+                    caps = self.request(9, param=field)
+                    options = caps.get("options")
+                    if (caps["rval"] or caps.get("param") != field or
+                            caps.get("permission") != "settable" or not isinstance(options, list)
+                            or value not in options or original not in options):
+                        raise RuntimeError(f"{field}: cannot verify {original} → {value} → "
+                                           f"{original}; options={options}")
+                    changes.append((field, original, value))
+            for field, original, value in changes:
+                print(field, "original", original, flush=True)
+                restore.callback(self.set_verified, field, original)
+                self.set_verified(field, value)
             if args.photo:
                 self.events.clear()
                 self.checked(PHOTO, param="precise quality;off")
@@ -124,7 +134,7 @@ class Session:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--iso", choices="auto 100 200 400 800 1600 6400".split())
+    parser.add_argument("--iso", choices="auto 100 200 400 800 1600 3200 6400".split())
     parser.add_argument("--ev", choices="-2.0 -1.5 -1.0 -0.5 0 +0.5 +1.0 +1.5 +2.0".split())
     parser.add_argument("--wb", choices="auto native 3000k 5500k 6500k".split())
     parser.add_argument("--photo", action="store_true")
