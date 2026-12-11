@@ -1,0 +1,46 @@
+# YID1 на Windows
+
+Из корня репозитория в PowerShell 5.1 или 7. Стенд не открывает COM, не устанавливает драйвер и не требует камеры:
+
+```powershell
+$h = '.\tools\usb-debug\host'
+$run = Join-Path $env:TEMP ('yid-' + [guid]::NewGuid().ToString('N'))
+& "$h\test-host.ps1" -Results $run
+Get-Content "$run\session.jsonl" | ConvertFrom-Json | Where-Object event -eq ok |
+    Format-Table command,id,responseId,payload
+```
+
+Это **один** сеанс CLI `ping → status → stop` с ответами `pong`, `kernel=bench;modules=none`, `stopping` из имитатора. В тесте в поток добавляются старые, слишком длинные и не-ASCII строки. Отдельные запуски на том же имени канала проверяют неизвестную команду, истечение общего срока на фоне потока чужих ответов, закрытие в середине ответа и повторное подключение. Клиент не повторяет команды автоматически (при потере ответа результат `stop` неизвестен).
+
+**Интерфейс для сквозного стенда:** поднять локальный сервер именованного канала `\\.\pipe\yid-test-arm` (байтовый, duplex, один экземпляр); реле должно пересылать байты канала в диагностический PTY и обратно без эха, преобразования строк и диагностических сообщений в этом потоке. Пример создания сервера: `[IO.Pipes.NamedPipeServerStream]::new('yid-test-arm',[IO.Pipes.PipeDirection]::InOut)` и `.WaitForConnection()`; после EOF закрыть канал. Клиент не запускает процессы на другой стороне. Команда из другой PowerShell:
+
+```powershell
+& .\tools\usb-debug\host\yid-client.ps1 -TestPipe yid-test-arm -Command ping,status,stop -TimeoutMs 3000 -OutFile .\arm-session.jsonl
+$LASTEXITCODE
+```
+
+**PnP до и после будущей допущенной пробы** (только чтение; полные InstanceId оставить локально, перед публикацией удалить серийные номера):
+
+```powershell
+$h = '.\tools\usb-debug\host'
+& "$h\get-yid-pnp.ps1" | Out-File .\before.json -Encoding utf8 -NoClobber
+# После подключения, только при отдельном допуске:
+& "$h\get-yid-pnp.ps1" | Out-File .\after.json -Encoding utf8 -NoClobber
+$before = Get-Content .\before.json -Raw | ConvertFrom-Json
+$after = Get-Content .\after.json -Raw | ConvertFrom-Json
+$after.devices | Where-Object { $_.instanceId -notin $before.devices.instanceId -or $_.class -eq 'Ports' } |
+    Format-List instanceId,hardwareIds,compatibleIds,status,problemCode,portName,service,inf,provider,version
+$after.serialPorts
+```
+
+Снимок охватывает все присутствующие `USB\*` и класс `Ports`, не только ожидаемый VID/PID. Нет идентифицированного порта камеры — сохранить снимок, **не подбирать COM и не менять драйвер**. На этом ПК 2026-12-11 07:11:54 UTC присутствовали 16 узлов выборки, класс Ports — 0, имён COM — 0, `USB\VID_0525&PID_A4A7*` — 0. Это исходное состояние без аппаратной пробы, а не проверка драйвера YI.
+
+**Только для будущего допущенного пробного сеанса**, после ручного сопоставления устройства с PnP. `$port` — конкретное имя из снимка, не автоматический выбор первого COM:
+
+```powershell
+$port = Read-Host 'Подтверждённый COM камеры'
+& "$h\yid-client.ps1" -Port $port -Command ping,status,stop -TimeoutMs 3000 -OutFile .\camera-session.jsonl
+$LASTEXITCODE
+```
+
+Параметр `-Command` — массив: примеры запускаются **внутри** PowerShell, а не как список через `powershell.exe -File` из cmd. Захват создаётся исключительно новым файлом на ПК до открытия транспорта; данные в JSONL сбрасываются после каждой записи. `attempt` — начало попытки, а не доказательство доставки; `stale` — чужой ID; `ok` — текущий ID. При первом терминальном отказе серия останавливается. Коды клиента: `0` успех, `2` `unknown-command` или другой `device-error` (см. `code`), `3` `timeout`, `4` `transport-error` (в т.ч. порт не открылся, EOF). Ошибка аргументов/файла — ошибка PowerShell до обмена. Предел относится к каждой операции запрос/ответ, включая первое открытие, а не к загрузке PowerShell, компиляции типа или диску. Молчание драйвера до дедлайна — тайм-аут, только наблюдаемые EOF/ошибка транспорта считаются обрывом. После обрыва открыть новый сеанс с новым файлом.
