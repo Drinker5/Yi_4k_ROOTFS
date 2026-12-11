@@ -14,6 +14,8 @@ import uuid
 
 
 ADDR = "192.168.244.17"
+PEER = "192.168.244.18"
+REPORT_TOKEN = "001122334455aaff"
 RAM = Path("/tmp")
 BUNDLE = RAM / "SD0/yi-wifi-debug"
 LOCK = RAM / "yi-wifi-debug.lock"
@@ -88,10 +90,22 @@ def exercise(args):
             run("ip", "addr", "add", f"{ADDR}/24", "dev", "wlan0")
             run("ip", "link", "set", "wlan0", "up")
             run(*peer_cmd, "ip", "link", "set", "lo", "up")
-            run(*peer_cmd, "ip", "addr", "add", "192.168.244.18/24", "dev", "client0")
+            run(*peer_cmd, "ip", "addr", "add", f"{PEER}/24", "dev", "client0")
             run(*peer_cmd, "ip", "link", "set", "client0", "up")
             try:
-                test_bundle(args, peer_cmd)
+                report_log = RAM / "startup.log"
+                reporter = Path(__file__).with_name("read-start-report.py")
+                with subprocess.Popen(
+                    [*peer_cmd, "python3", reporter, "--bind", PEER, "--camera", ADDR,
+                     "--token", REPORT_TOKEN, "--seconds", "60", "--out", report_log],
+                    stdout=subprocess.PIPE,
+                ) as receiver:
+                    try:
+                        until(report_log.is_file, "report receiver did not start")
+                        test_bundle(args, peer_cmd, report_log)
+                    finally:
+                        if receiver.poll() is None:
+                            receiver.kill()
             except Exception:
                 log = RAM / "dropbear-test.log"
                 if log.is_file():
@@ -101,7 +115,7 @@ def exercise(args):
             peer.kill()
 
 
-def test_bundle(args, peer_cmd):
+def test_bundle(args, peer_cmd, report_log):
     BUNDLE.mkdir(parents=True)
     client_key = RAM / "client-key"
     wrong_key = RAM / "wrong-key"
@@ -117,6 +131,7 @@ def test_bundle(args, peer_cmd):
     wrong_public = wrong_key.with_suffix(".pub").read_text(encoding="ascii")
     wrong_hosts.write_text(f"[{ADDR}]:22222 {wrong_public}", encoding="ascii")
     (BUNDLE / "listen-ip").write_text(f"{ADDR}\n", encoding="ascii")
+    (BUNDLE / "report-to").write_text(f"{PEER} {REPORT_TOKEN}\n", encoding="ascii")
     (BUNDLE / "client.pub").write_bytes(client_key.with_suffix(".pub").read_bytes())
 
     qemu = [args.qemu, "-cpu", "cortex-a9", "-r", "3.10.71"] if args.qemu else []
@@ -147,6 +162,7 @@ def test_bundle(args, peer_cmd):
     run(*shell, *boot)
     time.sleep(0.2)
     assert not LOCK.exists() and not listeners(), "started without opt-in"
+    assert not report_log.read_bytes(), "reported without opt-in"
     (BUNDLE / "enable").touch()
     before = capture_files()
     run(*shell, *boot)
@@ -207,6 +223,16 @@ def test_bundle(args, peer_cmd):
     assert not listeners() and not runtime[0].exists(), "listener or key directory left over"
     assert capture_files() == before, "SD fixture changed"
 
+    def report_stages():
+        return {line.split()[-1] for line in report_log.read_text().splitlines()}
+
+    expected = {"bootcmd-entered", "invoking-supervisor", "lock-failed", "listener-exit-0"}
+    until(lambda: expected <= report_stages(), "missing startup or stop report")
+    (BUNDLE / "listen-ip").write_text("0.0.0.0\n", encoding="ascii")
+    run(*shell, *boot)
+    until(lambda: "supervisor-config-rejected" in report_stages(), "missing rejected config report")
+    assert not listeners() and not LOCK.exists(), "invalid configuration left a listener or lock"
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -218,4 +244,4 @@ if __name__ == "__main__":
     if os.getuid() != 0 or os.getpid() != 1 or bool(config.qemu) != bool(config.rootfs):
         parser.error("run as PID 1 via root unshare --mount --net --pid --fork --mount-proc; use both --qemu and --rootfs for ARM")
     exercise(config)
-    print("PASS: Wi-Fi-only bind, key-only forced command, reconnect, stop and clean return")
+    print("PASS: Wi-Fi-only bind, key-only forced command, reconnect, stop, and startup reports")

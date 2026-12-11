@@ -17,6 +17,7 @@
 #include <unistd.h>
 
 enum { WIFI_WAIT_SECONDS = 60, LISTEN_SECONDS = 300 };
+enum { START_CONFIG = 64, START_WIFI_TIMEOUT = 69, START_LOCAL = 70 };
 static const char wifi[] = "wlan0";
 static volatile sig_atomic_t stopping;
 
@@ -112,27 +113,27 @@ int main(int argc, char **argv)
 {
     struct in_addr address;
     if (argc != 3 || !private_address(argv[2], &address))
-        return 2;
+        return START_CONFIG;
     const char prefix[] = "/tmp/yi-wifi-debug.";
     const char *runtime = argv[1];
     if (strncmp(runtime, prefix, sizeof prefix - 1) != 0)
-        return 2;
+        return START_CONFIG;
     const char *suffix = runtime + sizeof prefix - 1;
     if (strlen(suffix) != 8 || strspn(suffix,
             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != 8)
-        return 2;
+        return START_CONFIG;
     struct stat mode;
     struct statfs fs;
     if (geteuid() != 0 || lstat(runtime, &mode) != 0 || !S_ISDIR(mode.st_mode) ||
         mode.st_uid != 0 || (mode.st_mode & 0777) != 0700 || chdir(runtime) != 0 ||
         statfs(".", &fs) != 0 || fs.f_type != TMPFS_MAGIC)
-        return 2;
+        return START_CONFIG;
 
     struct sigaction action = {.sa_handler = on_signal};
     sigemptyset(&action.sa_mask);
     if (sigaction(SIGTERM, &action, NULL) != 0 || sigaction(SIGHUP, &action, NULL) != 0 ||
         sigaction(SIGINT, &action, NULL) != 0)
-        return 1;
+        return START_LOCAL;
     char endpoint[22], command[96];
     snprintf(endpoint, sizeof endpoint, "%s:22222", argv[2]);
     snprintf(command, sizeof command, "%s/yi-wifi-session %s", runtime, runtime);
@@ -140,14 +141,14 @@ int main(int argc, char **argv)
     long start = now();
     while (!stopping && !wifi_has_address(address)) {
         if (expired(start, WIFI_WAIT_SECONDS))
-            return 1;
+            return START_WIFI_TIMEOUT;
         pause_short();
     }
     if (stopping)
-        return 1;
+        return START_LOCAL;
     int active = open("active", O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC, 0600);
     if (active < 0)
-        return 1;
+        return START_LOCAL;
     close(active);
 
     pid_t listener = fork();
@@ -158,7 +159,7 @@ int main(int argc, char **argv)
               (char *)NULL);
         _exit(127);
     }
-    int result = listener < 0 ? 1 : supervise(listener);
+    int result = listener < 0 ? START_LOCAL : supervise(listener);
     unlink("active");
     return result;
 }
