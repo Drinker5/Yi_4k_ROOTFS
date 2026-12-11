@@ -26,7 +26,8 @@
     send_report() {
         [ -n "$report_url" ] || return 0
         attempt=0
-        while [ "$attempt" -lt 30 ]; do
+        # Keep retrying for the full three-minute Station startup window.
+        while [ "$attempt" -lt 90 ]; do
             wget -q -Y off -T 2 -O /dev/null "$report_url/$1" && return 0
             attempt=$((attempt + 1))
             sleep 2
@@ -98,6 +99,11 @@
         64) stage=supervisor-config-rejected ;;
         69) stage=wifi-address-timeout ;;
         70) stage=supervisor-setup-failed ;;
+        71) stage=dropbear-host-key-failed ;;
+        72) stage=dropbear-interface-bind-failed ;;
+        73) stage=dropbear-listen-failed ;;
+        74) stage=dropbear-crypto-init-failed ;;
+        75) stage=dropbear-startup-crash ;;
         127) stage=dropbear-exec-failed ;;
         *) stage=listener-exit-$result ;;
     esac

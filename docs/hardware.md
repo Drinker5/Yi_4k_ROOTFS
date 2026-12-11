@@ -98,6 +98,16 @@ arm-linux-gnueabi-objdump -dr libcomposite.ko | less    # 0x5a8–0x894, usb_ep_
 - [`rtmp.sh`](../1.10.9/usr/local/share/script/rtmp.sh#L54) разбирает `+sta`/`+ap` и `+usb`/`-usb`; последние могут отдельно вызвать USB start/stop на основании **начального** состояния `usb0`. [`usb_ether.sh stop`](../1.10.9/usr/local/share/script/usb_ether.sh#L59) опускает `usb0` и удаляет `g_ether`, но не восстанавливает прежний режим PHY. [`wifi_stop.sh:60`](../1.10.9/usr/local/share/script/wifi_stop.sh#L58) содержит `"yes"]` без пробела перед `]`, поэтому на ветку остановки `g_ether` не полагаться. [`rtmp.stop.sh`](../1.10.9/usr/local/share/script/rtmp.stop.sh) может сохранить существовавшую сеть. Для эксперимента начинать с чистого холодного старта и не полагаться на переход из активного Live, снятие питания USB или one-line `rmmod` для восстановления Files.
 - На `Z16V13L` подтверждён RTMP **по Wi‑Fi** при подключённом USB и `ETHER_MODE=yes`, `ETHER_KEEP_WIFI=yes`: сперва Live по `+sta`, потом кабель. Windows в этой записи не показала RNDIS. Автор [обсуждает RNDIS](https://dashcamtalk.com/forum/threads/yi-4k-z16vxxl-custom-firmware-and-more-update-20-12-20-release-1-10-52-ethernet-over-usb.35439/); даже успешный RTMP по `usb0` был бы USB-сетью, не UVC. Видео/звук из RTOS для Linux: [`S50service`](../1.10.9/etc/init.d/S50service) запускает `AmbaNetFifoDaemon`; `strings 1.10.9/usr/bin/liveMediaServer` показывает `AmbaNetFifo_GetMediaStreamIDList`, `AmbaVideoStreamSource`, `AmbaAudioStreamSource`, `H264` и `AAC`. Это указатели на кодированный поток; не доказательство наличия сырого кадра или PCM, пригодных для USB и доступных в нужном режиме.
 
+## Диагностика по SSH
+
+[SSH по Wi‑Fi](../tools/usb-debug/wifi/README.md#результат-на-камере) подтверждён
+на `Z16V13L` в Station. Через него прочитаны версия ядра, загруженные USB-модули
+и состояние UDC. Dropbear слушает точный IPv4 и фильтрует вход по `wlan0` через
+`SO_ATTACH_FILTER`: в ядре камеры `CONFIG_NETDEVICES` отключён, поэтому
+`SO_BINDTODEVICE` недоступен. Команды `status` и `usb` читают телеметрию,
+не меняя режим USB. Сохранение SSH при подключении кабеля или переключении
+в UVC ещё не измерялось.
+
 ## Дополнительная ветка: UVC в RTOS, не в Linux gadget
 
 - **Данные в обоих `_part_lrtos.a9s`**, даже несмотря на разные хеши разделов: `USB_MODE_UVC Detect Start/Stop`, `rec_connected_cam_uvc_start`, `AppUvcd_PushVideoFrame`, `uvcd_send_h264_frame`, `USB_UVC ... AmbaUSB_System_ClassHook`, подсказка `usb_mode [msc/amage/uart/uvc]`. Шаблоны VideoControl/VideoStreaming (`bInterfaceClass=0x0e`) содержат interrupt IN `0x82` и bulk IN `0x81`, варианты bulk max packet 512/64 байта. В этих шаблонах два видеоинтерфейса, UAC в них нет. Маркеры форматов — MJPEG и в части шаблонов GUID H264; не утверждение о формате, который выберет Windows, или даже о том, какой шаблон реально выставляется. Пример семибайтовых дескрипторов с офсетами официального и кастомного разделов (не адресами в памяти):

@@ -8,6 +8,7 @@ from pathlib import Path
 import select
 import shlex
 import shutil
+import socket
 import subprocess
 import time
 import uuid
@@ -42,8 +43,7 @@ def install(source, name, prefix):
         # Test-only entry point to emulate exec of an ARM binary inside the
         # running stack without registering binfmt on the host.
         command = shlex.join([*prefix, source])
-        log = " 2>>/tmp/dropbear-test.log" if name == "dropbear" else ""
-        target.write_text(f'#!/bin/sh\nexec {command} "$@"{log}\n', encoding="ascii")
+        target.write_text(f'#!/bin/sh\nexec {command} "$@"\n', encoding="ascii")
     else:
         shutil.copyfile(source, target)
 
@@ -76,6 +76,40 @@ def exchange(client, command):
     raise AssertionError(f"no response to {command} (exit={client.poll()})")
 
 
+def verify_ingress(peer_cmd, peer_pid):
+    # Route packets for the same destination address over another link.
+    run("ip", "link", "add", "other0", "type", "veth", "peer", "name", "client1")
+    run("ip", "link", "set", "client1", "netns", str(peer_pid))
+    run("ip", "addr", "add", "192.168.245.17/24", "dev", "other0")
+    run("ip", "link", "set", "other0", "up")
+    run(*peer_cmd, "ip", "addr", "add", "192.168.245.18/24", "dev", "client1")
+    run(*peer_cmd, "ip", "link", "set", "client1", "up")
+    route = [*peer_cmd, "ip", "route", "add", f"{ADDR}/32", "via", "192.168.245.17", "dev", "client1"]
+    run(*route)
+    try:
+        # An unfiltered listener on the same address confirms this route works.
+        with socket.socket() as control:
+            control.bind((ADDR, 0))
+            control.listen()
+            run(*peer_cmd, "python3", "-c", (
+                "import socket, sys\n"
+                "with socket.create_connection((sys.argv[1], int(sys.argv[2])), 2):\n"
+                "    pass"
+            ), ADDR, str(control.getsockname()[1]))
+            run(*peer_cmd, "python3", "-c", (
+                "import socket, sys\n"
+                "try:\n"
+                "    socket.create_connection((sys.argv[1], 22222), 1).close()\n"
+                "except TimeoutError:\n"
+                "    pass\n"
+                "else:\n"
+                "    raise SystemExit('Dropbear accepted traffic from the wrong interface')"
+            ), ADDR)
+    finally:
+        run(*peer_cmd, "ip", "route", "del", f"{ADDR}/32", "via", "192.168.245.17", "dev", "client1")
+    print("PASS: alternate link reaches unfiltered control; SSH drops traffic not arriving on wlan0")
+
+
 def exercise(args):
     run("mount", "-t", "tmpfs", "-o", "mode=1777", "tmpfs", RAM)
     run("ip", "link", "set", "lo", "up")
@@ -92,30 +126,24 @@ def exercise(args):
             run(*peer_cmd, "ip", "link", "set", "lo", "up")
             run(*peer_cmd, "ip", "addr", "add", f"{PEER}/24", "dev", "client0")
             run(*peer_cmd, "ip", "link", "set", "client0", "up")
-            try:
-                report_log = RAM / "startup.log"
-                reporter = Path(__file__).with_name("read-start-report.py")
-                with subprocess.Popen(
-                    [*peer_cmd, "python3", reporter, "--bind", PEER, "--camera", ADDR,
-                     "--token", REPORT_TOKEN, "--seconds", "60", "--out", report_log],
-                    stdout=subprocess.PIPE,
-                ) as receiver:
-                    try:
-                        until(report_log.is_file, "report receiver did not start")
-                        test_bundle(args, peer_cmd, report_log)
-                    finally:
-                        if receiver.poll() is None:
-                            receiver.kill()
-            except Exception:
-                log = RAM / "dropbear-test.log"
-                if log.is_file():
-                    print(log.read_text(encoding="utf-8", errors="replace"), flush=True)
-                raise
+            report_log = RAM / "startup.log"
+            reporter = Path(__file__).with_name("read-start-report.py")
+            with subprocess.Popen(
+                [*peer_cmd, "python3", reporter, "--bind", PEER, "--camera", ADDR,
+                 "--token", REPORT_TOKEN, "--seconds", "60", "--out", report_log],
+                stdout=subprocess.PIPE,
+            ) as receiver:
+                try:
+                    until(report_log.is_file, "report receiver did not start")
+                    test_bundle(args, peer_cmd, peer.pid, report_log)
+                finally:
+                    if receiver.poll() is None:
+                        receiver.kill()
         finally:
             peer.kill()
 
 
-def test_bundle(args, peer_cmd, report_log):
+def test_bundle(args, peer_cmd, peer_pid, report_log):
     BUNDLE.mkdir(parents=True)
     client_key = RAM / "client-key"
     wrong_key = RAM / "wrong-key"
@@ -166,9 +194,10 @@ def test_bundle(args, peer_cmd, report_log):
     (BUNDLE / "enable").touch()
     before = capture_files()
     run(*shell, *boot)
-    until(lambda: f"{ADDR}%wlan0:22222" in listeners(),
-          "Dropbear did not listen on the exact wlan0 address")
+    until(lambda: f"{ADDR}:22222" in listeners(),
+          "Dropbear did not listen on the exact IPv4")
     assert len(listeners().splitlines()) == 1, "unexpected listener on another address"
+    verify_ingress(peer_cmd, peer_pid)
     runtime = list(RAM.glob("yi-wifi-debug.????????"))
     assert len(runtime) == 1
     run(*shell, *boot)
@@ -232,6 +261,22 @@ def test_bundle(args, peer_cmd, report_log):
     run(*shell, *boot)
     until(lambda: "supervisor-config-rejected" in report_stages(), "missing rejected config report")
     assert not listeners() and not LOCK.exists(), "invalid configuration left a listener or lock"
+
+    (BUNDLE / "listen-ip").write_text(f"{ADDR}\n", encoding="ascii")
+    valid_key = host_key.read_bytes()
+    host_key.write_bytes(b"invalid test host key\n")
+    run(*shell, *boot)
+    until(lambda: "dropbear-host-key-failed" in report_stages(), "missing host key failure report")
+    assert not listeners() and not LOCK.exists(), "invalid host key left a listener or lock"
+    host_key.write_bytes(valid_key)
+
+    with socket.socket() as occupied:
+        occupied.bind((ADDR, 22222))
+        occupied.listen()
+        run(*shell, *boot)
+        until(lambda: "dropbear-listen-failed" in report_stages(), "missing bind failure report")
+        assert not LOCK.exists() and len(listeners().splitlines()) == 1, "failed bind left state"
+    assert not listeners(), "unexpected listener after bind failure"
 
 
 if __name__ == "__main__":

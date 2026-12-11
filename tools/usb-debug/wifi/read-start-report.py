@@ -15,6 +15,8 @@ STAGES = {
     "bundle-invalid", "copy-failed", "invoking-supervisor",
     "supervisor-config-rejected", "wifi-address-timeout",
     "supervisor-setup-failed", "dropbear-exec-failed",
+    "dropbear-host-key-failed", "dropbear-interface-bind-failed",
+    "dropbear-listen-failed", "dropbear-crypto-init-failed", "dropbear-startup-crash",
 }
 
 

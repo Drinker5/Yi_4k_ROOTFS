@@ -1,4 +1,4 @@
-#define _DEFAULT_SOURCE
+#define _GNU_SOURCE
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -16,10 +16,21 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { WIFI_WAIT_SECONDS = 60, LISTEN_SECONDS = 300 };
+enum { WIFI_WAIT_SECONDS = 180, LISTEN_SECONDS = 300 };
 enum { START_CONFIG = 64, START_WIFI_TIMEOUT = 69, START_LOCAL = 70 };
+enum {
+    START_HOST_KEY = 71, START_INTERFACE = 72, START_LISTEN = 73,
+    START_CRYPTO = 74, START_CRASH = 75
+};
 static const char wifi[] = "wlan0";
 static volatile sig_atomic_t stopping;
+
+struct startup_log {
+    int fd;
+    size_t used;
+    bool started;
+    char text[1024];
+};
 
 static void on_signal(int signo)
 {
@@ -80,14 +91,57 @@ static pid_t reap(pid_t pid, int *status, int flags)
     return result;
 }
 
-static int supervise(pid_t listener)
+static void drain_log(struct startup_log *log)
 {
-    int status;
+    char chunk[1024];
+    ssize_t count = read(log->fd, chunk, sizeof chunk);
+    if (count <= 0 || log->started)
+        return;
+    size_t remaining = sizeof log->text - 1 - log->used;
+    size_t copy = (size_t)count < remaining ? (size_t)count : remaining;
+    memcpy(log->text + log->used, chunk, copy);
+    log->used += copy;
+    log->text[log->used] = '\0';
+    log->started = strstr(log->text, " Not backgrounding\n") != NULL;
+}
+
+static int listener_result(pid_t listener, pid_t reaped, int status,
+                           struct startup_log *log)
+{
+    drain_log(log);
+    if (reaped != listener)
+        return 1;
+    if (WIFSIGNALED(status))
+        return 128 + WTERMSIG(status);
+    if (!WIFEXITED(status))
+        return 1;
+    int code = WEXITSTATUS(status);
+    if (code != 1 || log->started)
+        return code;
+    if (strstr(log->text, "No hostkeys available.") ||
+        strstr(log->text, "Early exit: String too long"))
+        return START_HOST_KEY;
+    if (strstr(log->text, "Couldn't set SO_BINDTODEVICE") ||
+        strstr(log->text, "Couldn't attach interface filter"))
+        return START_INTERFACE;
+    if (strstr(log->text, "No listening ports available."))
+        return START_LISTEN;
+    if (strstr(log->text, "Error registering crypto"))
+        return START_CRYPTO;
+    if (strstr(log->text, "Aiee, segfault!"))
+        return START_CRASH;
+    return code;
+}
+
+static int supervise(pid_t listener, struct startup_log *log)
+{
+    int status = 0;
     long start = now();
     while (!stopping && !expired(start, LISTEN_SECONDS)) {
+        drain_log(log);
         pid_t result = reap(listener, &status, WNOHANG);
         if (result != 0)
-            return result == listener && WIFEXITED(status) ? WEXITSTATUS(status) : 1;
+            return listener_result(listener, result, status, log);
         struct stat marker;
         if (lstat("stop", &marker) == 0 || errno != ENOENT)
             break;
@@ -99,9 +153,10 @@ static int supervise(pid_t listener)
     kill(listener, SIGTERM);
     start = now();
     do {
+        drain_log(log);
         pid_t result = reap(listener, &status, WNOHANG);
         if (result != 0)
-            return result == listener && WIFEXITED(status) ? WEXITSTATUS(status) : 1;
+            return listener_result(listener, result, status, log);
         pause_short();
     } while (!expired(start, 2));
     kill(listener, SIGKILL);
@@ -151,15 +206,31 @@ int main(int argc, char **argv)
         return START_LOCAL;
     close(active);
 
+    // Keep only a fixed-size startup prefix in RAM. The listener never blocks on logging.
+    int stderr_pipe[2];
+    if (pipe2(stderr_pipe, O_CLOEXEC | O_NONBLOCK) != 0) {
+        unlink("active");
+        return START_LOCAL;
+    }
     pid_t listener = fork();
     if (listener == 0) {
+        close(stderr_pipe[0]);
+        if (stderr_pipe[1] == STDERR_FILENO) {
+            if (fcntl(STDERR_FILENO, F_SETFD, 0) < 0)
+                _exit(START_LOCAL);
+        } else if (dup2(stderr_pipe[1], STDERR_FILENO) < 0) {
+            _exit(START_LOCAL);
+        }
         execl("./dropbear", "./dropbear", "-F", "-E", "-s", "-j", "-k", "-m",
               "-I", "20", "-M", "300", "-T", "2", "-D", ".", "-r", "host-key",
               "-P", "listener.pid", "-l", wifi, "-p", endpoint, "-c", command,
               (char *)NULL);
         _exit(127);
     }
-    int result = listener < 0 ? START_LOCAL : supervise(listener);
+    close(stderr_pipe[1]);
+    struct startup_log log = {.fd = stderr_pipe[0]};
+    int result = listener < 0 ? START_LOCAL : supervise(listener, &log);
+    close(stderr_pipe[0]);
     unlink("active");
     return result;
 }
