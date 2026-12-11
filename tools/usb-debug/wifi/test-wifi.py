@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Run the camera bundle with real SSH on a veth pair in private namespaces."""
+
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import select
+import shlex
+import shutil
+import subprocess
+import time
+import uuid
+
+
+ADDR = "192.168.244.17"
+RAM = Path("/tmp")
+BUNDLE = RAM / "SD0/yi-wifi-debug"
+LOCK = RAM / "yi-wifi-debug.lock"
+
+
+def run(*args, **kwargs):
+    kwargs.setdefault("check", True)
+    kwargs.setdefault("timeout", 10)
+    return subprocess.run(args, **kwargs)
+
+
+def until(condition, message, seconds=8):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if condition():
+            return
+        time.sleep(0.05)
+    raise AssertionError(message)
+
+
+def install(source, name, prefix):
+    target = BUNDLE / name
+    if prefix:
+        # Test-only entry point to emulate exec of an ARM binary inside the
+        # running stack without registering binfmt on the host.
+        command = shlex.join([*prefix, source])
+        log = " 2>>/tmp/dropbear-test.log" if name == "dropbear" else ""
+        target.write_text(f'#!/bin/sh\nexec {command} "$@"{log}\n', encoding="ascii")
+    else:
+        shutil.copyfile(source, target)
+
+
+def capture_files():
+    return {f.name: hashlib.sha256(f.read_bytes()).digest() for f in BUNDLE.iterdir()}
+
+
+def exchange(client, command):
+    request_id = uuid.uuid4().hex
+    client.stdin.write(f"\x18\nYID1 REQ {request_id} {command}\n".encode("ascii"))
+    client.stdin.flush()
+    line = bytearray()
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        if not select.select([client.stdout], [], [], max(0, deadline - time.monotonic()))[0]:
+            break
+        byte = os.read(client.stdout.fileno(), 1)
+        if not byte:
+            break
+        if byte == b"\n":
+            prefix = f"YID1 OK {request_id} ".encode("ascii")
+            if line.startswith(prefix):
+                reply = line[len(prefix):].decode("ascii")
+                print(f"{command} {request_id} {reply}", flush=True)
+                return reply
+            line.clear()
+        else:
+            line.extend(byte)
+    raise AssertionError(f"no response to {command} (exit={client.poll()})")
+
+
+def exercise(args):
+    run("mount", "-t", "tmpfs", "-o", "mode=1777", "tmpfs", RAM)
+    run("ip", "link", "set", "lo", "up")
+    with subprocess.Popen(["unshare", "--net", "--", "sleep", "180"]) as peer:
+        try:
+            peer_ns = Path(f"/proc/{peer.pid}/ns/net")
+            own_ns = os.readlink("/proc/self/ns/net")
+            until(lambda: os.readlink(peer_ns) != own_ns, "client namespace missing")
+            peer_cmd = ["nsenter", "-t", str(peer.pid), "-n", "--"]
+            run("ip", "link", "add", "wlan0", "type", "veth", "peer", "name", "client0")
+            run("ip", "link", "set", "client0", "netns", str(peer.pid))
+            run("ip", "addr", "add", f"{ADDR}/24", "dev", "wlan0")
+            run("ip", "link", "set", "wlan0", "up")
+            run(*peer_cmd, "ip", "link", "set", "lo", "up")
+            run(*peer_cmd, "ip", "addr", "add", "192.168.244.18/24", "dev", "client0")
+            run(*peer_cmd, "ip", "link", "set", "client0", "up")
+            try:
+                test_bundle(args, peer_cmd)
+            except Exception:
+                log = RAM / "dropbear-test.log"
+                if log.is_file():
+                    print(log.read_text(encoding="utf-8", errors="replace"), flush=True)
+                raise
+        finally:
+            peer.kill()
+
+
+def test_bundle(args, peer_cmd):
+    BUNDLE.mkdir(parents=True)
+    client_key = RAM / "client-key"
+    wrong_key = RAM / "wrong-key"
+    for key in (client_key, wrong_key):
+        run("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key)
+    host_key = BUNDLE / "host-key"
+    run(args.dropbearkey, "-t", "ed25519", "-f", host_key, capture_output=True)
+    public = run(args.dropbearkey, "-y", "-f", host_key, capture_output=True, text=True)
+    public = next(line for line in public.stdout.splitlines() if line.startswith("ssh-ed25519 "))
+    known_hosts = RAM / "known_hosts"
+    known_hosts.write_text(f"[{ADDR}]:22222 {public}\n", encoding="ascii")
+    wrong_hosts = RAM / "wrong_hosts"
+    wrong_public = wrong_key.with_suffix(".pub").read_text(encoding="ascii")
+    wrong_hosts.write_text(f"[{ADDR}]:22222 {wrong_public}", encoding="ascii")
+    (BUNDLE / "listen-ip").write_text(f"{ADDR}\n", encoding="ascii")
+    (BUNDLE / "client.pub").write_bytes(client_key.with_suffix(".pub").read_bytes())
+
+    qemu = [args.qemu, "-cpu", "cortex-a9", "-r", "3.10.71"] if args.qemu else []
+    for name in ("dropbear", "yi-wifi-session", "yi-wifi-supervise"):
+        install(getattr(args, name.removeprefix("yi-wifi-")), name, qemu)
+    shell = [*qemu, "-L", args.rootfs, str(Path(args.rootfs) / "bin/busybox"), "sh"] if qemu else ["sh"]
+    boot = ["-c", (
+        'if [ -e /tmp/SD0/bootcmd.sh ]; then '
+        'cp /tmp/SD0/bootcmd.sh /tmp/bootcmd.sh && chmod +x /tmp/bootcmd.sh && sh /tmp/bootcmd.sh; fi'
+    )]
+    shutil.copyfile(Path(__file__).with_name("bootcmd.sh"), RAM / "SD0/bootcmd.sh")
+
+    ssh = [*peer_cmd, "ssh", "-F", "/dev/null", "-T", "-p", "22222",
+           "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none",
+           "-o", "StrictHostKeyChecking=yes", "-o", "GlobalKnownHostsFile=/dev/null",
+           "-o", f"UserKnownHostsFile={known_hosts}", "-o", "ConnectTimeout=2",
+           "-o", "ServerAliveInterval=1", "-o", "ServerAliveCountMax=2"]
+
+    def rejected(options, key=client_key, command="yid1", user="root"):
+        result = run(*ssh, "-i", key, *options, f"{user}@{ADDR}", command,
+                     input=b"", capture_output=True, check=False)
+        assert result.returncode != 0 and not result.stdout, result
+        return result.stderr
+
+    def listeners():
+        return run("ss", "-Hltn", "sport", "=", ":22222", capture_output=True, text=True).stdout
+
+    run(*shell, *boot)
+    time.sleep(0.2)
+    assert not LOCK.exists() and not listeners(), "started without opt-in"
+    (BUNDLE / "enable").touch()
+    before = capture_files()
+    run(*shell, *boot)
+    until(lambda: f"{ADDR}%wlan0:22222" in listeners(),
+          "Dropbear did not listen on the exact wlan0 address")
+    assert len(listeners().splitlines()) == 1, "unexpected listener on another address"
+    runtime = list(RAM.glob("yi-wifi-debug.????????"))
+    assert len(runtime) == 1
+    run(*shell, *boot)
+    time.sleep(0.1)
+    assert list(RAM.glob("yi-wifi-debug.????????")) == runtime, "duplicate listener"
+
+    denied = rejected([], key=wrong_key)
+    assert b"Permission denied (publickey)" in denied, denied
+    denied = rejected(["-o", "PreferredAuthentications=password"])
+    assert b"Permission denied (publickey)" in denied, denied
+    denied = rejected([], user="nobody")
+    assert b"Permission denied (publickey)" in denied, denied
+    bad_ssh = [item.replace(str(known_hosts), str(wrong_hosts)) for item in ssh]
+    mismatch = run(*bad_ssh, "-i", client_key, f"root@{ADDR}", "yid1",
+                   input=b"", capture_output=True, check=False)
+    assert mismatch.returncode != 0 and not mismatch.stdout
+    assert b"Host key verification failed" in mismatch.stderr
+    rejected([], command="id")
+    rejected([], command="")
+    rejected(["-tt", "-o", "ExitOnForwardFailure=yes"])
+    rejected(["-R", "23000:127.0.0.1:22", "-o", "ExitOnForwardFailure=yes"])
+    rejected(["-s"], command="sftp")
+
+    argv = [*ssh, "-i", client_key, f"root@{ADDR}", "yid1"]
+    with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as client:
+        assert exchange(client, "ping") == "pong"
+        run(*peer_cmd, "ip", "link", "set", "client0", "down")
+        try:
+            assert client.wait(timeout=8) != 0, "client survived link loss"
+        finally:
+            run(*peer_cmd, "ip", "link", "set", "client0", "up")
+            if client.poll() is None:
+                client.kill()
+
+    # The server may not yet have seen the peer's disconnect; the sole
+    # responder exits when SSH delivers EOF or the 20-second idle timer fires.
+    def session_available():
+        status = run("flock", "-n", runtime[0], "true", check=False)
+        return status.returncode == 0
+
+    until(session_available, "disconnected session kept its lock", seconds=25)
+    with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as client:
+        try:
+            assert exchange(client, "ping") == "pong"
+            assert exchange(client, "status").startswith("kernel=")
+            assert exchange(client, "stop") == "stopping"
+            assert client.wait(timeout=8) == 0
+        finally:
+            if client.poll() is None:
+                client.kill()
+    until(lambda: not LOCK.exists(), "runtime did not clean up after stop")
+    assert not listeners() and not runtime[0].exists(), "listener or key directory left over"
+    assert capture_files() == before, "SD fixture changed"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("dropbear", "dropbearkey", "session", "supervise"):
+        parser.add_argument(f"--{arg}", type=lambda path: str(Path(path).resolve()), required=True)
+    parser.add_argument("--qemu", type=lambda path: str(Path(path).resolve()))
+    parser.add_argument("--rootfs", type=lambda path: str(Path(path).resolve()))
+    config = parser.parse_args()
+    if os.getuid() != 0 or os.getpid() != 1 or bool(config.qemu) != bool(config.rootfs):
+        parser.error("run as PID 1 via root unshare --mount --net --pid --fork --mount-proc; use both --qemu and --rootfs for ARM")
+    exercise(config)
+    print("PASS: Wi-Fi-only bind, key-only forced command, reconnect, stop and clean return")

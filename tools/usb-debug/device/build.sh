@@ -1,8 +1,13 @@
 #!/bin/sh
 set -eu
 
+mode=usb
+if [ "$#" -eq 2 ] && [ "$1" = --wifi ]; then
+    mode=wifi
+    shift
+fi
 if [ "$#" -ne 1 ]; then
-    echo "usage: $0 OUTSIDE_REPO_OUTPUT_DIR" >&2
+    echo "usage: $0 [--wifi] OUTSIDE_REPO_OUTPUT_DIR" >&2
     exit 2
 fi
 src=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
@@ -24,5 +29,9 @@ build() {
         -std=c99 -O2 -Wall -Wextra -Werror -pedantic -static -s \
         -Wl,--build-id=none "$@"
 }
-build "$src/camera.c" "$src/gate.c" -o yi-usb-debug-camera-blocked
-build "$src/pty.c" "$src/transport.c" "$src/yid1.c" "$src/gate.c" -o yi-usb-debug-pty
+if [ "$mode" = wifi ]; then
+    build "$src/wifi.c" "$src/transport.c" "$src/yid1.c" "$src/status.c" -o yi-wifi-session
+else
+    build "$src/camera.c" "$src/gate.c" -o yi-usb-debug-camera-blocked
+    build "$src/pty.c" "$src/transport.c" "$src/yid1.c" "$src/status.c" "$src/gate.c" -o yi-usb-debug-pty
+fi

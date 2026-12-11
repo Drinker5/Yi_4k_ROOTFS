@@ -61,24 +61,34 @@ static bool send_reply(int fd, const char *buf, size_t count,
     return count == 0;
 }
 
-enum debug_link_result debug_serve(int fd, debug_telemetry telemetry, void *ctx,
+enum debug_link_result debug_serve(int in, int out, debug_telemetry telemetry,
+                                  debug_continue keep_running, void *ctx,
                                   const volatile sig_atomic_t *interrupted)
 {
     struct yid1_reader reader = {0};
     while (!*interrupted) {
-        struct pollfd p = {fd, POLLIN, 0};
+        if (keep_running && !keep_running(ctx))
+            return DEBUG_LINK_INTERRUPTED;
+        const short bad = POLLERR | POLLHUP | POLLNVAL;
+        const bool tty = in == out;
+        struct pollfd p[] = {{in, POLLIN, 0}, {out, 0, 0}};
         /* Bound the signal-check race before poll, without a second wakeup fd. */
-        int rc = poll(&p, 1, 200);
+        int rc = poll(p, tty ? 1 : 2, 200);
         if (rc < 0 && errno != EINTR)
             break;
         if (rc <= 0)
             continue;
-        if (p.revents & (POLLERR | POLLHUP | POLLNVAL))
+        if ((p[0].revents & (tty ? bad : (POLLERR | POLLNVAL))) ||
+            (p[1].revents & bad))
             break;
-        if (!(p.revents & POLLIN))
+        /* A pipe can report EOF with unread bytes, e.g. SSH input half-close. */
+        if (!(p[0].revents & POLLIN)) {
+            if (p[0].revents & POLLHUP)
+                break;
             continue;
+        }
         unsigned char buf[256];
-        ssize_t read_size = read(fd, buf, sizeof buf);
+        ssize_t read_size = read(in, buf, sizeof buf);
         if (read_size < 0 && (errno == EINTR || errno == EAGAIN))
             continue;
         if (read_size <= 0)
@@ -87,11 +97,15 @@ enum debug_link_result debug_serve(int fd, debug_telemetry telemetry, void *ctx,
             struct yid1_request req;
             if (!yid1_feed(&reader, buf[i], &req))
                 continue;
+            if (keep_running && !keep_running(ctx))
+                return DEBUG_LINK_INTERRUPTED;
             char payload[1024] = {0}, wire[YID1_RESPONSE_MAX + 4];
             if (req.command == YID1_STATUS || req.command == YID1_USB)
                 telemetry(ctx, req.command == YID1_STATUS, payload, sizeof payload);
             size_t n = yid1_reply(wire, sizeof wire, &req, payload);
-            if (!n || !send_reply(fd, wire, n, interrupted))
+            if (keep_running && !keep_running(ctx))
+                return DEBUG_LINK_INTERRUPTED;
+            if (!n || !send_reply(out, wire, n, interrupted))
                 return *interrupted ? DEBUG_LINK_INTERRUPTED : DEBUG_LINK_LOST;
             if (req.command == YID1_STOP)
                 return DEBUG_LINK_STOP;

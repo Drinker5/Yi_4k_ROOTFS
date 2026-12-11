@@ -19,6 +19,55 @@ Get-Content "$run\session.jsonl" | ConvertFrom-Json | Where-Object event -eq ok 
 $LASTEXITCODE
 ```
 
+**SSH на изолированном стенде (без COM).** Нужен штатный Windows OpenSSH Client.
+Получите публичный ключ **сервера** из доверенного источника вне SSH-соединения.
+В отдельном локальном `known_hosts` оставьте только его закреплённый открытый ключ
+(или ключи того же узла), обычный ASCII/UTF-8, без wildcard/CA/hashed-host:
+`[127.0.0.1]:22222 ssh-ed25519 <base64 открытого ключа>`. Для порта 22
+вместо `[IPv4]:порт` используется просто `IPv4`. Не доверяйте непроверенному
+`ssh-keyscan`. `-IdentityFile` — другой файл, закрытый ключ **клиента** для
+неинтерактивной аутентификации. Храните его вне репозитория с закрытыми ACL.
+
+```powershell
+# Из PowerShell; адрес loopback — пример для локального стенда.
+& "$h\yid-client.ps1" -SshAddress 127.0.0.1 -SshPort 22222 `
+    -IdentityFile $key -KnownHostsFile $pins -Command ping,status,stop `
+    -TimeoutMs 5000 -OutFile .\ssh-session.jsonl
+$LASTEXITCODE
+& "$h\test-ssh-host.ps1" -Results "$run-ssh"
+```
+
+Для тестовой Wi-Fi сети явно укажите её адрес узла IPv4; порт по умолчанию —
+22222. Локальный `System32\OpenSSH\ssh.exe` (через `Sysnative` для WOW64)
+запускается напрямую, без пользовательского конфига, shell, PTY, агента,
+proxy или forwarding. Пользователь `root` и единственная удалённая команда
+`yid1` фиксированы; `-Command` задаёт только кадры протокола через stdin.
+Один процесс на сеанс. Его stderr отбрасывается отдельно, stdout проходит
+общую проверку YID1; ошибка соединения, проверки ключа или аутентификации
+обычно проявляется как EOF (`transport-error`), а не как ответ устройства.
+Общий срок первого запроса включает SSH handshake; при завершении серии либо
+ошибке клиент закрывает процесс. Loopback-тест не проверяет прошивку или
+доступность канала при переключении USB: он проверяет параметры штатного
+OpenSSH через `-G`, молчащий TCP-узел, закрытие соединения и отказ до запуска.
+
+Для SSH `stop` совпавший `OK … stopping` записывается как промежуточный
+`stop-ack`. Только нормальный выход SSH с кодом 0 до исходного срока даёт
+`ok` с `stopConfirmed:true`. Ненулевой выход — `transport-error` (код клиента 4,
+`sshExitCode` в журнале); исчерпанный срок — `timeout` (3). В обоих случаях
+после ACK терминальная запись содержит `stopAck:true, stopConfirmed:false`.
+Это проверка статуса удалённого обработчика, а не аппаратного состояния камеры.
+
+Focused-тест с одноразовыми ключами и SSH-сервером только на `127.0.0.1`
+(Python и AsyncSSH нужны **только тесту**, не клиенту):
+
+```powershell
+py -m venv "$run-venv"
+$py = "$run-venv\Scripts\python.exe"
+& $py -m pip install asyncssh==2.22.0
+& $py "$h\test-ssh-stop.py" --shell powershell
+& $py "$h\test-ssh-stop.py" --shell pwsh
+```
+
 **PnP до и после будущей допущенной пробы** (только чтение; полные InstanceId оставить локально, перед публикацией удалить серийные номера):
 
 ```powershell
