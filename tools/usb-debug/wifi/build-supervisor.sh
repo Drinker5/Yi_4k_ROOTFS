@@ -2,7 +2,7 @@
 set -eu
 
 if [ "$#" -ne 2 ] || { [ "$1" != arm ] && [ "$1" != native ]; }; then
-    echo "usage: $0 arm|native OUTSIDE_REPO_OUTPUT_DIR" >&2
+    echo "usage: [YID_LINK=usb0] $0 arm|native OUTSIDE_REPO_OUTPUT_DIR" >&2
     exit 2
 fi
 
@@ -20,5 +20,10 @@ if [ "$1" = arm ]; then
 else
     set -- "${CC:-cc}"
 fi
+case "${YID_LINK-wlan0}" in
+    wlan0) ;;
+    usb0) set -- "$@" -DYID_RNDIS ;;
+    *) echo "invalid YID_LINK" >&2; exit 2 ;;
+esac
 "$@" -std=c99 -O2 -Wall -Wextra -Werror -pedantic -Wl,--build-id=none \
     "$src/supervise.c" -o "$out/yi-wifi-supervise"

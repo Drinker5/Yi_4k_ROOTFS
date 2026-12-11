@@ -107,7 +107,7 @@ def verify_ingress(peer_cmd, peer_pid):
             ), ADDR)
     finally:
         run(*peer_cmd, "ip", "route", "del", f"{ADDR}/32", "via", "192.168.245.17", "dev", "client1")
-    print("PASS: alternate link reaches unfiltered control; SSH drops traffic not arriving on wlan0")
+    print("PASS: alternate link reaches unfiltered control; SSH drops traffic not arriving on", LINK)
 
 
 def exercise(args):
@@ -119,10 +119,10 @@ def exercise(args):
             own_ns = os.readlink("/proc/self/ns/net")
             until(lambda: os.readlink(peer_ns) != own_ns, "client namespace missing")
             peer_cmd = ["nsenter", "-t", str(peer.pid), "-n", "--"]
-            run("ip", "link", "add", "wlan0", "type", "veth", "peer", "name", "client0")
+            run("ip", "link", "add", LINK, "type", "veth", "peer", "name", "client0")
             run("ip", "link", "set", "client0", "netns", str(peer.pid))
-            run("ip", "addr", "add", f"{ADDR}/24", "dev", "wlan0")
-            run("ip", "link", "set", "wlan0", "up")
+            run("ip", "addr", "add", f"{ADDR}/24", "dev", LINK)
+            run("ip", "link", "set", LINK, "up")
             run(*peer_cmd, "ip", "link", "set", "lo", "up")
             run(*peer_cmd, "ip", "addr", "add", f"{PEER}/24", "dev", "client0")
             run(*peer_cmd, "ip", "link", "set", "client0", "up")
@@ -242,7 +242,12 @@ def test_bundle(args, peer_cmd, peer_pid, report_log):
     with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as client:
         try:
             assert exchange(client, "ping") == "pong"
-            assert exchange(client, "status").startswith("kernel=")
+            status = exchange(client, "status")
+            assert status.startswith("kernel=")
+            if LINK == "usb0":
+                fields = dict(item.split("=", 1) for item in status.split(";"))
+                assert int(fields["tasks"]) > 0 and int(fields["uptime_s"]) >= 0
+                assert "tasks=" not in exchange(client, "usb")
             assert exchange(client, "stop") == "stopping"
             assert client.wait(timeout=8) == 0
         finally:
@@ -257,7 +262,8 @@ def test_bundle(args, peer_cmd, peer_pid, report_log):
 
     expected = {"bootcmd-entered", "invoking-supervisor", "lock-failed", "listener-exit-0"}
     until(lambda: expected <= report_stages(), "missing startup or stop report")
-    (BUNDLE / "listen-ip").write_text("0.0.0.0\n", encoding="ascii")
+    invalid = "192.168.0.20" if LINK == "usb0" else "0.0.0.0"
+    (BUNDLE / "listen-ip").write_text(invalid + "\n", encoding="ascii")
     run(*shell, *boot)
     until(lambda: "supervisor-config-rejected" in report_stages(), "missing rejected config report")
     assert not listeners() and not LOCK.exists(), "invalid configuration left a listener or lock"
@@ -285,8 +291,12 @@ if __name__ == "__main__":
         parser.add_argument(f"--{arg}", type=lambda path: str(Path(path).resolve()), required=True)
     parser.add_argument("--qemu", type=lambda path: str(Path(path).resolve()))
     parser.add_argument("--rootfs", type=lambda path: str(Path(path).resolve()))
+    parser.add_argument("--rndis", action="store_true")
     config = parser.parse_args()
+    LINK = "usb0" if config.rndis else "wlan0"
+    if config.rndis:
+        ADDR, PEER = "192.168.100.1", "192.168.100.7"
     if os.getuid() != 0 or os.getpid() != 1 or bool(config.qemu) != bool(config.rootfs):
         parser.error("run as PID 1 via root unshare --mount --net --pid --fork --mount-proc; use both --qemu and --rootfs for ARM")
     exercise(config)
-    print("PASS: Wi-Fi-only bind, key-only forced command, reconnect, stop, and startup reports")
+    print("PASS:", LINK, "only bind, key-only forced command, reconnect, stop, and startup reports")

@@ -22,7 +22,11 @@ enum {
     START_HOST_KEY = 71, START_INTERFACE = 72, START_LISTEN = 73,
     START_CRYPTO = 74, START_CRASH = 75
 };
-static const char wifi[] = "wlan0";
+#ifdef YID_RNDIS
+static const char link_name[] = "usb0";
+#else
+static const char link_name[] = "wlan0";
+#endif
 static volatile sig_atomic_t stopping;
 
 struct startup_log {
@@ -54,7 +58,7 @@ static bool wifi_has_address(struct in_addr address)
     bool found = false;
     for (struct ifaddrs *i = interfaces; i; i = i->ifa_next) {
         if (i->ifa_addr && i->ifa_addr->sa_family == AF_INET &&
-            (i->ifa_flags & IFF_UP) && strcmp(i->ifa_name, wifi) == 0 &&
+            (i->ifa_flags & IFF_UP) && strcmp(i->ifa_name, link_name) == 0 &&
             ((struct sockaddr_in *)i->ifa_addr)->sin_addr.s_addr == address.s_addr) {
             found = true;
             break;
@@ -169,6 +173,10 @@ int main(int argc, char **argv)
     struct in_addr address;
     if (argc != 3 || !private_address(argv[2], &address))
         return START_CONFIG;
+#ifdef YID_RNDIS
+    if (strcmp(argv[2], "192.168.100.1") != 0)
+        return START_CONFIG;
+#endif
     const char prefix[] = "/tmp/yi-wifi-debug.";
     const char *runtime = argv[1];
     if (strncmp(runtime, prefix, sizeof prefix - 1) != 0)
@@ -223,7 +231,7 @@ int main(int argc, char **argv)
         }
         execl("./dropbear", "./dropbear", "-F", "-E", "-s", "-j", "-k", "-m",
               "-I", "20", "-M", "300", "-T", "2", "-D", ".", "-r", "host-key",
-              "-P", "listener.pid", "-l", wifi, "-p", endpoint, "-c", command,
+              "-P", "listener.pid", "-l", link_name, "-p", endpoint, "-c", command,
               (char *)NULL);
         _exit(127);
     }

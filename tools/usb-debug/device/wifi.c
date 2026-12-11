@@ -10,6 +10,7 @@
 #include <string.h>
 #include <sys/file.h>
 #include <sys/stat.h>
+#include <sys/sysinfo.h>
 #include <sys/vfs.h>
 #include <unistd.h>
 
@@ -100,6 +101,23 @@ static void wifi_status(void *ctx, bool kernel, char *out, size_t cap)
 {
     struct wifi_session *session = ctx;
     debug_status_fields(&session->status, kernel, out, cap);
+    if (!kernel)
+        return;
+
+    /* Aggregate counters only: never copy command lines or log contents. */
+    struct sysinfo info;
+    struct stat log;
+    char extra[96] = "";
+    if (sysinfo(&info) == 0)
+        snprintf(extra, sizeof extra, ";tasks=%u;uptime_s=%ld",
+                 (unsigned)info.procs, (long)info.uptime);
+    if (lstat("/var/log/messages", &log) == 0 && S_ISREG(log.st_mode)) {
+        size_t used = strlen(extra);
+        snprintf(extra + used, sizeof extra - used, ";messages_bytes=%lld",
+                 (long long)log.st_size);
+    }
+    if (strlen(out) + strlen(extra) < cap)
+        strcat(out, extra);
 }
 
 static int serve_session(struct wifi_session *session)

@@ -55,12 +55,15 @@ class Camera:
             return reply
         raise TimeoutError("camera reply timeout")
 
-    def run(self, change=None):
+    def login(self):
         start = self.request(257)
         token = start.get("param")
         if start["rval"] or type(token) is not int or token <= 0:
             raise RuntimeError(f"session rejected: {start['rval']}")
         self.token = token
+
+    def run(self, change=None):
+        self.login()
         results = {}
         try:
             if change:
