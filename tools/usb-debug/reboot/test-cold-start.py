@@ -13,6 +13,7 @@ from unittest.mock import patch
 power = import_module("test-power-phase")
 pair = import_module("test-rpmsg-pair")
 timer = import_module("test-timer-rtos")
+prebind = import_module("test-timer-prebind")
 BOOT = 0x200000007
 NONE, FILES, GRANT, READY, LINUX, HELLO = range(6)
 REQUEST, FALLBACK, RELEASE = range(3)
@@ -482,6 +483,45 @@ class Cold(unittest.TestCase):
                     b.inject_irq_at_idle()
                     self.assertEqual(len(b.callbacks), 1)
                     timer.Tests().assert_bind_blocked(b)
+                self.p.assert_quiet()
+
+    def test_ready_or_flush_during_arm_callback_delay(self):
+        # A separate ARM scheduler supplies the clock. Hold the timer thread
+        # ready but unscheduled while the harness delivers the last condition.
+        for last in ("ready", "flush", "shutdown"):
+            with self.subTest(last=last):
+                self.setUp()
+                self.assertTrue(self.phase(deadline_ticks=2))
+                scheduler = prebind.Tests()
+                scheduler.image = self.bus.parts / "_part_lrtos.a9s"
+                b = scheduler.work_bench(0, 0, 0)
+                self.assertEqual(b.read(timer.CLOCK), self.now)
+                ready = self.ready_frame()
+                self.assertEqual(self.local(REQUEST), NONE)
+                self.assertTrue(self.lib.cold_begin(BOOT, BATCH))
+                self.assertEqual(self.report(LINUX_FENCED), NONE)
+                self.assertEqual(self.report(RTOS_FENCED), NONE)
+                if last == "flush":
+                    self.assertEqual(self.step("rrx", incoming=ready), NONE)
+                else:
+                    self.assertEqual(self.report(FLUSH_DONE), NONE)
+                scheduler.run_busy_ticks(b, 3)
+                self.advance(b.read(timer.CLOCK))
+                self.assertGreater(self.now, self.deadline)
+                self.assertEqual(b.callbacks, [])
+                if last == "shutdown":
+                    self.shutdown()
+                expected = NONE if last == "shutdown" else FILES
+                result = (self.report(FLUSH_DONE) if last == "flush" else
+                          self.step("rrx", incoming=ready))
+                self.assertEqual(result, expected)
+                b.word(prebind.WORK_FLAG, 1)
+                b.run(prebind.ROOT_ENTRY)
+                scheduler.assert_callback(b, self.now)
+                self.assertEqual(self.step("deadline"), NONE)
+                self.assertEqual(self.step("rrx", incoming=ready), NONE)
+                self.assertEqual(self.actions, [] if last == "shutdown" else [FILES])
+                self.assertEqual(self.lib.cold_owner(), 0 if last == "shutdown" else 1)
                 self.p.assert_quiet()
 
     def test_deadline_after_grant(self):

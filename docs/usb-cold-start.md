@@ -161,6 +161,24 @@ sh tools/usb-debug/reboot/test-rpmsg-pair.sh "$HOME/yi-build-stage2/base-parts"
 отдельный. Не проверены установка таймера при настоящем старте, задержка
 при конкуренции задач и фактический запуск USB.
 
+### 19л. Решение при задержке callback
+
+На базе `9749434` добавлена группа
+`test_ready_or_flush_during_arm_callback_delay` в
+[`test-cold-start.py`](../tools/usb-debug/reboot/test-cold-start.py).
+В отдельном экземпляре ThreadX равноприоритетная задача без кванта удержала
+callback: при сроке 2 `CLOCK=3`, вызова ещё нет. Если последним поступал
+`READY` или `FLUSH_DONE`, C-арбитр через диспетчер по текущему времени
+выбрал Files; при shutdown решения не было. Освобождение задачи вызвало
+callback на том же тике без второго решения.
+
+WSL/bubblewrap: `test-timer-prebind.py` — 6/6; [совместная команда](#как-повторить)
+с `--cold-start` — 20/20. SHA-256 (LF) `test-cold-start.py`:
+`fd06db67d43ffbc73b031c89b0a601b8d3a61575737a6d4ddfa0d848f2cb2f13`.
+Эмуляторы ThreadX, питания и транспорта независимы; доставку событий и
+подтверждения освобождения карты задаёт стенд. Реальные сроки, flush и
+запуск USB не проверены.
+
 ## Когда можно сообщить RELEASED
 
 В [модели карты](../tools/usb-debug/reboot/test-card-drain.c) одна операция
