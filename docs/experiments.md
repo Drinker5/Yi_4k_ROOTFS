@@ -1,5 +1,7 @@
 # Журнал опытов
 
+**Служебная запись — 13.12.2026, база `292d873`.** В `feature/usb-reboot` OpenCode API `/api/agent` с location рабочего дерева подтвердил 18 yi-агентов вместо 14; `/api/agent/{id}` подтвердил модели и варианты четырёх новых, включая `yi-integrator` Astra medium. Правила — в [AGENTS.md](../AGENTS.md). Экономия контекста ещё не измерена.
+
 ## 19к. Срок выбора USB и завершение операций — 2026-12-13
 
 **[От IRQ ThreadX до решения](usb-cold-start.md#от-irq-threadx-до-выбора-files)**,
