@@ -35,6 +35,10 @@ pwsh -NoProfile -File tools/usb-debug/host/restore-camera-files.ps1
 в Files команда не выполняет. В Files можно использовать Проводник и
 `Copy-Item` в обе стороны; для полной сверки включать скрытые пути (`-Force`).
 
+Для [полной копии и сверки рабочей карты](../../../docs/usb-reboot.md#исходное-состояние-рабочей-карты)
+использовать `files_snapshot.py --backup` и `--verify` до установки комплекта
+и после его снятия. При наличии `bootcmd.sh` проверка остановится.
+
 ### Карта по USB без Files
 
 При прямом RNDIS, вне записи и Live, Python 3.11+ и PowerShell 7:
