@@ -2,6 +2,15 @@
 
 ## 19к. Срок выбора USB и завершение операций — 2026-12-13
 
+**[Приём запроса карты в Linux](usb-card-admission-linux.md)**, поверх
+`263ccff`. `wsl -u root -- bash tools/usb-debug/reboot/test-early-linux.sh
+/home/gleb/yi-build-stage2/base-tree` — 5/5 новых групп на ARM BusyBox,
+прежние контроли и сверка 15 исходных SHA-256 прошли. Проверка и постановка
+запроса под общим `flock` исключили приём после закрытия. Пока запрос `2`
+оставался без ответа, поздний ответ `1` не подтвердил его завершение.
+Все четыре временные копии с пропущенными проверками отклонены. Один
+модельный слот Linux не подтверждает завершение записи RTOS.
+
 **[Таймер ThreadX во время ожидания привязки](usb-timer-rtos.md)**, база
 `263ccff`. В WSL/bubblewrap `python3 -B /tests/test-timer-rtos.py /parts/_part_lrtos.a9s`
 — 4/4 группы, прежний `test-rpmsg-rtos.py` — 7/7. На втором из трёх

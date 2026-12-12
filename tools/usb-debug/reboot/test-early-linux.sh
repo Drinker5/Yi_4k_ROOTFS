@@ -243,5 +243,6 @@ expect $'decision:unavailable\n'"$attempt"$'\nmount:error\n'"$attempt"$'\nmount:
 echo 'PASS: failed S49, S50 without card mounts, pre-S50 hold, hot insert (failure, retry, duplicate)'
 
 source "$(dirname -- "${BASH_SOURCE[0]}")/test-card-hold-linux.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/test-card-admission-linux.sh"
 verify_base >/dev/null
 echo 'PASS: source inputs unchanged (15 SHA-256)'
