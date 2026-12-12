@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 power = import_module("test-power-phase")
 pair = import_module("test-rpmsg-pair")
+timer = import_module("test-timer-rtos")
 BOOT = 0x200000007
 NONE, FILES, GRANT, READY, LINUX, HELLO = range(6)
 REQUEST, FALLBACK, RELEASE = range(3)
@@ -54,12 +55,16 @@ class Cold(unittest.TestCase):
         self.deadline = None
         self.expired = False
 
-    def phase(self, good=True):
+    def phase(self, good=True, deadline_ticks=10, timer_armed=None):
         self.p.status_at_tick = 1 if good else 0
         self.p.run_power_phase(exclusive=True)
+        if timer_armed is not None:
+            self.bus.r = timer.Bench(self.bus.parts / "_part_lrtos.a9s",
+                                     armed=timer_armed)
+            self.advance(self.bus.r.read(timer.CLOCK))
         self.open = self.p.open_arbitration(fresh=self.live == BOOT)
         if self.open and self.deadline is None:
-            self.deadline = self.now + 10
+            self.deadline = self.now + deadline_ticks
         return self.open
 
     def advance(self, now):
@@ -324,6 +329,55 @@ class Cold(unittest.TestCase):
                     self.assertEqual(self.actions, [])
                     self.assertEqual(self.step("deadline"), NONE)
                     self.p.assert_quiet()
+
+    def test_arm_timer_callback_while_bind_waits(self):
+        # ARM owns both the suspended bind and timer; only the IRQ input is
+        # injected. Transfer to the host selector happens after WFI, not in ARM.
+        for scenario in ("released", "busy", "inactive", "shutdown", "lost"):
+            with self.subTest(scenario=scenario):
+                self.setUp()
+                self.assertTrue(self.phase(deadline_ticks=2,
+                                           timer_armed=scenario != "inactive"))
+                b = self.bus.r
+                self.assertEqual(b.read(timer.CLOCK), 0)
+                self.assertEqual(b.suspend_bind(),
+                                 (timer.rp.DEVICE, 1, 3, 0xFFFFFFFF))
+                self.assertEqual(self.local(REQUEST), NONE)
+                if scenario != "busy":
+                    self.assertEqual(self.local(RELEASE), NONE)
+                b.inject_irq_at_idle()
+                self.assertEqual(b.read(timer.CLOCK), 1)
+                self.assertEqual(b.callbacks, [])
+                if scenario == "shutdown":
+                    self.shutdown()
+                elif scenario == "lost":
+                    self.live = 0
+                b.inject_irq_at_idle()
+                self.assertEqual(b.read(timer.CLOCK), 2)
+                timer.Tests().assert_bind_blocked(b)
+                self.assertEqual(self.actions, [])
+                self.assertEqual(self.lib.cold_owner(), 0)
+                self.advance(b.read(timer.CLOCK))
+                if scenario == "inactive":
+                    # Clock reaching the deadline is not a callback or event.
+                    self.assertEqual(b.callbacks, [])
+                    self.assertEqual(self.actions, [])
+                    self.assertEqual(self.lib.cold_owner(), 0)
+                else:
+                    self.assertEqual(b.callbacks, [(timer.TOKEN, timer.TIMER_THREAD,
+                                                    timer.CALLBACK_RETURN, 0)])
+                    result = self.step("deadline")
+                    self.assertEqual(result, FILES if scenario == "released" else NONE)
+                    self.assertEqual(self.lib.cold_owner(), 1 if scenario == "released" else 0)
+                    self.assertEqual(self.actions, [FILES] if scenario == "released" else [])
+                    if scenario == "busy":
+                        self.assertEqual(self.local(RELEASE), FILES)
+                        self.assertEqual(self.lib.cold_owner(), 1)
+                        self.assertEqual(self.actions, [FILES])
+                    b.inject_irq_at_idle()
+                    self.assertEqual(len(b.callbacks), 1)
+                    timer.Tests().assert_bind_blocked(b)
+                self.p.assert_quiet()
 
     def test_deadline_after_grant(self):
         self.assertTrue(self.phase())
