@@ -21,14 +21,32 @@ REQUEST, FALLBACK, RELEASE = range(3)
 BATCH = 0x300000002
 LINUX_FENCED, RTOS_FENCED, FLUSH_DONE, FAILED = range(4)
 IDLE, FENCING, FLUSH_PENDING, DRAINED, BLOCKED = range(5)
-SYNC_CHECKED, WRITES_CHECKED, NO_DIRTY_DATA, MEDIA_READY, CACHE_SAFE = 1, 2, 4, 8, 16
-ALL_CHECKS = SYNC_CHECKED | WRITES_CHECKED | NO_DIRTY_DATA | MEDIA_READY | CACHE_SAFE
+SYNC_CHECKED, WRITES_CHECKED, NO_DIRTY_DATA = 1, 2, 4
+ALL_CHECKS = SYNC_CHECKED | WRITES_CHECKED | NO_DIRTY_DATA
+CMD13, STATUS22, PERF4, PERF260, WRITE261, BUSY_END_MS, READ261 = range(1, 8)
+
+
+class Sample(C.Structure):
+    _fields_ = [("kind", C.c_uint32), ("value", C.c_uint32)]
+
+
+class Trace(C.Structure):
+    _fields_ = [("boot", C.c_uint64), ("batch", C.c_uint64),
+                ("count", C.c_uint32), ("samples", Sample * 16)]
+
+
+def model_sd(boot, batch, *, flush_bit=0):
+    # Independent trace fixture; no command is issued to the physical card.
+    events = [(CMD13, 0xe00), (CMD13, 0x900), (STATUS22, 4), (PERF4, 1),
+              (PERF260, 1), (WRITE261, 1), (BUSY_END_MS, 12),
+              (READ261, flush_bit), (CMD13, 0x900)]
+    return C.pointer(Trace(boot, batch, len(events), (Sample * 16)(*events)))
 
 
 class Flush(C.Structure):
     _fields_ = [("requested", C.c_uint64), ("completed", C.c_uint64),
                 ("sync_error", C.c_uint32), ("write_error", C.c_uint32),
-                ("checks", C.c_uint32)]
+                ("checks", C.c_uint32), ("sd", C.POINTER(Trace))]
 
 
 class Frame(C.Structure):
@@ -154,9 +172,10 @@ class Cold(unittest.TestCase):
 
     def report(self, report, origin=None, batch=BATCH, out=None):
         # Original schedules model a confirmed, empty batch.
-        proof = Flush(checks=ALL_CHECKS) if report == FLUSH_DONE else None
         if origin is None:
             origin = self.boot
+        proof = (Flush(checks=ALL_CHECKS, sd=model_sd(origin, batch))
+                 if report == FLUSH_DONE else None)
         return self.step("report", event=(origin, batch, report, proof), out=out)
 
     def test_writeback_before_usb_decision(self):
@@ -185,9 +204,8 @@ class Cold(unittest.TestCase):
                 checks = SYNC_CHECKED | WRITES_CHECKED
                 if not (w.read(writeback.CACHE) & 2 or w.read(writeback.ENTRY) & 4):
                     checks |= NO_DIRTY_DATA
-                if media:  # Independent fixture, never inferred from the callback.
-                    checks |= MEDIA_READY | CACHE_SAFE
-                proof = Flush(call[3], w.completed, status, w.response, checks)
+                proof = Flush(call[3], w.completed, status, w.response, checks,
+                              model_sd(BOOT, BATCH) if media else None)
                 grant = Frame()
                 result = self.step("report", event=(BOOT, BATCH, FLUSH_DONE, proof), out=grant)
                 if (response, count, media) == (0, 1, True):

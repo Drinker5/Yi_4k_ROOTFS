@@ -54,10 +54,9 @@ class ColdBench(host.Bench):
             # Reuse the batch number and all low 32 bits of the boot number.
             c.assertEqual(c.report(cold.FLUSH_DONE, origin=self.starts[-2]), cold.NONE)
             c.assertEqual(c.lib.cold_phase(), cold.FLUSH_PENDING)
-        checks = cold.ALL_CHECKS
-        if common == self.fail_at:
-            checks &= ~cold.CACHE_SAFE
-        proof = cold.Flush(requested=1, completed=1, checks=checks)
+        # A completed busy interval alone does not establish a cache flush.
+        sd = cold.model_sd(common, cold.BATCH, flush_bit=int(common == self.fail_at))
+        proof = cold.Flush(requested=1, completed=1, checks=cold.ALL_CHECKS, sd=sd)
         grant = cold.Frame()
         action = c.step("report", event=(common, cold.BATCH, cold.FLUSH_DONE, proof), out=grant)
         c.p.assert_quiet()
@@ -96,7 +95,7 @@ class ColdCycles(unittest.TestCase):
         self.assertEqual(self.bench.starts, list(BOOTS))
         self.assertEqual(self.bench.events, EVENTS * 2)
 
-    def test_second_files_without_cache_safe(self):
+    def test_second_files_with_flush_bit_still_set(self):
         self.bench.fail_at = BOOTS[5]
         fs = host.files_snapshot
         with patch.object(fs, "scan", wraps=fs.scan) as scan:

@@ -8,7 +8,11 @@
 #define BATCH UINT64_C(0x300000002)
 enum event { LINUX_HOLD, RTOS_HOLD, ACK, READY, TIMEOUT, FAIL, STALE, PRIOR, COUNT };
 static unsigned schedules, files, grants, revoked;
-static const struct flush_result ok = { .checks = ALL_FLUSH_CHECKS };
+static const struct sd_trace plain = {
+    BOOT, BATCH, 5, {{SD_CMD13_R1, 0x900}, {SD_STATUS_BYTE22, 0x10},
+                    {SD_PERF4, 0}, {SD_PERF260, 0}, {SD_CMD13_R1, 0x900}}
+};
+static const struct flush_result ok = { .checks = ALL_FLUSH_CHECKS, .sd = &plain };
 
 static void run(const unsigned order[COUNT])
 {
@@ -95,29 +99,100 @@ static void reject(const struct flush_result *bad, bool after)
 static void check_results(void)
 {
     const struct flush_result bad[] = {
-        { .checks = ALL_FLUSH_CHECKS, .sync_error = 0xfffffff4 },
-        { .checks = ALL_FLUSH_CHECKS, .write_error = 1, .requested = 1, .completed = 1 },
-        { .checks = ALL_FLUSH_CHECKS, .requested = UINT64_C(0x100000001), .completed = 1 },
-        { .checks = ALL_FLUSH_CHECKS, .requested = 1, .completed = 2 },
-        { .checks = UINT32_MAX }
+        { .checks = ALL_FLUSH_CHECKS }, /* no SD observations */
+        { .checks = ALL_FLUSH_CHECKS, .sd = &plain, .sync_error = 0xfffffff4 },
+        { .checks = ALL_FLUSH_CHECKS, .sd = &plain, .write_error = 1, .requested = 1, .completed = 1 },
+        { .checks = ALL_FLUSH_CHECKS, .sd = &plain, .requested = UINT64_C(0x100000001), .completed = 1 },
+        { .checks = ALL_FLUSH_CHECKS, .sd = &plain, .requested = 1, .completed = 2 },
+        { .checks = 31, .sd = &plain }, /* legacy MEDIA_READY | CACHE_SAFE */
+        { .checks = UINT32_MAX, .sd = &plain }
     };
     for (unsigned after = 0; after <= 1; ++after) {
         reject(NULL, after);
         for (unsigned i = 0; i < sizeof bad / sizeof *bad; ++i)
             reject(&bad[i], after);
         for (unsigned bits = 0; bits < ALL_FLUSH_CHECKS; ++bits) {
-            struct flush_result incomplete = { .checks = bits };
+            struct flush_result incomplete = { .checks = bits, .sd = &plain };
             reject(&incomplete, after);
         }
     }
-    struct flush_result changed = { .checks = ALL_FLUSH_CHECKS, .requested = 1, .completed = 1 };
+    struct flush_result changed = ok;
+    changed.requested = changed.completed = 1;
     reject(&changed, true);
     puts("PASS flush: missing, inconsistent and incomplete evidence before/after release");
+}
+
+static void check_sd(void)
+{
+    const struct sd_trace cached = {
+        BOOT, BATCH, 10, {{SD_CMD13_R1, 0xe00}, {SD_CMD13_R1, 0xf00},
+                         {SD_CMD13_R1, 0x900}, {SD_STATUS_BYTE22, 4},
+                         {SD_PERF4, 1}, {SD_PERF260, 1}, {SD_WRITE261, 1},
+                         {SD_BUSY_END_MS, 1000}, {SD_READ261, 0}, {SD_CMD13_R1, 0x900}}
+    };
+    struct sd_trace t = cached;
+    struct flush_result proof = { .checks = ALL_FLUSH_CHECKS, .sd = &t };
+    struct rtos_link r = { .choice = { .boot = BOOT } };
+    struct drain d = {0};
+    struct frame g;
+    assert(rtos_local(&r, BOOT, BOOT, USE_FILES, &g) == NONE);
+    assert(drain_begin(&d, &r, BOOT, BATCH));
+    assert(drain_report(&d, &r, BOOT, BOOT, BATCH, LINUX_FENCED, NULL, &g) == NONE);
+    assert(drain_report(&d, &r, BOOT, BOOT, BATCH, RTOS_FENCED, NULL, &g) == NONE);
+    assert(drain_report(&d, &r, BOOT, BOOT, BATCH, FLUSH_DONE, &proof, &g) == START_FILES);
+    reject(&proof, true); /* cache support changed since the accepted plain trace */
+    t = plain;
+    t.samples[1].value = 8; /* still uncached, but not the original SD Status */
+    reject(&proof, true);
+
+    for (unsigned i = 0; i < cached.count; ++i) {
+        t = cached;
+        t.count = i;
+        reject(&proof, false);
+        t = cached;
+        t.samples[i].kind = SD_INVALID;
+        reject(&proof, false);
+    }
+    for (unsigned bit = 0; bit < 32; ++bit) {
+        t = cached;
+        t.samples[9].value ^= UINT32_C(1) << bit;
+        reject(&proof, false);
+    }
+    /* A subsequent clean R1 cannot erase an earlier programming error.
+     * The middle observations include mismatched cache capabilities, a
+     * disabled cache of unknown history and a flush that never cleared. */
+    const unsigned changes[][2] = {
+        {0, 0x80e00}, {2, 0xf00}, {3, 0}, {4, 0}, {5, 0},
+        {6, 0}, {7, 1001}, {8, 1}, {9, 0x800}
+    };
+    for (unsigned i = 0; i < sizeof changes / sizeof *changes; ++i) {
+        t = cached;
+        t.samples[changes[i][0]].value = changes[i][1];
+        reject(&proof, false);
+    }
+    t = cached;
+    t.samples[7] = cached.samples[8];
+    t.samples[8] = cached.samples[7];
+    reject(&proof, false);
+    t = plain;
+    t.count = 17;
+    reject(&proof, false);
+    t = plain;
+    t.samples[t.count++] = (struct sd_sample){ SD_INVALID, 0 };
+    reject(&proof, false);
+    t = plain;
+    t.boot = 7;
+    reject(&proof, false);
+    t = plain;
+    t.batch = 2;
+    reject(&proof, false);
+    puts("PASS SD trace: native R1, cache support, flush ordering, time, readback and origin");
 }
 
 int main(void)
 {
     check_results();
+    check_sd();
     unsigned order[COUNT];
     permute(order, 0, 0);
     assert(schedules == 40320 && files && grants && revoked);

@@ -11,7 +11,7 @@ CACHE, DATA, TABLE, CALLBACK = 0xA1B1E000, 0xA1B1F000, 0xA1B20000, 0xA1B21000
 DRIVE = 1  # model drive id; not a claim about the live C: mapping
 
 
-class Writeback(sync.SyncBench):
+class WritebackBench(sync.SyncBench):
     def setUp(self):
         super().setUp()
         del self.stubs[sync.LOWER]
@@ -23,7 +23,7 @@ class Writeback(sync.SyncBench):
             0xA033B410: 1, 0xA033B458: 0, 0xA033E76C: 0,
             0xA033E5E4: 0, 0xA033DAC0: 0,
             0xA0338DC0: 0, 0xA03387AC: 0, 0xA0338F88: 0,
-            0xA0338068: 0, CALLBACK: 0,
+            0xA0338068: 0,
         })
         self.word(VOLUME, 512)
         self.word(VOLUME + 0x14, 200)
@@ -40,11 +40,6 @@ class Writeback(sync.SyncBench):
         self.word(CACHE + 4, DATA)
         self.word(CACHE + 8, DATA)
         self.word(CACHE + 0x18, 7)
-        # Model runtime binding: real code fetches table + 0x18 at 0xa03384f0.
-        self.word(0xA14C21D8 + DRIVE * 88 + 0x10C, TABLE)
-        self.word(TABLE + 0x18, CALLBACK)
-        self.word(0xA14C21D8 + DRIVE * 64 + 0x68C, DRIVE)
-        self.word(0xA14C21D8 + DRIVE * 64 + 0x6A0, 1000)
         self.calls = []
         self.response = 0
         self.completed = 1
@@ -61,7 +56,7 @@ class Writeback(sync.SyncBench):
             sp = r(usb.UC_ARM_REG_SP)
             self.word(self.read(sp), r(usb.UC_ARM_REG_R1))
             self.word(self.read(sp + 4), r(usb.UC_ARM_REG_R2))
-        elif pc == CALLBACK:
+        elif pc == CALLBACK and pc in self.stubs:
             sp = r(usb.UC_ARM_REG_SP)
             count = r(usb.UC_ARM_REG_R3)
             self.calls.append((r(usb.UC_ARM_REG_R0), r(usb.UC_ARM_REG_R1),
@@ -72,6 +67,17 @@ class Writeback(sync.SyncBench):
                     0xA033962C, 0xA0339624, 0xA03396DC, 0xA03384B8):
             self.trace.append((hex(pc), r(usb.UC_ARM_REG_R0)))
         super().hook(cpu, pc, size, data)
+
+
+class Writeback(WritebackBench):
+    def setUp(self):
+        super().setUp()
+        # Synthetic binding for the original 19m callback fault injections only.
+        self.stubs[CALLBACK] = 0
+        self.word(0xA14C21D8 + DRIVE * 88 + 0x10C, TABLE)
+        self.word(TABLE + 0x18, CALLBACK)
+        self.word(0xA14C21D8 + DRIVE * 64 + 0x68C, DRIVE)
+        self.word(0xA14C21D8 + DRIVE * 64 + 0x6A0, 1000)
 
     def check_write(self, error=0):
         self.assertEqual(self.calls, [(DRIVE, DATA, 7, 1)])

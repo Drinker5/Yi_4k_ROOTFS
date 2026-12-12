@@ -11,18 +11,33 @@ enum drain_phase { DRAIN_IDLE, FENCING, FLUSH_PENDING, DRAINED, DRAIN_BLOCKED };
  * a matching total cannot substitute for this. A known empty batch is valid. */
 enum flush_check {
     SYNC_CHECKED = 1u, WRITES_CHECKED = 2u, NO_DIRTY_DATA = 4u,
-    MEDIA_READY = 8u, CACHE_SAFE = 16u,
-    ALL_FLUSH_CHECKS = SYNC_CHECKED | WRITES_CHECKED | NO_DIRTY_DATA |
-                       MEDIA_READY | CACHE_SAFE
+    ALL_FLUSH_CHECKS = SYNC_CHECKED | WRITES_CHECKED | NO_DIRTY_DATA
+};
+/* Ordered observations from one selected native SD card after the last write.
+ * Register reads are bytes from successful, validated responses; SD_STATUS
+ * byte 22 is in wire order. Do not drop failed commands, removals, resets,
+ * lost samples or subsequent writes: emit SD_INVALID and stop collecting.
+ * This is a bounded offline trace, not a driver or a command interface. */
+enum sd_observation {
+    SD_INVALID, SD_CMD13_R1, SD_STATUS_BYTE22, SD_PERF4, SD_PERF260,
+    SD_WRITE261, SD_BUSY_END_MS, SD_READ261
+};
+struct sd_sample { uint32_t kind, value; };
+struct sd_trace {
+    uint64_t boot, batch;
+    uint32_t count;
+    struct sd_sample samples[16];
 };
 struct flush_result {
     uint64_t requested, completed;
     uint32_t sync_error, write_error, checks;
+    const struct sd_trace *sd;
 };
 struct drain {
     uint64_t boot, batch, blocks;
     enum drain_phase phase;
     bool linux_fenced, rtos_fenced;
+    struct sd_trace accepted;
 };
 
 /*
