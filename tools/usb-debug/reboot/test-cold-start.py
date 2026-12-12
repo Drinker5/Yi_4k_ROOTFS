@@ -1,6 +1,6 @@
 """Offline schedule: stock power probe + real ARM RPMsg + host selector.
 
-Exclusivity, freshness, RELEASED, time and readiness are model inputs, not
+Exclusivity, freshness, card reports, time and readiness are model inputs, not
 hardware observations. USB actions are recorded, never executed.
 """
 import ctypes as C
@@ -16,6 +16,9 @@ timer = import_module("test-timer-rtos")
 BOOT = 0x200000007
 NONE, FILES, GRANT, READY, LINUX, HELLO = range(6)
 REQUEST, FALLBACK, RELEASE = range(3)
+BATCH = 0x300000002
+LINUX_FENCED, RTOS_FENCED, FLUSH_DONE, FAILED = range(4)
+IDLE, FENCING, FLUSH_PENDING, DRAINED, BLOCKED = range(5)
 
 
 class Frame(C.Structure):
@@ -37,6 +40,8 @@ class Cold(unittest.TestCase):
         fp = C.POINTER(Frame)
         for name, args in (
             ("cold_local", [C.c_uint64, C.c_int, fp]),
+            ("cold_begin", [C.c_uint64, C.c_uint64]),
+            ("cold_report", [C.c_uint64, C.c_uint64, C.c_uint64, C.c_int, fp]),
             ("cold_rtick", [C.c_uint64, fp]),
             ("cold_ltick", [C.c_uint64, fp]),
             ("cold_rrx", [C.c_uint64, fp, fp]),
@@ -103,6 +108,8 @@ class Cold(unittest.TestCase):
             return NONE
         if kind == "local":
             action = self.lib.cold_local(self.live, event, C.byref(out))
+        elif kind == "report":
+            action = self.lib.cold_report(self.live, *event, C.byref(out))
         elif kind == "rtick":
             action = self.lib.cold_rtick(self.live, C.byref(out))
         elif kind == "ltick":
@@ -118,7 +125,105 @@ class Cold(unittest.TestCase):
         return action
 
     def local(self, event, out=None):
+        # Shorthand for a successful sequence in the original schedules.
+        # Tests with delayed reports below schedule each event separately.
+        if event == RELEASE:
+            if self.permitted() and self.lib.cold_phase() == IDLE:
+                self.assertTrue(self.lib.cold_begin(self.live, BATCH))
+                self.assertEqual(self.report(LINUX_FENCED), NONE)
+                self.assertEqual(self.report(RTOS_FENCED), NONE)
+            return self.report(FLUSH_DONE, out=out)
         return self.step("local", event=event, out=out)
+
+    def report(self, report, origin=BOOT, batch=BATCH, out=None):
+        return self.step("report", event=(origin, batch, report), out=out)
+
+    def test_card_reports_after_ready(self):
+        for last in ("linux", "rtos"):
+            with self.subTest(last=last):
+                self.setUp()
+                self.assertTrue(self.phase())
+                self.assertFalse(self.lib.cold_begin(BOOT, BATCH))
+                ready = self.ready_frame()
+                self.assertEqual(self.local(REQUEST), NONE)
+                self.assertEqual(self.step("rrx", incoming=ready), NONE)
+                self.assertFalse(self.lib.cold_begin(BOOT, 0))
+                self.assertTrue(self.lib.cold_begin(BOOT, BATCH))
+                self.assertEqual(self.step("local", event=RELEASE), NONE)
+                first, second = (RTOS_FENCED, LINUX_FENCED) if last == "linux" else (
+                    LINUX_FENCED, RTOS_FENCED)
+                for _ in range(2):
+                    self.assertEqual(self.report(first), NONE)
+                self.assertEqual(self.report(second, batch=2), NONE)
+                self.assertEqual(self.report(second, origin=7), NONE)
+                self.assertEqual(self.report(FLUSH_DONE), NONE)
+                self.assertEqual(self.lib.cold_phase(), FENCING)
+                self.assertEqual(self.report(second), NONE)
+                self.assertEqual(self.lib.cold_phase(), FLUSH_PENDING)
+                self.assertFalse(self.lib.cold_begin(BOOT, BATCH + 1))
+                self.assertEqual(self.report(FLUSH_DONE, batch=BATCH - 1), NONE)
+                self.assertEqual(self.report(FLUSH_DONE, origin=7), NONE)
+                self.assertEqual(self.lib.cold_owner(), 0)
+                grant = Frame()
+                self.assertEqual(self.report(FLUSH_DONE, out=grant), GRANT)
+                self.assertEqual(self.lib.cold_phase(), DRAINED)
+                self.assertEqual(self.report(FLUSH_DONE), NONE)
+                rx = self.transport(pair.TO_LINUX, grant)
+                self.assertEqual(self.step("lrx", incoming=rx), LINUX)
+                self.assertEqual(self.actions, [GRANT, LINUX])
+                self.p.assert_quiet()
+
+    def test_missing_linux_fence_during_bind(self):
+        # If bind is the only channel for the fence, a deadline cannot stand
+        # in for it. Late binding alone cannot complete the barrier either.
+        self.assertTrue(self.phase())
+        self.wait_bind()
+        self.assertEqual(self.local(REQUEST), NONE)
+        self.assertTrue(self.lib.cold_begin(BOOT, BATCH))
+        self.assertEqual(self.report(RTOS_FENCED), NONE)
+        self.advance(self.deadline)
+        self.assertEqual(self.step("deadline"), NONE)
+        self.assertEqual(self.report(FLUSH_DONE), NONE)
+        self.assertEqual(self.bus.r.events, [])
+        self.finish_bind()
+        self.assertEqual(self.step("rtick"), NONE)
+        self.assertEqual(self.lib.cold_phase(), FENCING)
+        self.assertEqual(self.lib.cold_owner(), 0)
+        self.assertEqual(self.actions, [])
+        self.p.assert_quiet()
+
+    def test_card_timeout_during_bind(self):
+        # Here a separate, simulated source can certify the Linux fence.
+        for fault in ("none", "fence", "flush", "shutdown", "lost"):
+            with self.subTest(fault=fault):
+                self.setUp()
+                self.assertTrue(self.phase())
+                self.wait_bind()
+                self.assertEqual(self.local(REQUEST), NONE)
+                self.assertTrue(self.lib.cold_begin(BOOT, BATCH))
+                self.assertEqual(self.report(RTOS_FENCED), NONE)
+                if fault == "fence":
+                    self.assertEqual(self.report(FAILED), NONE)
+                self.advance(self.deadline)
+                self.assertEqual(self.step("deadline"), NONE)
+                self.assertEqual(self.report(FLUSH_DONE), NONE)
+                self.assertEqual(self.lib.cold_owner(), 0)
+                self.assertEqual(self.report(LINUX_FENCED), NONE)
+                if fault == "flush":
+                    self.assertEqual(self.report(FAILED), NONE)
+                elif fault == "shutdown":
+                    self.shutdown()
+                elif fault == "lost":
+                    self.live = 0
+                if fault in ("fence", "flush"):
+                    self.assertEqual(self.lib.cold_phase(), BLOCKED)
+                    self.assertFalse(self.lib.cold_begin(BOOT, BATCH + 1))
+                self.assertEqual(self.report(FLUSH_DONE), FILES if fault == "none" else NONE)
+                self.assertEqual(self.report(FLUSH_DONE), NONE)
+                self.assertEqual(self.actions, [FILES] if fault == "none" else [])
+                self.assertEqual(self.lib.cold_owner(), 1 if fault == "none" else 0)
+                self.assertEqual(self.bus.r.events, [])
+                self.p.assert_quiet()
 
     def lose_start(self):
         self.live = 0
@@ -481,6 +586,7 @@ class Cold(unittest.TestCase):
         self.live = BOOT
         # Verify the scheduler latch independently of the C implementation.
         with patch.object(self.lib, "cold_local", side_effect=AssertionError("gate bypass")), \
+             patch.object(self.lib, "cold_report", side_effect=AssertionError("gate bypass")), \
              patch.object(self.lib, "cold_rtick", side_effect=AssertionError("gate bypass")), \
              patch.object(self.lib, "cold_ltick", side_effect=AssertionError("gate bypass")), \
              patch.object(self.lib, "cold_rrx", side_effect=AssertionError("gate bypass")), \

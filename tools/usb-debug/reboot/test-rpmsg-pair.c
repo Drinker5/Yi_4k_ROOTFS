@@ -1,9 +1,9 @@
 /* Offline model paired through an injected 16-byte RPMsg transport.
  * Build: cc -std=c11 -fPIC -shared -o pair.so test-rpmsg-pair.c \
- *          boot-link.c boot-choice.c
- * RELEASED and live below are model inputs, not hardware evidence.
+ *          boot-link.c boot-choice.c boot-drain.c
+ * Card reports and live below are model inputs, not hardware evidence.
  */
-#include "boot-link.h"
+#include "boot-drain.h"
 #include <string.h>
 
 #define BOOT UINT64_C(0x200000007)
@@ -23,16 +23,29 @@ enum scenario {
  * scheduling remain in the harness; these call the same unmodified model. */
 static struct rtos_link cold_r;
 static struct linux_link cold_l;
+static struct drain cold_card;
 void cold_init(void)
 {
     memset(&cold_r, 0, sizeof cold_r);
     memset(&cold_l, 0, sizeof cold_l);
+    memset(&cold_card, 0, sizeof cold_card);
     cold_r.choice.boot = cold_l.choice.boot = BOOT;
 }
 int cold_local(uint64_t live, int event, struct frame *out)
 {
+    if (event == RELEASED)
+        return NONE; /* Only a matched flush report can release this card. */
     return rtos_local(&cold_r, live, BOOT, (enum boot_event)event, out);
 }
+int cold_begin(uint64_t live, uint64_t batch)
+{
+    return drain_begin(&cold_card, &cold_r, live, batch);
+}
+int cold_report(uint64_t live, uint64_t origin, uint64_t batch, int report, struct frame *out)
+{
+    return drain_report(&cold_card, &cold_r, live, origin, batch, (enum drain_report)report, out);
+}
+int cold_phase(void) { return cold_card.phase; }
 int cold_rtick(uint64_t live, struct frame *out)
 {
     return rtos_tick(&cold_r, live, out);

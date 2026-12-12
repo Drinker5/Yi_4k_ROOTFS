@@ -21,6 +21,45 @@
 - [README psolyca](../README.md#repository-of-yi-4k-linux-filesystem) с коммита [`bf39015`](https://github.com/psolyca/Yi_4k_ROOTFS/commit/bf39015ee4833bb214e8bbd0e40e7e0c71421867) отсылает при незавершённом обновлении к [видео Sami Luo](https://www.youtube.com/watch?v=tZnC3hgPUqI). В описании отдельно названа обычная YI 4K, но не указана `Z16V13L`, и автор предупреждает о риске. Это сторонняя ссылка, не документация YI и не подтверждение возврата с нужной ревизии и вида отказа.
 - [Журнал 18г](experiments.md#результат-18г--возврат-в-files) фиксирует наблюдение владельца и возврат Files, а не восстановление прошивки; автоматического свидетельства новой загрузки Linux не получили. Разовый запрос и допуск исчерпаны. [Стенд 19е](usb-early-choice.md#условия-выбора-в-собственном-образе) не проверял аппаратное восстановление.
 
+### 19л. Уточнение источников и запрос в сервис
+
+Исследование публичных источников 13.12.2026 не нашло воспроизводимого
+маршрута для обычной 4K `Z16V13L` при отказе до LCD и Files. Поиск ограничен:
+основной поисковый инструмент вернул 403, резервный работал частично.
+В [каталоге YI](https://api.yitechnology.com/firmware/index/class/action)
+обычное обновление требует читаемой microSD и подтверждения на экране.
+В [описании стороннего видео](https://www.youtube.com/watch?v=tZnC3hgPUqI)
+ссылка на комплект обычной 4K при проверке вернула 404; комплект не скачивали
+и не запускали, его происхождение и применимость не подтверждены.
+[Релиз psolyca](https://github.com/psolyca/Yi_4k_ROOTFS/releases/tag/v1.10.52)
+указывает базу `1.10.9` и обычную установку, не unbrick. Отсутствие
+исходной `1.3.3` не исключает другой согласованный сервисом маршрут, но
+stock-only возврат сам по себе не подтверждает возврат к psolyca.
+
+В [YI Support](https://www.yitechnology.com/contact) или указанный ими
+сервис можно направить запрос ниже. Он **не отправлен**; доступность ремонта
+не подтверждена. Не включать в проект или публичную переписку серийный номер,
+QR, учётные данные, логи и файлы владельца.
+
+> Subject: YI 4K Z16V13L recovery without LCD or Files
+>
+> Does an official service procedure exist for a YI 4K Z16V13L if a
+> hypothetical early RTOS/Linux boot failure leaves both the LCD and USB
+> Files unavailable? The current working configuration is psolyca
+> 1.10.52 based on YI 1.10.9. Please specify compatible revisions, required
+> intact boot stages and storage, equipment and power, exact recovery
+> package versions and hashes or service identification, what is overwritten,
+> and success and stop criteria. Can you verify recovery from that failure
+> state at your service, including a cold boot, display, Files and Wi-Fi Live?
+> If recovery is stock-only, what supported route returns to the agreed
+> working configuration?
+
+Нужен датированный ответ или номер обращения без персональных данных в
+проекте. Ответ «обновить с SD», индикация LED или USB без тома не закрывают
+критерий. Проверка на отдельной камере той же ревизии либо у сервиса из
+соответствующего отказа остаётся обязательной; один ответ без проверки
+недостаточен. Аппаратные пробы собственного образа заблокированы.
+
 ### Что требуется до пробы собственного образа
 
 1. Получить у YI или авторизованного сервиса процедуру именно для `Z16V13L`. Уточнить, какие стадии загрузки и разделы должны оставаться исправными и работает ли процедура без LCD и Files при отказе в изменяемых частях RTOS/Linux. Зафиксировать происхождение, версии и SHA‑256 точного комплекта восстановления, необходимое оснащение, питание, признаки успеха и условия остановки.

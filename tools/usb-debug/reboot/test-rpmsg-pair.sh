@@ -18,7 +18,8 @@ out=$(mktemp -d)
 trap 'rm -rf -- "$out"' EXIT
 
 cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -fPIC -shared -Wl,-z,defs \
-    "$src/boot-choice.c" "$src/boot-link.c" "$src/test-rpmsg-pair.c" -o "$out/pair.so"
+    "$src/boot-choice.c" "$src/boot-link.c" "$src/boot-drain.c" \
+    "$src/test-rpmsg-pair.c" -o "$out/pair.so"
 
 set -- --unshare-all --die-with-parent --clearenv --ro-bind /usr /usr \
     --symlink usr/lib /lib --symlink usr/lib64 /lib64 --proc /proc --dev /dev \
