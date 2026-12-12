@@ -28,6 +28,7 @@ dfc871d76df58714162e4011304ca07d11d18a1a585b9a30c71111c81ffde2f7  etc/init.d/S60
 cf70f7debfb695016ae424931d98fada4b33e6dec24f5363d29d6542b7c259d5  etc/init.d/S99bootdone
 a434d3d726a54650927684fc818d052f89c479fe0970fade7c028892eeb2851e  etc/init.d/S99postboot
 54318b3b84679e690d261bb2e567ac0518b1cecb2655eda4248e95f4e82895f2  usr/local/share/script/ambernation.sh
+64764dc20f08a04a502713fad7ebd7590ece5aa7172e8fa57f6443d4bf87fd1b  usr/local/share/script/sd_script.sh
 HASHES
 )
 mkdir -p "$root"/{bin,lib,etc/init.d,etc/ppp,usr/bin,usr/lib,usr/local/share/script,tmp/SD0,model,dev,proc/sys/vm,sys/power,var/www}
@@ -51,6 +52,9 @@ if [ "$#" = 0 ]; then
     echo mount:list >> /model/trace
     [ ! -f /model/mounted ] || echo 'c: on /tmp/SD0 type ambafs (rw)'
     exit 0
+fi
+if [ "$2" = ambafs ] && [ -f /model/audit ]; then
+    echo "ambafs:$3:$4" >> /model/trace
 fi
 if [ "$2" = ambafs ] && [ "$3" = c: ]; then
     echo mount:SD0 >> /model/trace
@@ -170,3 +174,57 @@ expect "$prefix"$'\n'"$mounted"$'\n'"$tail"
 cmp "$root/model/old-boot" "$root/tmp/bootcmd.sh"
 [[ ! -e $root/tmp/SD0/bootcmd.sh ]]
 echo 'PASS: 9 isolated scenarios and explicit second rcS'
+
+# 19з: does a failed early decision or a hold before S50 prevent card requests?
+# Only the chroot is modified. Record attempted mounts, not their kernel outcome.
+init="$root/etc/init.d"
+cp "$base/usr/local/share/script/sd_script.sh" "$root/usr/local/share/script/"
+touch "$root/model/audit"
+rm "$init/S51hibernation"
+cat > "$init/S49decision" <<'SH'
+#!/bin/sh
+echo decision:unavailable >> /model/trace
+exit 1
+SH
+chmod +x "$init/S49decision"
+run nomod late no 0
+expect $'decision:unavailable\ninsmod:mock\nambafs:a::/tmp/FL0\nambafs:c::/tmp/SD0\nmount:SD0\nmount:ok\nambafs:c:/dcim:/tmp/DCIM\nmount:list\npostservice\nboot_done:mock'
+
+# Suppress just the card mounts. Inject a pending insertion as soon as the
+# stock S50 script starts util_svc. Its real scheduling is unknown.
+sed -i '/^mount -t ambafs c:/d; /^mount --bind /d' "$init/S50service"
+cat > "$root/usr/bin/ipcbind" <<'SH'
+#!/bin/sh
+echo ipcbind:mock >> /model/trace
+SH
+cat > "$root/usr/bin/util_svc" <<'SH'
+#!/bin/sh
+echo util:insert >> /model/trace
+exec /bin/sh /usr/local/share/script/sd_script.sh mount /tmp/SD0 c: ambafs
+SH
+chmod +x "$root/usr/bin/"{ipcbind,util_svc}
+attempt=$'mount:list\nambafs:c::/tmp/SD0\nmount:SD0'
+run nomod late no 0
+expect $'decision:unavailable\ninsmod:mock\nambafs:a::/tmp/FL0\nipcbind:mock\nutil:insert\n'"$attempt"$'\nmount:ok\nmount:list\npostservice\nboot_done:mock'
+cp "$base/etc/init.d/S50service" "$init/"
+
+# Stop this rcS invocation at the boundary, before insmod or util_svc.
+sed -i '/^for i in /a\     [ "$i" != /etc/init.d/S50service ] || exit 1' "$init/rcS"
+run nomod late no 1
+expect 'decision:unavailable'
+[[ ! -e $root/model/mounted ]]
+
+# Inject the independent Util callback explicitly; no daemon is running here.
+hot_insert() {
+    timeout 15s env -i PATH=/bin:/usr/bin QEMU_SET_ENV=LD_LIBRARY_PATH=/lib:/usr/lib \
+        CARD="$1" /usr/sbin/chroot "$root" /bin/sh /usr/local/share/script/sd_script.sh \
+        mount /tmp/SD0 c: ambafs
+}
+hot_insert fail
+expect $'decision:unavailable\n'"$attempt"$'\nmount:error'
+[[ ! -e $root/model/mounted ]]
+hot_insert nomod
+hot_insert nomod
+expect $'decision:unavailable\n'"$attempt"$'\nmount:error\n'"$attempt"$'\nmount:ok\nmount:list'
+[[ -f $root/model/mounted ]]
+echo 'PASS: failed S49, S50 without card mounts, pre-S50 hold, hot insert (failure, retry, duplicate)'
