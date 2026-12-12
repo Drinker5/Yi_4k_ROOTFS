@@ -36,6 +36,8 @@ class Frame(C.Structure):
 
 
 class Cold(unittest.TestCase):
+    boot = BOOT  # Supplied independently for each modeled full launch.
+
     @classmethod
     def setUpClass(cls):
         power.PowerPhase.setUpClass()
@@ -45,6 +47,7 @@ class Cold(unittest.TestCase):
         self.p = power.PowerPhase()
         self.p.setUp()
         self.bus = pair.Pair()
+        self.bus.boot = self.boot
         self.bus.parts = Path(sys.argv[1])
         self.bus.setUp()
         self.lib = C.CDLL(str(Path(sys.argv[2]).resolve()))
@@ -62,8 +65,10 @@ class Cold(unittest.TestCase):
             getattr(self.lib, name).argtypes = args
             getattr(self.lib, name).restype = C.c_int
         self.lib.cold_rboot.restype = C.c_uint64
-        self.lib.cold_init()
-        self.live = BOOT
+        self.lib.cold_init.argtypes = [C.c_uint64]
+        self.lib.cold_init.restype = None
+        self.lib.cold_init(self.boot)
+        self.live = self.boot
         self.open = False
         self.stopped = False
         self.actions = []
@@ -79,7 +84,7 @@ class Cold(unittest.TestCase):
             self.bus.r = timer.Bench(self.bus.parts / "_part_lrtos.a9s",
                                      armed=timer_armed)
             self.advance(self.bus.r.read(timer.CLOCK))
-        self.open = self.p.open_arbitration(fresh=self.live == BOOT)
+        self.open = self.p.open_arbitration(fresh=bool(self.live) and self.live == self.boot)
         if self.open and self.deadline is None:
             self.deadline = self.now + deadline_ticks
         return self.open
@@ -91,7 +96,7 @@ class Cold(unittest.TestCase):
     def permitted(self):
         # A shutdown during an already opened arbitration must also fence
         # timeout and RELEASED, not just Linux's positive decision.
-        if self.live != BOOT or self.p.shutdown_pending():
+        if self.live != self.boot or self.p.shutdown_pending():
             self.stopped = True
         return self.open and not self.stopped
 
@@ -101,7 +106,7 @@ class Cold(unittest.TestCase):
         Preemption is only a harness scheduling boundary: the caller must
         reschedule the unprocessed event. It does not stop Linux hardware.
         """
-        if self.live != BOOT:
+        if self.live != self.boot:
             # Invalidate both sides even when the policy gate is closed.
             self.lib.cold_local(self.live, FALLBACK, C.byref(Frame()))
             self.lib.cold_ltick(self.live, C.byref(Frame()))
@@ -147,9 +152,11 @@ class Cold(unittest.TestCase):
             return self.report(FLUSH_DONE, out=out)
         return self.step("local", event=event, out=out)
 
-    def report(self, report, origin=BOOT, batch=BATCH, out=None):
+    def report(self, report, origin=None, batch=BATCH, out=None):
         # Original schedules model a confirmed, empty batch.
         proof = Flush(checks=ALL_CHECKS) if report == FLUSH_DONE else None
+        if origin is None:
+            origin = self.boot
         return self.step("report", event=(origin, batch, report, proof), out=out)
 
     def test_writeback_before_usb_decision(self):

@@ -346,6 +346,52 @@ SHA-256 (LF) изменённых файлов в `tools/usb-debug/reboot`:
 | `test-cold-start.py` | `33915fbaf2fb01b6a6bd1f428ae2dbbbafdcd5a55013feef996f97505bab4933` |
 | `test-rpmsg-pair.c` | `2d04187edde4ed3fc5fee55d2ee3463e6a762760fa2abc2bd712113c430ad3aa` |
 
+### 19м. Два цикла через арбитр и RPMsg
+
+[Совместный тест](../tools/usb-debug/host/test-usb-cycle-cold.py) связывает
+[клиент стенда](../tools/usb-debug/host/README.md#19м-два-цикла-на-стенде-пк)
+с C-арбитром и двумя эмуляторами транспорта. База `b36197e`. Windows x64,
+MinGW GCC 13.2.0, Python 3.12.3, Unicorn 2.1.4 — **2/2**:
+
+1. Начальный RNDIS, затем дважды RNDIS после запроса, Files, RNDIS.
+   На все семь запусков заданы разные `boot` с одинаковыми младшими 32
+   битами и одним номером набора операций. Старое подтверждение flush
+   не снимает барьер, предыдущий `GRANT` не запускает нового получателя.
+   RNDIS засчитан только после передачи нового `GRANT` через ARM RPMsg и
+   решения Linux. В Files сверены два временных дерева ПК с манифестом.
+2. При шестом запуске в подтверждении отсутствует `CACHE_SAFE`.
+   Арбитр остаётся без владельца. Второе наблюдение Files не выдано,
+   сканирование не начато, седьмого запуска нет.
+
+Запуски независимы: до каждого стенд сбрасывает модель и задаёт поколение.
+Статусы, фактическое закрытие доступа к карте, ответы носителя и способ
+смены режима подставлены. Нет постоянной службы, проверки общего сброса
+и реального USB. [Регрессия WSL](#как-повторить) — 21/21 и 8/8.
+
+Запуск в PowerShell из корня с установленным Unicorn и `$parts`, указывающим
+на каталог `base-parts` с разделами Linux и RTOS:
+
+```powershell
+$src = 'tools/usb-debug/reboot'
+$dll = Join-Path ([IO.Path]::GetTempPath()) "yi-pair-$([guid]::NewGuid()).dll"
+gcc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -shared "$src/boot-choice.c" `
+    "$src/boot-link.c" "$src/boot-drain.c" "$src/test-rpmsg-pair.c" -o $dll
+if ($LASTEXITCODE) { throw 'gcc failed' }
+try {
+    py -3 -B tools/usb-debug/host/test-usb-cycle-cold.py $parts $dll -v
+    if ($LASTEXITCODE) { throw 'cycle test failed' }
+} finally { Remove-Item -LiteralPath $dll }
+```
+
+SHA-256 (LF) изменённых файлов относительно `tools/usb-debug/`:
+
+| Файл | SHA-256 (LF) |
+|---|---|
+| `host/test-usb-cycle-cold.py` | `cc7f954466707ce6c0b5f1131570329cae1c67c386cf137f87748de3a372fed3` |
+| `reboot/test-cold-start.py` | `5665dfcc5ee8cdf3e04b6528f45b4867411982ee2528ce911712de3d71d88831` |
+| `reboot/test-rpmsg-pair.c` | `b864d3b06ac775d36534097312c4937c966e0b35ad96e5d9f5baa888c1911372` |
+| `reboot/test-rpmsg-pair.py` | `75ed97d4fe68ca75b61600def7023bd0eac088e49afcde760cbb0a4fa28e3605` |
+
 ### Проверка модели карты
 
 WSL с [GCC, Zig и QEMU](usb-boot-link.md#воспроизведение), поверх `2c7908f`:

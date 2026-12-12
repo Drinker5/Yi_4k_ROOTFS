@@ -24,18 +24,19 @@ enum scenario {
 static struct rtos_link cold_r;
 static struct linux_link cold_l;
 static struct drain cold_card;
-void cold_init(void)
+static uint64_t cold_origin;
+void cold_init(uint64_t boot)
 {
     memset(&cold_r, 0, sizeof cold_r);
     memset(&cold_l, 0, sizeof cold_l);
     memset(&cold_card, 0, sizeof cold_card);
-    cold_r.choice.boot = cold_l.choice.boot = BOOT;
+    cold_r.choice.boot = cold_l.choice.boot = cold_origin = boot;
 }
 int cold_local(uint64_t live, int event, struct frame *out)
 {
     if (event == RELEASED)
         return NONE; /* Only a matched flush report can release this card. */
-    return rtos_local(&cold_r, live, BOOT, (enum boot_event)event, out);
+    return rtos_local(&cold_r, live, cold_origin, (enum boot_event)event, out);
 }
 int cold_begin(uint64_t live, uint64_t batch)
 {

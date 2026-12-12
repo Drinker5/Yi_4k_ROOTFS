@@ -13,6 +13,8 @@ Transfer = C.CFUNCTYPE(C.c_int, C.c_int, C.c_int, C.c_void_p, C.c_void_p)
 
 
 class Pair(unittest.TestCase):
+    boot = 0x200000007
+
     def setUp(self):
         self.r = rtos.RtosRpmsg(self.parts / "_part_lrtos.a9s")
         self.assertEqual(self.r.channel(False), -1)
@@ -82,7 +84,7 @@ class Pair(unittest.TestCase):
             self.assertIn(fault, (DELIVER, NO_BUFFER, DROP))
             # Independent wire oracle, including failed TX and a delayed
             # GRANT that the receiver rejects before looking at its bytes.
-            boot = (0x200000007).to_bytes(8, "little")
+            boot = self.boot.to_bytes(8, "little")
             if direction == TO_LINUX:
                 if self.hello_delivered:
                     self.assertEqual(data, b"YIB1GRNT" + boot)
