@@ -6,7 +6,12 @@
 
 #define OLD UINT64_C(1)
 #define NOW UINT64_C(2)
-enum event { CLOSE, DISPATCH, COMPLETE, CONFIRM, STALE, TIMEOUT, READY, SUBMIT, EVENTS };
+enum event { CLOSE, DISPATCH, COMPLETE, CONFIRM, STALE, PRIOR, TIMEOUT, READY, SUBMIT, EVENTS };
+
+/* A delayed acknowledgement can also be from an earlier flush in this boot.
+ * The lower layer must echo the identity captured when the flush was issued. */
+struct receipt { uint64_t boot; unsigned batch; };
+static const struct receipt current = { NOW, 2 }, previous = { NOW, 1 }, old = { OLD, 2 };
 
 struct model {
     struct arbiter a;
@@ -23,9 +28,9 @@ static bool safe(const struct model *m)
     return m->closed && !m->queued && !m->running && m->confirmed;
 }
 
-static void confirm(struct model *m, uint64_t generation, bool ignore_generation)
+static void confirm(struct model *m, struct receipt ack)
 {
-    if ((generation == NOW || ignore_generation) &&
+    if (ack.boot == m->a.boot && ack.batch == current.batch &&
         m->closed && !m->queued && !m->running && m->completed)
         m->confirmed = true;
 }
@@ -57,10 +62,9 @@ static void run(const unsigned order[EVENTS])
         case COMPLETE:
             if (m.running) { --m.running; ++m.completed; }
             break;
-        case CONFIRM:
-        case STALE:
-            confirm(&m, order[i] == CONFIRM ? NOW : OLD, false);
-            break;
+        case CONFIRM: confirm(&m, current); break;
+        case STALE: confirm(&m, old); break;
+        case PRIOR: confirm(&m, previous); break;
         case TIMEOUT:
             if (!safe(&m)) m.timeout_wait = true;
             out = decide(&m.a, NOW, NOW, USE_FILES);
@@ -129,24 +133,33 @@ static void negative_controls(void)
 
     m = (struct model){ .a = { .boot = NOW }, .closed = true, .completed = 1 };
     assert(decide(&m.a, NOW, NOW, USE_FILES) == NONE);
-    /* Same handler, first with correct generation check, then deliberately bad. */
-    confirm(&m, OLD, false);
+    confirm(&m, old);
     assert(!safe(&m));
     assert(m.a.owner == UNDECIDED && !m.a.released);
-    confirm(&m, OLD, true);
+    /* A weak adapter that stamps the current boot on receipt loses origin. */
+    confirm(&m, (struct receipt){ NOW, old.batch });
     assert(safe(&m));
     assert(decide(&m.a, NOW, NOW, RELEASED) == START_FILES);
-    assert(m.a.owner == FILES); /* accepted stale barrier caused Files */
+
+    m = (struct model){ .a = { .boot = NOW }, .closed = true, .completed = 1 };
+    assert(decide(&m.a, NOW, NOW, REQUEST_RNDIS) == NONE);
+    assert(decide(&m.a, NOW, NOW, LINUX_READY) == NONE);
+    confirm(&m, previous);
+    assert(!safe(&m) && m.a.owner == UNDECIDED);
+    /* Negative control: checking only the boot accepts a prior flush. */
+    if (previous.boot == m.a.boot)
+        assert(decide(&m.a, NOW, NOW, RELEASED) == SEND_GRANT);
+    assert(!m.confirmed && m.a.owner == LINUX_USB);
 }
 
 int main(void)
 {
     unsigned order[EVENTS];
-    negative_controls();
     permute(order, 0, 0);
-    assert(schedules == 40320 && files && linux_usb && blocked && waited && rejected);
+    negative_controls();
+    assert(schedules == 362880 && files && linux_usb && blocked && waited && rejected);
     printf("PASS card-drain: %u schedules; files=%u linux=%u blocked=%u; "
-           "timeout-wait-files=%u rejected=%u; negative-controls=2\n",
+           "timeout-wait-files=%u rejected=%u; negative-controls=3\n",
            schedules, files, linux_usb, blocked, waited, rejected);
     return 0;
 }
