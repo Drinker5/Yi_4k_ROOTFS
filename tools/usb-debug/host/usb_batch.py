@@ -1,6 +1,7 @@
 """Probe stock YI settings and optionally exercise capture over USB Ethernet."""
 import argparse
 from contextlib import ExitStack
+import ipaddress
 import json
 import socket
 import sys
@@ -18,15 +19,18 @@ class Unconfirmed(RuntimeError):
 
 
 class Session:
-    def __init__(self, *, reconnect=True):
+    def __init__(self, *, reconnect=True, source=None):
         self.camera = None
         self.events = []
         self.reconnect = reconnect
+        self.source = source
 
     def connect(self):
-        sock = socket.create_connection((USB, 7878), timeout=3)
+        bind = (self.source, 0) if self.source else None
+        sock = socket.create_connection((USB, 7878), timeout=3, source_address=bind)
         try:
-            if not sock.getsockname()[0].startswith("192.168.100."):
+            local = sock.getsockname()[0]
+            if not local.startswith("192.168.100.") or (self.source and local != self.source):
                 raise RuntimeError("unexpected source address")
             camera = Camera(sock)
             camera.login()
@@ -133,6 +137,36 @@ class Session:
                 print("recording confirmed")
 
 
+def telemetry(session, *, include_app=True):
+    probes = {"battery": (13, {}), "free": (5, {"type": "free"}),
+              "total": (5, {"type": "total"})}
+    for field in ("app_status", "temperature", "battery_status", "sd_card_status"):
+        if include_app or field != "app_status":
+            probes[field] = (1, {"type": field})
+    for name, (number, params) in probes.items():
+        reply = session.request(number, **params)
+        print(name, json.dumps({k: reply[k] for k in ("rval", "type", "param") if k in reply}))
+
+
+def status(source, require_idle):
+    ip = ipaddress.IPv4Address(source)
+    if ip not in ipaddress.IPv4Network("192.168.100.0/24") or ip.packed[-1] in (0, 1, 255):
+        raise ValueError("unexpected USB source")
+    # Keep both observations in one API session; never combine two arrivals.
+    session = Session(reconnect=False, source=source)
+    try:
+        telemetry(session, include_app=False)
+        app = session.checked(1, type="app_status")
+        stream = session.checked(1, type="streaming_status")
+        if not all(isinstance(v, str) and v for v in (app, stream)):
+            raise RuntimeError("incomplete camera status")
+    finally:
+        session.close()
+    print("USB mode: RNDIS;", json.dumps({"app_status": app, "streaming_status": stream}))
+    if require_idle and (app, stream) != ("idle", "off"):
+        raise RuntimeError("expected idle/off")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--iso", choices="auto 100 200 400 800 1600 3200 6400".split())
@@ -140,16 +174,18 @@ def main():
     parser.add_argument("--wb", choices="auto native 3000k 5500k 6500k".split())
     parser.add_argument("--photo", action="store_true")
     parser.add_argument("--record", type=int, choices=range(1, 11), metavar="SECONDS")
+    parser.add_argument("--status-source", help="read-only status from the verified USB DHCP address")
+    parser.add_argument("--require-idle", action="store_true")
     args = parser.parse_args()
+    if args.status_source is not None:
+        if args.iso or args.ev or args.wb or args.photo or args.record:
+            parser.error("status is read-only")
+        return status(args.status_source, args.require_idle)
+    if args.require_idle:
+        parser.error("--require-idle needs --status-source")
     session = Session()
     try:
-        probes = {"battery": (13, {}), "free": (5, {"type": "free"}),
-                  "total": (5, {"type": "total"})}
-        for field in ("app_status", "temperature", "battery_status", "sd_card_status"):
-            probes[field] = (1, {"type": field})
-        for name, (number, params) in probes.items():
-            reply = session.request(number, **params)
-            print(name, json.dumps({k: reply[k] for k in ("rval", "type", "param") if k in reply}))
+        telemetry(session)
         if any(vars(args).values()):
             session.exercise(args)
     finally:

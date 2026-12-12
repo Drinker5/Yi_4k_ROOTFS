@@ -4,6 +4,18 @@
 
 ## 19л. Первый результат: барьер карты и проверка с ПК — 2026-12-13
 
+**[Проверка готовности RNDIS без интернета](../tools/usb-debug/host/README.md#usb-rndis)**,
+поверх `4827a49`. `yi.ps1 status -RequireIdle` требует прямой маршрут
+и адрес DHCP на USB, проверяет `idle/off` в одном соединении с привязкой
+к этому адресу. Проверки без камеры из `tools/usb-debug/host`:
+`pwsh -NoLogo -NoProfile -File ./test-yi.ps1` — 11/11,
+`pwsh -NoLogo -NoProfile -File ./test-check-camera.ps1` — 13/13,
+`py -3 -B -m unittest -v test-usb-batch.py test-usb-card.py test-usb-live.py test-usb-reboot.py`
+— 27/27. Статический адрес, чужой маршрут, Files вместо RNDIS, запись,
+Live, неполный ответ, обрыв и отказ завершения сеанса не дали подтверждения.
+`--status-source` вместе с `--record` отклонены до подключения. На камере
+новая проверка RNDIS ещё не запускалась.
+
 **[Двусторонний барьер](usb-cold-start.md#19л-двусторонний-барьер-карты)**,
 рабочее дерево поверх `1fa6d43`. Прогон в WSL на x86-64 и
 ARMv7/QEMU дал одинаковый PASS на 40 320 порядках; прежние 362 880 тоже PASS.

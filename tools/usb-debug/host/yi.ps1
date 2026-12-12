@@ -6,9 +6,11 @@ param(
     [ValidateRange(1,10)][int]$Seconds = 3,
     [string]$Trial,
     [string]$Snapshot,
+    [switch]$RequireIdle,
     [ValidateRange(1,1800)][int]$WaitSeconds = 600
 )
 $ErrorActionPreference = 'Stop'
+if ($RequireIdle -and $Action -ne 'status') { throw '-RequireIdle only applies to status' }
 $rndis = 'USB\VID_0525&PID_A4A2\*'
 $storage = 'USB\VID_070A&PID_4026\*'
 function Get-YiDevice {
@@ -75,14 +77,22 @@ if ($Action -eq 'reboot') {
     $device = Get-YiDevice
     if (!$device) { throw 'YI USB device not detected' }
     if ($device.InstanceId -like $storage) {
+        if ($RequireIdle) { throw 'USB mode: Files; idle/off requires RNDIS' }
         if ($Action -notin 'status','files') { throw "USB mode: Files; $Action requires RNDIS" }
         Show-YiStorage
         return
     }
 }
+if ($Action -eq 'status') {
+    $source = $null
+    & "$PSScriptRoot/check-camera.ps1" -StatusSource ([ref]$source) -WaitUsbSeconds 60
+    $options = @('--status-source', $source)
+    if ($RequireIdle) { $options += '--require-idle' }
+    Invoke-Yi usb_batch.py $options
+    return
+}
 & "$PSScriptRoot/check-camera.ps1" -RequireLiveRoute -WaitUsbSeconds 60
 switch ($Action) {
-    status   { Invoke-Yi usb_batch.py }
     settings { Invoke-Yi yi_control.py @('--address','192.168.100.1') }
     files    { Invoke-Yi usb_card.py }
     capture  { Invoke-Yi yi_control.py @('--address','192.168.100.1','--mode','capture') }
