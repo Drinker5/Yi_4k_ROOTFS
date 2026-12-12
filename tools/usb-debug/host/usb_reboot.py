@@ -34,6 +34,10 @@ def autoexec():
     # The only possible trigger is inside the directory just proven empty and
     # removed. A stale nonempty tree can never select the armed branch.
     lines = [
+        # RNDIS PUT cannot provision an empty directory. Only a fresh tree
+        # without evidence of a previous boot may create it on the camera.
+        f"{invoke} prepare &'",
+        "sleep 5000",
         r"rmdir c:\yi18\once",
         f"if $?; then {invoke} before &'; sleep {TRIGGER_TICKS}; rmdir c:\\yi18\\once\\go; "
         f"else {invoke} after &'; false; fi",
@@ -46,7 +50,7 @@ def autoexec():
 def stage(dest):
     dest.mkdir()
     card = dest / "card"
-    (card / "yi18/once").mkdir(parents=True)
+    (card / "yi18").mkdir(parents=True)
     ticket = secrets.token_hex(16).encode("ascii") + b"\n"
     (dest / "ticket").write_bytes(ticket)
     (card / HASH).write_bytes(checksum(ticket))

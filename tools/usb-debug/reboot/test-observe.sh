@@ -19,12 +19,26 @@ cd "$root/tmp/fuse_d"
 run() { chroot "$root" /bin/sh /tmp/fuse_d/yi18/observe.sh "$1"; }
 for test in cycle partial live bootcmd stale once go wake late missing-hash dhcp-delay; do
     cp -r "$trial/card/yi18" .
-    rmdir yi18/once
     case "$test" in
         once|go|wake) mkdir "yi18/$test" ;;
         missing-hash) rm yi18/request.sha ;;
     esac
     if [[ $test == stale ]]; then cp "$trial/ticket" yi18/request.txt; fi
+    if [[ $test =~ ^(stale|once|go|wake|missing-hash)$ ]]; then
+        if run prepare; then exit 1; fi
+        [[ ! -e yi18/before.txt && ! -e yi18/once/go ]]
+        if [[ $test == missing-hash ]]; then
+            [[ ! -e yi18/once ]]
+            echo 'PASS: missing-hash, preparation refused'
+            rm -rf yi18
+            continue
+        fi
+    else
+        run prepare
+        [[ -d yi18/once ]]
+        if run prepare; then exit 1; fi
+        rmdir yi18/once
+    fi
     run before &
     pid=$!
     if [[ ! $test =~ ^(stale|once|go|wake)$ ]]; then
@@ -61,6 +75,7 @@ for test in cycle partial live bootcmd stale once go wake late missing-hash dhcp
                 child) mode=after ;;
                 consumed) rmdir yi18/once/go yi18/once; mode=after ;;
             esac
+            if run prepare; then exit 1; fi
             if run "$mode"; then
                 [[ $cut == consumed && -s yi18/after.txt ]]
             else

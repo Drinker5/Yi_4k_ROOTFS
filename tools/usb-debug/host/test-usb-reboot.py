@@ -100,7 +100,6 @@ class Trial(unittest.TestCase):
     def test_files_return_and_rollback(self):
         shutil.copytree(self.dest / "card" / "yi18", self.root / "yi18")
         shutil.copyfile(self.dest / "card" / rb.START, self.root / rb.START)
-        (self.root / "yi18/once").rmdir()
         (self.root / rb.BEFORE).write_bytes(b"1.50 0.02\n")
         (self.root / rb.REQUEST).write_bytes(self.ticket)
         with self.assertRaisesRegex(ValueError, "missing boot evidence"):

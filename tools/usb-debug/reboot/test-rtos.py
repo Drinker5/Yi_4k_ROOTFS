@@ -42,7 +42,8 @@ class Shell:
             args = u.reg_read(UC_ARM_REG_R1)
             argv = [self.string(i) for i in struct.unpack(f'<{n}I', u.mem_read(args, n * 4))]
             assert argv[:5] == ["t", "ipc", "rpc", "clnt", "exec2"], argv
-            assert len(argv) == 6 and argv[5] == f"sh /tmp/fuse_d/yi18/observe.sh {self.mode} &", argv
+            action = "prepare" if not self.invoked else self.mode
+            assert len(argv) == 6 and argv[5] == f"sh /tmp/fuse_d/yi18/observe.sh {action} &", argv
             self.invoked += 1
         elif pc == 0xa032e258:  # AmbaFS rmdir, only an existing empty dir succeeds
             name = self.string(n)
@@ -57,7 +58,11 @@ class Shell:
                 result = 0xffffffff
         elif pc == 0xa03bc320:
             self.elapsed += n
-            if self.elapsed == 105000:
+            if self.elapsed == 5000 and self.prepare:
+                assert not self.dirs and self.invoked == 1
+                self.dirs.add("once")
+                self.cuts.append(self.dirs.copy())
+            if self.elapsed == 110000:
                 # observe.sh publishes the parent and child in separate operations.
                 for name in self.signal:
                     self.dirs.add(name)
@@ -77,12 +82,13 @@ class Shell:
         u.emu_start(0xa029ccb8, EXIT, count=200000)
         assert u.reg_read(UC_ARM_REG_PC) in (EXIT, 0xa0222ed4)
 
-    def run(self, script, dirs, signal, expected, fail=0):
+    def run(self, script, dirs, signal, expected, fail=0, prepare=False):
         self.dirs = set(dirs)
+        self.prepare = prepare
         self.fail = fail
         self.attempt = 0
         self.cuts = [self.dirs.copy()]
-        self.mode = "before" if self.dirs == {"once"} and fail != 1 else "after"
+        self.mode = "before" if (prepare or self.dirs == {"once"}) and fail != 1 else "after"
         self.signal = signal
         self.calls = self.invoked = self.elapsed = 0
         for line in script.splitlines():
@@ -90,11 +96,11 @@ class Shell:
             if self.calls:
                 break
         print(f"{dirs=} {signal=} {fail=}: RPC={self.mode} ticks={self.elapsed} sync/reset={self.calls}")
-        assert self.invoked == 1 and self.calls == expected
+        assert self.invoked == 2 and self.calls == expected
         if expected:
-            assert self.elapsed == 107000 and not self.dirs
+            assert self.elapsed == 112000 and not self.dirs
         elif self.mode == "after":
-            assert not self.elapsed
+            assert self.elapsed == 5000
         return self.cuts
 
 
@@ -103,7 +109,9 @@ if __name__ == "__main__":
     script = Path(sys.argv[2]).read_bytes()
     assert script.endswith(b"\n") and b"\r" not in script
     full = ["once", "go"]
-    cuts = shell.run(script, ["once"], full, 1)
+    cuts = shell.run(script, [], full, 1, prepare=True)
+    shell.run(script, [], [], 0, prepare=True)
+    shell.run(script, [], full, 0)  # Absent or late preparation.
     for snapshot in cuts:
         # Restart at each mutation boundary without another PC request.
         shell.run(script, snapshot, [], 0)

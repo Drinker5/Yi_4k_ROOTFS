@@ -2,6 +2,22 @@
 
 ## USB RNDIS
 
+Единая команда на ПК (прямой RNDIS, DHCP, без Live):
+
+```powershell
+$yi = 'tools/usb-debug/host/yi.ps1'
+& $yi status
+& $yi settings
+& $yi files
+```
+
+Для переключения режима — `& $yi video` или `& $yi capture`; для съёмки —
+`& $yi photo` или `& $yi record -Seconds 3`. Контроллер ждёт маршрут USB
+до 60 с и не переключается на Wi-Fi. `reboot -Trial $p -Snapshot $backup`
+только для [подготовленного опыта](../../../docs/usb-reboot.md): ожидает
+нового появления USB перед единственной отправкой. Проверка без камеры:
+`pwsh -NoProfile -File tools/usb-debug/host/test-yi.ps1`.
+
 В режиме USB Ethernet вне Files и Live, с адресом ПК из `192.168.100.0/24` на адаптере YI:
 
 ```powershell

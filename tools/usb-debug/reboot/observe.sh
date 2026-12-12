@@ -3,7 +3,6 @@
 set -eu
 cd /tmp/fuse_d/yi18
 umask 077
-mkdir /tmp/yi18-boot || exit 1
 clean() {
     # Check via the camera's filesystem, not the filtered network listing.
     listing=$(ls -a1) || exit 1
@@ -15,6 +14,14 @@ clean() {
     done
     [ ! -e once ] && [ ! -e go ] && [ ! -e wake ] && [ ! -e after.txt ] || exit 1
 }
+if [ "$1" = prepare ]; then
+    clean
+    [ ! -e /tmp/yi18-boot ] && [ ! -e before.txt ] && [ ! -e request.txt ] || exit 1
+    [ -s request.sha ] && [ -s observe.sh ] || exit 1
+    mkdir once
+    exit 0
+fi
+mkdir /tmp/yi18-boot || exit 1
 case "$1" in
     after)
         clean
