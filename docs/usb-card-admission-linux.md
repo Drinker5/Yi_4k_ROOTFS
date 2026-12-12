@@ -1,47 +1,49 @@
 # 19к. Допуск одного запроса карты на Linux-стенде
 
-**Z16V13L, psolyca v1.10.52, поверх `263ccff`.** В копии rootfs на ARM BusyBox
+**Z16V13L, psolyca v1.10.52, поверх `263ccff`.** Исторические ссылки на строки
+ниже закреплены за версией `1fa6d43`; расширенный макет описан отдельно.
+В копии rootfs на ARM BusyBox
 [предварительная проверка](usb-card-hold-linux.md) осталась, но не даёт
 права на операцию. Для одного запроса `mount -t ambafs c: /tmp/SD0` решение
-перенесено [в сам макет операции](../tools/usb-debug/reboot/test-card-admission-linux.sh#L93-L127).
+перенесено [в сам макет операции](https://github.com/Drinker5/Yi_4k_ROOTFS/blob/1fa6d43a0ee82e197594352cb044d41d0fd84231/tools/usb-debug/reboot/test-card-admission-linux.sh#L93-L127).
 Копия `S50service` заканчивается этим первым запросом, а независимый
 `sd_script.sh` вызывает тот же макет через обычную ветку вставки.
 
-[`accept_card` и `close_card`](../tools/usb-debug/reboot/test-card-admission-linux.sh#L8-L45)
+[`accept_card` и `close_card`](https://github.com/Drinker5/Yi_4k_ROOTFS/blob/1fa6d43a0ee82e197594352cb044d41d0fd84231/tools/usb-debug/reboot/test-card-admission-linux.sh#L8-L45)
 выполняются под одним эксклюзивным `flock` BusyBox. Приём проверяет, не
 закрыт ли он, выдаёт следующий одноразовый номер и записывает `queued`
 с этим номером под тем же захватом. Исполнение проходит вне критической
 секции. По мотивам [C-модели `5c3c06c`](usb-cold-start.md#19к-позднее-подтверждение-в-той-же-загрузке)
 ответ несёт номер исходного запроса, не присваиваемый заново при доставке.
-[`finish_card`](../tools/usb-debug/reboot/test-card-admission-linux.sh#L50-L63)
+[`finish_card`](https://github.com/Drinker5/Yi_4k_ROOTFS/blob/1fa6d43a0ee82e197594352cb044d41d0fd84231/tools/usb-debug/reboot/test-card-admission-linux.sh#L50-L63)
 под тем же `flock` сверяет `active` и номер перед переходом в `done`.
-[Модельный `RELEASED`](../tools/usb-debug/reboot/test-card-admission-linux.sh#L64-L75)
+[Модельный `RELEASED`](https://github.com/Drinker5/Yi_4k_ROOTFS/blob/1fa6d43a0ee82e197594352cb044d41d0fd84231/tools/usb-debug/reboot/test-card-admission-linux.sh#L64-L75)
 возможен при закрытом приёме и пустом или завершённом слоте. Он не является
 подставленной записью `42 RELEASED LINUX`: та изображает входной допуск от
 RTOS, а `release:RELEASED:model` — отдельный результат проверки Linux-слота.
 
 ## Результаты
 
-1. [Закрытие до запроса](../tools/usb-debug/reboot/test-card-admission-linux.sh#L146-L151):
+1. [Закрытие до запроса](https://github.com/Drinker5/Yi_4k_ROOTFS/blob/1fa6d43a0ee82e197594352cb044d41d0fd84231/tools/usb-debug/reboot/test-card-admission-linux.sh#L146-L151):
    `S50service` прошёл предварительную проверку, но получил `75` на запросе.
    `admission:closed → admission:deny:closed`; слот остался `idle`, работы
    не было, поэтому модельный `RELEASED` допустим.
-2. [Закрытие после приёма](../tools/usb-debug/reboot/test-card-admission-linux.sh#L153-L158):
+2. [Закрытие после приёма](https://github.com/Drinker5/Yi_4k_ROOTFS/blob/1fa6d43a0ee82e197594352cb044d41d0fd84231/tools/usb-debug/reboot/test-card-admission-linux.sh#L153-L158):
    попытка закрытия между проверкой и постановкой через отдельное открытие
    файла с `flock -n` получила отказ захвата. После постановки закрытие
    прошло, но `RELEASED` получил `75` и в `queued:1`, и в `active:1`.
    Только после `done:ok:1` получен `release:RELEASED:model`.
-3. [Ошибка и явный повтор](../tools/usb-debug/reboot/test-card-admission-linux.sh#L160-L168):
+3. [Ошибка и явный повтор](https://github.com/Drinker5/Yi_4k_ROOTFS/blob/1fa6d43a0ee82e197594352cb044d41d0fd84231/tools/usb-debug/reboot/test-card-admission-linux.sh#L160-L168):
    подставная окончательная ошибка записала `done:error` и вернула `1`.
    Отдельный повтор при открытом приёме завершился `done:ok`. Даже после
    завершения `RELEASED` не проходит до закрытия. Автоповтора нет.
-4. [Независимая вставка](../tools/usb-debug/reboot/test-card-admission-linux.sh#L170-L176):
+4. [Независимая вставка](https://github.com/Drinker5/Yi_4k_ROOTFS/blob/1fa6d43a0ee82e197594352cb044d41d0fd84231/tools/usb-debug/reboot/test-card-admission-linux.sh#L170-L176):
    первый callback прошёл через общий слот. Для второго приём закрыт
    в `mount | grep`, уже после предварительной проверки; старый callback
    дошёл до макета, но не был принят. Проверяется трасса, не статус `0`
    штатного обработчика. В [прежнем контрпримере](../tools/usb-debug/reboot/test-card-hold-linux.sh#L166-L177)
    при отзыве `live` в том же месте старый callback по-прежнему запрашивает карту.
-5. [Нет ответа, старый ответ и дубликат](../tools/usb-debug/reboot/test-card-admission-linux.sh#L178-L193):
+5. [Нет ответа, старый ответ и дубликат](https://github.com/Drinker5/Yi_4k_ROOTFS/blob/1fa6d43a0ee82e197594352cb044d41d0fd84231/tools/usb-debug/reboot/test-card-admission-linux.sh#L178-L193):
    после ошибки запроса `1` явный повтор `2` в том же поколении остался
    `active` без ответа. После закрытия `RELEASED` вернул `75`. Поздний
    дубликат ошибки `1` вернул `75` (`reply:deny:stale:1:2`), не изменив
@@ -82,3 +84,35 @@ wsl -u root -- bash tools/usb-debug/reboot/test-early-linux.sh /home/gleb/yi-bui
 Linux (в том числе `c:/dcim`, bind, unmount), собственные операции RTOS,
 восстановление, смена поколения и подтверждение завершения нижним уровнем
 на устройстве. Строка `RELEASED` только в трассе; поставляемый rootfs не изменён.
+
+## 19л. Расширение локального макета
+
+Рабочее дерево поверх `1fa6d43`: `wsl -u root -- bash tools/usb-debug/reboot/test-early-linux.sh /home/gleb/yi-build-stage2/base-tree`
+— сначала 9/9 групп, в итоговой версии 13/13 сценариев. Прежние регрессии
+прошли, 15 входных SHA-256 неизменны. В первой версии все девять отключений
+защит в отдельных копиях вызвали ожидаемые падения.
+В гонке с закрытием в разных прогонах наблюдались 0, 1 и 2 принятые
+операции; без конкурирующего закрытия — обе, в обоих порядках.
+
+Под одним `flock` макет присваивает номер каждой принятой операции
+(`c:`, `c:/dcim`, два bind, `umount`), а при закрытии фиксирует список
+номеров и типов. Поздний ответ на предыдущую операцию того же типа
+не завершает новую. Пока в списке есть `queued` или `active`, барьер
+не запрашивается. После завершения всего списка макет сверяет в ответе
+номер загрузки, номер запроса барьера и весь список. Варианты с пропуском,
+добавлением или заменой элемента отклонены. `done:error` означает окончание
+работы макета, а не разрешение передавать носитель после ошибки на камере.
+
+В первой версии после исчезновения `live` возврат старого номера `42` мог
+снова разрешить приём. В [итоговом макете](../tools/usb-debug/reboot/test-card-admission-linux.sh)
+потеря или смена номера, замеченная под блокировкой, закрывает приём до
+следующего независимого сценария. Возврат `42` не позволяет начать новую
+работу, принять запоздалый ответ, повторно выдать барьер или `RELEASED`.
+В пяти контрольных вариантах без защиты получено ошибочное разрешение
+(`0` вместо `75`). Перерыв между двумя проверками макет обнаружить не может.
+
+SHA-256 (LF) итогового `tools/usb-debug/reboot/test-card-admission-linux.sh`:
+`10473a4c1393ab22337cc2b4199674317814141b4cd06a0daea9c773c37cb605`.
+Это независимый локальный макет Linux с подставным ответом нижнего уровня;
+RTOS, реальное монтирование, USB и камера не участвовали. Он не доказывает
+общий `FLUSH_DONE`.
