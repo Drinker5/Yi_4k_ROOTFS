@@ -102,8 +102,17 @@ class Trial(unittest.TestCase):
         shutil.copyfile(self.dest / "card" / rb.START, self.root / rb.START)
         (self.root / rb.BEFORE).write_bytes(b"1.50 0.02\n")
         (self.root / rb.REQUEST).write_bytes(self.ticket)
-        with self.assertRaisesRegex(ValueError, "missing boot evidence"):
+        with self.assertRaisesRegex(ValueError, "request verified .*missing boot evidence: yi18/after.txt"):
             rb.verify_return(self.dest, self.snap, "Files", 1.5)
+        (self.root / rb.REQUEST).write_bytes(b"partial")
+        with self.assertRaisesRegex(ValueError, "mismatch after reboot: yi18/request.txt"):
+            rb.verify_return(self.dest, self.snap, "Files", 1.5)
+        (self.root / rb.REQUEST).write_bytes(self.ticket)
+        stale = self.root / "yi18/once"
+        stale.mkdir()
+        with self.assertRaisesRegex(ValueError, "unexpected trial paths"):
+            rb.verify_return(self.dest, self.snap, "Files", 1.5)
+        stale.rmdir()
         (self.root / rb.AFTER).write_bytes(b"2.13 0.01\n")
         rb.verify_return(self.dest, self.snap, "Files", 1.5)
         extra = self.root / "DCIM" / "new.jpg"

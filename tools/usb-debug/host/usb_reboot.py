@@ -201,21 +201,31 @@ def verify_return(dest, snapshot, mode, first):
     expected[REQUEST] = ticket
     if mode == "Files":
         root = files.volume(snapshot)
-        actual = {p.relative_to(root).as_posix() for p in (root / "yi18").iterdir()}
-        if actual != {SCRIPT, HASH, REQUEST, BEFORE, AFTER}:
-            raise ValueError("unexpected trial paths or missing boot evidence")
-        for name, data in expected.items():
-            if (root / name).read_bytes() != data:
-                raise ValueError(f"mismatch after reboot: {name}")
-        if uptime((root / BEFORE).read_bytes()) != first:
-            raise ValueError("before marker changed")
-        second = uptime((root / AFTER).read_bytes())
         manifest = json.loads((snapshot / "manifest.json").read_bytes())
         files.compare(manifest, files.scan(snapshot / "card"))
         files.compare(manifest, files.scan(root, trial=True))
         if files.volume(snapshot) != root:
             raise RuntimeError("Files volume changed")
-        print(f"Files: {len(manifest)} original paths verified")
+        print(f"Files: {len(manifest)} original paths verified", flush=True)
+        actual = {p.relative_to(root).as_posix() for p in (root / "yi18").iterdir()}
+        required = {SCRIPT, HASH, REQUEST, BEFORE}
+        extra = actual - required - {AFTER}
+        if extra:
+            raise ValueError(f"Files: {len(extra)} unexpected trial paths")
+        if required - actual:
+            raise ValueError(f"Files: missing trial files: {sorted(required - actual)}")
+        for name, data in expected.items():
+            if (root / name).read_bytes() != data:
+                raise ValueError(f"mismatch after reboot: {name}")
+        if uptime((root / BEFORE).read_bytes()) != first:
+            raise ValueError("before marker changed")
+        if AFTER not in actual:
+            delay = (root / REQUEST).stat().st_mtime - (root / BEFORE).stat().st_mtime
+            raise ValueError(f"Files: request verified (file time delta {delay:.1f}s); "
+                             f"missing boot evidence: {AFTER}; do not resend")
+        second = uptime((root / AFTER).read_bytes())
+        if files.volume(snapshot) != root:
+            raise RuntimeError("Files volume changed")
     else:
         with api.card() as cam:
             names = api.inventory(cam, required_dirs=("yi18",))
