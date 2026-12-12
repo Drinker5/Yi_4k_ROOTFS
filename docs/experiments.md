@@ -2,6 +2,13 @@
 
 ## 19и. Холодный старт и непрерывность выбора USB — 2026-12-13
 
+**[Метка восстановления RTOS](usb-boot-origin.md)**, поверх `96ddb12`.
+`python3 -B /tests/test-boot-origin.py /parts -v` в изолированном WSL
+на проверенных разделах — 5/5. Несовпадение полей или первое слово
+`0xffffffff` выбрали попытку восстановления из NAND. Два нулевых поля
+выбрали RAM. После подставного успеха обе ветки дошли до одного сигнала
+BOSS. Эти признаки не подтверждают общий сброс или новое поколение.
+
 **[Оба входа Linux к карте](usb-card-hold-linux.md)**, копия скриптов
 `816babc`. `wsl -u root -- bash tools/usb-debug/reboot/test-early-linux.sh
 /home/gleb/yi-build-stage2/base-tree` — 10/10 новых групп на ARM BusyBox,
