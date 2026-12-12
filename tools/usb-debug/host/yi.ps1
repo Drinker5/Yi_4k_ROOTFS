@@ -1,4 +1,4 @@
-# Local YI controller. Route all operations through the USB adapter, never Station.
+# Local YI controller. Use only USB storage or the direct USB adapter, never Station.
 [CmdletBinding()]
 param(
     [ValidateSet('status','settings','files','capture','video','photo','record','reboot')]
@@ -9,6 +9,40 @@ param(
     [ValidateRange(1,1800)][int]$WaitSeconds = 600
 )
 $ErrorActionPreference = 'Stop'
+$rndis = 'USB\VID_0525&PID_A4A2\*'
+$storage = 'USB\VID_070A&PID_4026\*'
+function Get-YiDevice {
+    $devices = @(Get-PnpDevice -PresentOnly | Where-Object {
+        $_.InstanceId -like $rndis -or $_.InstanceId -like $storage
+    })
+    if ($devices.Count -gt 1) { throw 'Ambiguous USB device' }
+    $devices
+}
+function Show-YiStorage {
+    $disks = @(Get-Disk | Where-Object {
+        $_.BusType -eq 'USB' -and $_.FriendlyName.Trim() -eq 'XiaoYi SportCamera 2'
+    })
+    if ($disks.Count -ne 1) { throw 'Expected one YI Files disk' }
+    $disk = $disks[0]
+    if ($disk.Size -eq 0 -and $disk.OperationalStatus -eq 'No Media' -and $Action -eq 'status') {
+        'USB mode: Files; No Media; camera API unavailable'
+        return
+    }
+    if ($disk.Size -eq 0 -or $disk.OperationalStatus -ne 'Online') { throw 'YI card is not online' }
+    $parts = @(Get-Partition -DiskNumber $disk.Number | Where-Object { $_.DriveLetter -match '^[A-Z]$' })
+    if ($parts.Count -ne 1) { throw 'Expected one mounted YI partition' }
+    $volume = Get-Volume -DriveLetter $parts[0].DriveLetter
+    if ($volume.HealthStatus -ne 'Healthy' -or $volume.FileSystem -notin 'exFAT','FAT32') {
+        throw 'Unexpected YI volume'
+    }
+    $root = "$($volume.DriveLetter):\"
+    $entries = @(Get-ChildItem -LiteralPath $root -Force)
+    if ($Action -eq 'files') {
+        $entries | Select-Object Name,Length,Attributes
+    } else {
+        "USB mode: Files; $root $($volume.FileSystem) Healthy; $($entries.Count) root entries; camera API unavailable"
+    }
+}
 function Invoke-Yi([string]$ScriptName, [string[]]$Arguments) {
     & py -3 -B -u (Join-Path $PSScriptRoot $ScriptName) @Arguments
     if ($LASTEXITCODE -ne 0) { throw "YI $Action failed; no automatic retry" }
@@ -25,21 +59,25 @@ if ($Action -eq 'reboot') {
     $clock = [Diagnostics.Stopwatch]::StartNew()
     Write-Output "Waiting for a new YI USB arrival after $($since.ToString('o'))"
     while ($true) {
-        $devices = @(Get-PnpDevice -PresentOnly | Where-Object {
-            $_.InstanceId -like 'USB\VID_0525&PID_A4A2\*' -or
-            $_.InstanceId -like 'USB\VID_070A&PID_4026\*'
-        })
-        if ($devices.Count -gt 1) { throw 'Ambiguous USB device' }
-        if ($devices.Count -eq 1) {
-            $id = $devices[0].InstanceId
+        $device = Get-YiDevice
+        if ($device) {
+            $id = $device.InstanceId
             $arrival = (Get-PnpDeviceProperty -InstanceId $id -KeyName DEVPKEY_Device_LastArrivalDate).Data
             if ($arrival -gt $since) {
-                if ($id -notlike 'USB\VID_0525&PID_A4A2\*') { throw 'YI returned in Files; nothing sent' }
-                if ($devices[0].Status -eq 'OK') { break }
+                if ($id -notlike $rndis) { throw 'YI returned in Files; nothing sent' }
+                if ($device.Status -eq 'OK') { break }
             }
         }
         if ($clock.Elapsed.TotalSeconds -ge $WaitSeconds) { throw 'No new YI RNDIS arrival; nothing sent' }
         Start-Sleep -Milliseconds 500
+    }
+} else {
+    $device = Get-YiDevice
+    if (!$device) { throw 'YI USB device not detected' }
+    if ($device.InstanceId -like $storage) {
+        if ($Action -notin 'status','files') { throw "USB mode: Files; $Action requires RNDIS" }
+        Show-YiStorage
+        return
     }
 }
 & "$PSScriptRoot/check-camera.ps1" -RequireLiveRoute -WaitUsbSeconds 60

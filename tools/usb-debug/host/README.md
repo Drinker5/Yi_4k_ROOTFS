@@ -2,14 +2,19 @@
 
 ## USB RNDIS
 
-Единая команда на ПК (прямой RNDIS, DHCP, без Live):
+Единая команда на ПК для Files и прямого RNDIS:
 
 ```powershell
 $yi = 'tools/usb-debug/host/yi.ps1'
 & $yi status
-& $yi settings
 & $yi files
+& $yi settings  # только RNDIS
 ```
+
+В Files `status` показывает том или `No Media`, `files` читает корень
+карты. Остальные команды управления требуют RNDIS. В RNDIS `status`
+читает показатели камеры, `files` — дерево через API. При неоднозначном
+USB-подключении контроллер прекращает работу.
 
 Для съёмки — `& $yi photo` или `& $yi record -Seconds 3`. На проверенной
 камере `& $yi video` возвращает ошибку проверки: после подтверждения API

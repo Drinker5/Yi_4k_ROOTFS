@@ -1,8 +1,31 @@
 # No real devices or requests. Simulate an existing RNDIS connection and reconnect.
 $ErrorActionPreference = 'Stop'
 function Get-PnpDevice {
-    $id = if ($case -eq 'files') { 'USB\VID_070A&PID_4026\test' } else { 'USB\VID_0525&PID_A4A2\test' }
+    if ($case -eq 'absent') { return }
+    if ($case -eq 'ambiguous') { [pscustomobject]@{InstanceId='USB\VID_070A&PID_4026\second'} }
+    $id = if ($case -in 'files','empty','wrong-disk') { 'USB\VID_070A&PID_4026\test' } else { 'USB\VID_0525&PID_A4A2\test' }
     [pscustomobject]@{InstanceId=$id;Class='Net';Status='OK'}
+}
+function Get-Disk {
+    $name = if ($case -eq 'wrong-disk') { 'Other USB' } else { 'XiaoYi SportCamera 2' }
+    $size = if ($case -eq 'empty') { 0 } else { 62537072640 }
+    $state = if ($size) { 'Online' } else { 'No Media' }
+    [pscustomobject]@{BusType='USB';FriendlyName=$name;Size=$size;OperationalStatus=$state;Number=77}
+}
+function Get-Partition {
+    param($DiskNumber)
+    if ($DiskNumber -ne 77) { throw 'Wrong disk' }
+    [pscustomobject]@{DriveLetter='Z'}
+}
+function Get-Volume {
+    param($DriveLetter)
+    if ($DriveLetter -ne 'Z') { throw 'Wrong volume' }
+    [pscustomobject]@{DriveLetter='Z';FileSystem='exFAT';HealthStatus='Healthy'}
+}
+function Get-ChildItem {
+    param($LiteralPath)
+    if ($LiteralPath -ne 'Z:\') { throw 'Wrong root' }
+    [pscustomobject]@{Name='DCIM';Attributes='Directory'}
 }
 function Get-PnpDeviceProperty {
     param($InstanceId, $KeyName)
@@ -48,4 +71,17 @@ foreach ($case in 'direct','lost','spent','files','live') {
         throw "Failed ${case}: $failure, calls=$($calls.requests)"
     }
     "PASS: $case"
+}
+foreach ($case in 'files','empty','wrong-disk','absent','ambiguous') {
+    $failure = $null
+    try { $result = & "$PSScriptRoot/yi.ps1" status } catch { $failure = $_.Exception.Message }
+    if ($case -eq 'files') {
+        if ($failure -or $result -notlike 'USB mode: Files; Z:\ exFAT Healthy*') { throw "Files: $failure $result" }
+        if ((& "$PSScriptRoot/yi.ps1" files).Name -ne 'DCIM') { throw 'Missing directory' }
+        try { & "$PSScriptRoot/yi.ps1" photo; throw 'Unexpected capture' }
+        catch { if ($_.Exception.Message -notlike '*photo requires RNDIS') { throw } }
+    } elseif ($case -eq 'empty') {
+        if ($failure -or $result -notlike '*No Media*') { throw 'No Media not reported' }
+    } elseif (!$failure) { throw "Expected refusal: $case" }
+    "PASS storage: $case"
 }
