@@ -1,5 +1,5 @@
 #!/bin/bash
-# Selected, unmodified stock init scripts in an isolated ARM userspace.
+# Stock controls and card-hold experiments in an isolated ARM userspace.
 # Usage: sudo bash test-early-linux.sh EXTRACTED_ROOTFS
 set -euo pipefail
 base=$(realpath "${1:?expected extracted v1.10.52 rootfs}")
@@ -12,7 +12,9 @@ root=$(mktemp -d)
 trap 'rm -rf -- "$root"' EXIT
 
 # Fail closed on any mismatch in inputs actually executed or loaded.
-(cd "$base"; sha256sum -c <<'HASHES'
+verify_base() (
+    cd "$base"
+    sha256sum -c <<'HASHES'
 8e1e2f7ca7653830e804312fcb482ee2e98eaee3c2e9bf57dc0403054dfdece2  bin/busybox
 97ccc5ef80687403eb028d42459fe5fba376fb83fde11e79589059bd6c30284e  lib/ld-linux-armhf.so.3
 0db7dce07f804c42c7e0d8c60cfb72193eb45331214d0ffd772a7d2ffa5090fc  lib/libc.so.6
@@ -31,6 +33,7 @@ a434d3d726a54650927684fc818d052f89c479fe0970fade7c028892eeb2851e  etc/init.d/S99
 64764dc20f08a04a502713fad7ebd7590ece5aa7172e8fa57f6443d4bf87fd1b  usr/local/share/script/sd_script.sh
 HASHES
 )
+verify_base
 mkdir -p "$root"/{bin,lib,etc/init.d,etc/ppp,usr/bin,usr/lib,usr/local/share/script,tmp/SD0,model,dev,proc/sys/vm,sys/power,var/www}
 cp -L "$base/bin/busybox" "$root/bin/"
 cp -L "$base"/lib/{ld-linux-armhf.so.3,libc.so.6,libm.so.6,libpthread.so.0,libnsl.so.1,librt.so.1,libutil.so.1} "$root/lib/"
@@ -50,11 +53,19 @@ cat > "$root/bin/mount" <<'SH'
 #!/bin/sh
 if [ "$#" = 0 ]; then
     echo mount:list >> /model/trace
+    if [ -f /model/lose-live-on-list ]; then
+        /bin/busybox rm -f /model/card-live /model/lose-live-on-list
+        echo live:lost:model >> /model/trace
+    fi
     [ ! -f /model/mounted ] || echo 'c: on /tmp/SD0 type ambafs (rw)'
     exit 0
 fi
-if [ "$2" = ambafs ] && [ -f /model/audit ]; then
-    echo "ambafs:$3:$4" >> /model/trace
+if [ -f /model/audit ]; then
+    case "$1:$2" in
+        -t:ambafs) echo "ambafs:$3:$4" >> /model/trace ;;
+        --bind:*) echo "bind:$2:$3" >> /model/trace ;;
+        *) echo "mount:other:$*" >> /model/trace ;;
+    esac
 fi
 if [ "$2" = ambafs ] && [ "$3" = c: ]; then
     echo mount:SD0 >> /model/trace
@@ -116,7 +127,7 @@ run() {
 expect() {
     local actual
     actual=$(cat "$root/model/trace")
-    [[ $actual == "$1" ]] || { printf 'unexpected trace:\n%s\n' "$actual"; exit 1; }
+    [[ $actual == "$1" ]] || { printf 'expected trace:\n%s\nactual trace:\n%s\n' "$1" "$actual"; exit 1; }
 }
 prefix=$'insmod:mock\nmount:SD0'
 tail=$'hibernate:sleep\npostservice\nboot_done:mock'
@@ -188,7 +199,9 @@ exit 1
 SH
 chmod +x "$init/S49decision"
 run nomod late no 0
-expect $'decision:unavailable\ninsmod:mock\nambafs:a::/tmp/FL0\nambafs:c::/tmp/SD0\nmount:SD0\nmount:ok\nambafs:c:/dcim:/tmp/DCIM\nmount:list\npostservice\nboot_done:mock'
+stock_binds=$'bind:/tmp/SD0:/tmp/fuse_d\nbind:/tmp/DCIM:/var/www/DCIM'
+stock_debugfs='mount:other:-t debugfs none /sys/kernel/debug/'
+expect $'decision:unavailable\ninsmod:mock\nambafs:a::/tmp/FL0\nambafs:c::/tmp/SD0\nmount:SD0\nmount:ok\nambafs:c:/dcim:/tmp/DCIM\n'"$stock_binds"$'\n'"$stock_debugfs"$'\nmount:list\npostservice\nboot_done:mock'
 
 # Suppress just the card mounts. Inject a pending insertion as soon as the
 # stock S50 script starts util_svc. Its real scheduling is unknown.
@@ -205,7 +218,7 @@ SH
 chmod +x "$root/usr/bin/"{ipcbind,util_svc}
 attempt=$'mount:list\nambafs:c::/tmp/SD0\nmount:SD0'
 run nomod late no 0
-expect $'decision:unavailable\ninsmod:mock\nambafs:a::/tmp/FL0\nipcbind:mock\nutil:insert\n'"$attempt"$'\nmount:ok\nmount:list\npostservice\nboot_done:mock'
+expect $'decision:unavailable\ninsmod:mock\nambafs:a::/tmp/FL0\nipcbind:mock\nutil:insert\n'"$attempt"$'\nmount:ok\n'"$stock_debugfs"$'\nmount:list\npostservice\nboot_done:mock'
 cp "$base/etc/init.d/S50service" "$init/"
 
 # Stop this rcS invocation at the boundary, before insmod or util_svc.
@@ -228,3 +241,7 @@ hot_insert nomod
 expect $'decision:unavailable\n'"$attempt"$'\nmount:error\n'"$attempt"$'\nmount:ok\nmount:list'
 [[ -f $root/model/mounted ]]
 echo 'PASS: failed S49, S50 without card mounts, pre-S50 hold, hot insert (failure, retry, duplicate)'
+
+source "$(dirname -- "${BASH_SOURCE[0]}")/test-card-hold-linux.sh"
+verify_base >/dev/null
+echo 'PASS: source inputs unchanged (15 SHA-256)'
