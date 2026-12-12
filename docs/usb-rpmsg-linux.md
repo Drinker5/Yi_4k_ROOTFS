@@ -43,8 +43,8 @@
 
 | Направление | Минимальная наблюдаемая граница |
 |---|---|
-| Linux → peer | [`send`](../tools/usb-debug/reboot/test-rpmsg-linux.py#L333) вызывает целевой `rpmsg_send_offchannel_raw` (`0x402f3824`, `wait=false`). ARM-код собирает заголовок и копирует данные, `0x4023a748` публикует дескриптор и `avail.idx`. [`take_tx`](../tools/usb-debug/reboot/test-rpmsg-linux.py#L349) читает кадр **по дескриптору**, переводя его физический адрес через PPM (`0x40557710`, база `0x3c000000`), и записывает элемент `used`. На обычном пути `virtqueue_kick` (`0x40238f40`) → `0x402f21cc` → `0x402f2f30` пишет `12` в `0xe001c04c`. При `VRING_USED_F_NO_NOTIFY` кадр доступен и без этой записи. Возврат `0` и даже kick не означают, что другая ОС забрала кадр. |
-| Peer → Linux | [`inject_frame`](../tools/usb-debug/reboot/test-rpmsg-linux.py#L370) заполняет опубликованный RX-буфер и пишет `used.idx` после элемента `used`. Затем IRQ 74 (`0x402f3058`, запись `10` в `0xe001c050`) и работа `0x402f2fe4` через `0x402f2228` и `vring_interrupt` вызывают `rpmsg_recv_done` (`0x402f44e8`). ARM-код забирает `used`, вызывает endpoint через `0x402f4654`, возвращает буфер в `avail` и пишет `13` в `0xe001c04c`. Ни пустой IRQ 74, ни один `used` без диспетчеризации, ни IRQ 75 (другая очередь в модели) не доставили payload. |
+| Linux → peer | [`send`](../tools/usb-debug/reboot/test-rpmsg-linux.py#L344) вызывает целевой `rpmsg_send_offchannel_raw` (`0x402f3824`, `wait=false`). ARM-код собирает заголовок и копирует данные, `0x4023a748` публикует дескриптор и `avail.idx`. [`take_tx`](../tools/usb-debug/reboot/test-rpmsg-linux.py#L360) читает кадр **по дескриптору**, переводя его физический адрес через PPM (`0x40557710`, база `0x3c000000`), и записывает элемент `used`. На обычном пути `virtqueue_kick` (`0x40238f40`) → `0x402f21cc` → `0x402f2f30` пишет `12` в `0xe001c04c`. При `VRING_USED_F_NO_NOTIFY` кадр доступен и без этой записи. Возврат `0` и даже kick не означают, что другая ОС забрала кадр. |
+| Peer → Linux | [`inject_frame`](../tools/usb-debug/reboot/test-rpmsg-linux.py#L381) заполняет опубликованный RX-буфер и пишет `used.idx` после элемента `used`. Затем IRQ 74 (`0x402f3058`, запись `10` в `0xe001c050`) и работа `0x402f2fe4` через `0x402f2228` и `vring_interrupt` вызывают `rpmsg_recv_done` (`0x402f44e8`). ARM-код забирает `used`, вызывает endpoint через `0x402f4654`, возвращает буфер в `avail` и пишет `13` в `0xe001c04c`. Ни пустой IRQ 74, ни один `used` без диспетчеризации, ни IRQ 75 (другая очередь в модели) не доставили payload. |
 
 ## Отказы и выводы
 
@@ -58,7 +58,7 @@
   `0x402f3748` пробует прочитать `used` (`0x40239138`), а TX без ожидания
   возвращает `-ENOMEM` (`-12`) без новой публикации. Одно завершение peer
   позволяет поставить следующий кадр, без перезапуска канала.
-- [LinkCtrl](../tools/usb-debug/reboot/test-rpmsg-linux.py#L487):
+- [LinkCtrl](../tools/usb-debug/reboot/test-rpmsg-linux.py#L498):
   штатный `rpmsg_linkctrl_probe` (`0x40020414`) отправил 40 байт
   `имя[32] + dst + 0` на `rpdev->dst`. На том же исчерпанном кольце этот
   вызов дошёл до `schedule_timeout` с 1500 jiffies (`HZ=100`); стенд вернул
@@ -101,7 +101,7 @@ py -3 -B tools/usb-debug/reboot/test-deferred-linux.py $stage
 ```
 
 Результат **12/12**, предыдущий стенд PHY/UDC/DTB **15/15**. SHA-256
-`test-rpmsg-linux.py` (LF):
+`test-rpmsg-linux.py` в `de1ab8f` (LF):
 `40f2982052f2e26830f18550eabd7a549d804a1559b9e7e8bb24d48d945ae5da`.
 Ничего не записывалось в образы или на карту; камера и USB не использовались.
 
@@ -117,7 +117,9 @@ py -3 -B tools/usb-debug/reboot/test-deferred-linux.py $stage
 `inject_frame(wire)` принимает полный RPMsg-кадр и возвращает список
 `(src, payload)` только по выполненным прикладным callback. `receive(payload,
 src=..., dst=...)` сам собирает заголовок с указанными или согласованными
-адресами; `HEADER` — `Struct("<IIIHH")`. Это не парный стенд.
+адресами; `HEADER` — `Struct("<IIIHH")`. Для [парного стенда](usb-boot-link.md#парный-стенд-с-arm-транспортом)
+добавлены приём `announcement` из RTOS и `reply_to_announcement()` для
+ответа тестового драйвера через TX. Там же приведён актуальный SHA-256.
 
 Отдельным Python-вызовом проверено подключение через `importlib`:
 

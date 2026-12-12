@@ -304,15 +304,19 @@ class LinuxRpmsg:
             work = self.work.pop(0)
             self.call(self.r32(work + 0xC), work)
 
-    def open_channel(self, *, peer=PEER, local=LOCAL):
-        """Publish a synthetic NS create and bind a test endpoint. Return its Linux address."""
+    def open_channel(self, *, peer=PEER, local=LOCAL, announcement=None):
+        """Consume a peer NS create (synthetic by default) and bind the test driver."""
         if self.channel is not None:
             raise RuntimeError("channel already present")
         if not (0 <= peer < U32 and peer != NS and
                 (local is None or 0 <= local < 0x7FFFFFFF and local != NS)):
             raise ValueError("invalid test endpoint address (53 is reserved for NS)")
         body = CHANNEL_NAME.ljust(32, b"\0") + struct.pack("<II", peer, 0)
-        self.inject_frame(HEADER.pack(peer, NS, 0, len(body), 0) + body)
+        expected = HEADER.pack(peer, NS, 0, len(body), 0) + body
+        if announcement is None:
+            announcement = expected
+        require(announcement == expected, "unexpected NS CREATE")
+        require(not self.inject_frame(announcement), "NS CREATE reached application callback")
         require(self.channel is not None, "no channel created by target NS callback")
         self.peer = peer
         require(self.r32(self.channel + 0x104) == peer, "NS channel destination")
@@ -329,6 +333,13 @@ class LinuxRpmsg:
     def _send_raw(self, payload, src, dst):
         self.cpu.mem_write(ARG, payload)
         return self.call(TX, self.channel, src, dst, ARG, extra=(len(payload), 0))
+
+    def reply_to_announcement(self):
+        """Model the test driver's reply using Linux TX, not the global LinkCtrl service."""
+        if self.local is None:
+            raise RuntimeError("no local endpoint")
+        name = bytes(self.cpu.mem_read(self.channel + 0xE0, 32))
+        return self._send_raw(name + struct.pack("<II", self.peer, 0), self.local, self.peer)
 
     def send(self, payload, *, buffer_available=True):
         """Queue exactly 16 bytes without waiting. Return 0 or a negative errno."""

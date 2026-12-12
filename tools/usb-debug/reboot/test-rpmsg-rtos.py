@@ -36,6 +36,7 @@ class RtosRpmsg:
         self.u.mem_write(BASE, blob)
         self.buffer_available = True
         self.tx_size = 32
+        self.waiting = None
         self.available = False
         self.submitted = []
         self.kicks = 0
@@ -108,11 +109,11 @@ class RtosRpmsg:
         u.reg_write(UC_ARM_REG_R0, result & 0xffffffff)
         u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR))
 
-    def call(self, pc, *args, extra=(), stop=END):
-        self.u.reg_write(UC_ARM_REG_SP, STACK)
+    def call(self, pc, *args, extra=(), stop=END, stack=STACK):
+        self.u.reg_write(UC_ARM_REG_SP, stack)
         self.u.reg_write(UC_ARM_REG_LR, END)
         for i, value in enumerate(extra):
-            self.word(STACK + 4*i, value)
+            self.word(stack + 4*i, value)
         for reg, value in zip(REGS, (*args, 0, 0, 0, 0)):
             self.u.reg_write(reg, value)
         self.u.emu_start(pc, stop, count=10000)
@@ -131,8 +132,23 @@ class RtosRpmsg:
         self.tx_size = 56
         self.word(0xA17979bc, 0)
         self.u.mem_write(DEVICE + 0x2c, SERVICE)
-        self.call(0xA03C982C, DEVICE, DATA + 0x300, stop=WAIT_EVENT)
+        # A separate stack keeps this suspended call intact during RX.
+        self.call(0xA03C982C, DEVICE, DATA + 0x300, stop=WAIT_EVENT, stack=STACK - 0x4000)
+        self.waiting = self.u.context_save()
         return (*(self.u.reg_read(r) for r in REGS[:3]), self.read(self.u.reg_read(UC_ARM_REG_SP)))
+
+    def finish_bind(self):
+        """Resume at the wait return after a modeled ThreadX event."""
+        if not self.waiting or self.events != [(DEVICE, 1)] or self.read(DEVICE + 0x50) == NS:
+            raise RuntimeError("no matching peer event")
+        self.u.context_restore(self.waiting)
+        self.waiting = None
+        self.word(self.u.reg_read(UC_ARM_REG_R3), 1)
+        self.u.reg_write(UC_ARM_REG_R0, 0)
+        self.u.emu_start(self.u.reg_read(UC_ARM_REG_LR), END, count=100)
+        if self.u.reg_read(UC_ARM_REG_PC) != END or self.u.reg_read(UC_ARM_REG_R0) != 0:
+            raise RuntimeError("RTOS bind failed")
+        self.tx_size = 32
 
     def send(self, payload):
         if len(payload) != 16:
