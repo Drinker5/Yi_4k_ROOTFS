@@ -4,20 +4,31 @@ set -eu
 cd /tmp/fuse_d/yi18
 umask 077
 mkdir /tmp/yi18-boot || exit 1
+clean() {
+    # Check via the camera's filesystem, not the filtered network listing.
+    listing=$(ls -a1) || exit 1
+    for name in $listing; do
+        case "$name" in
+            .|..|observe.sh|request.sha|before.txt|request.txt) ;;
+            *) exit 1 ;;
+        esac
+    done
+    [ ! -e once ] && [ ! -e go ] && [ ! -e wake ] && [ ! -e after.txt ] || exit 1
+}
 case "$1" in
     after)
+        clean
         [ -f before.txt ] && [ -f request.txt ] && [ ! -e after.txt ] || exit 1
         cat /proc/uptime > after.txt
         exit 0 ;;
     before)
-        for f in before.txt after.txt request.txt go wake; do
-            [ ! -e "$f" ] || exit 1
-        done ;;
+        clean
+        [ ! -e before.txt ] && [ ! -e request.txt ] || exit 1 ;;
     *) exit 1 ;;
 esac
 cat /proc/uptime > before.txt
 i=0
-while [ "$i" -lt 90 ]; do
+while [ "$i" -lt 60 ]; do
     sleep 1
     i=$((i + 1))
     [ -f request.txt ] || continue
@@ -27,7 +38,8 @@ while [ "$i" -lt 90 ]; do
     [ "$digest" = "$(cat request.sha)" ] || exit 1
     [ ! -e /tmp/network.active ] && [ ! -e /tmp/rtmp_info.conf ] || exit 1
     [ ! -e ../bootcmd.sh ] && [ ! -e ../firmware.bin ] && [ ! -e ../firmware_force.bin ] || exit 1
-    mkdir go
-    mkdir wake
+    clean
+    mkdir once
+    mkdir once/go
     exit 0
 done

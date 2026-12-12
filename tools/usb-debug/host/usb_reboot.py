@@ -28,16 +28,13 @@ def autoexec():
     # AmbaShell only parses compound commands at the top level, one per line.
     # $? is the result of the last dispatched command, including across lines.
     invoke = "t ipc rpc clnt exec2 'sh /tmp/fuse_d/yi18/observe.sh"
+    # The only possible trigger is inside the directory just proven empty and
+    # removed. A stale nonempty tree can never select the armed branch.
     lines = [
-        r"rmdir c:\yi18\go",
-        r"rmdir c:\yi18\wake",
         r"rmdir c:\yi18\once",
-        f"if $?; then {invoke} before &'; false; else {invoke} after &'; true; fi",
-    ]
-    # On a second boot or after wake, take only the fast branch.
-    lines += [r"if $?; then true; else sleep 1000; rmdir c:\yi18\wake; fi"] * 110
-    lines += [
-        r"if $?; then rmdir c:\yi18\go; else false; fi",
+        f"if $?; then {invoke} before &'; sleep 75000; rmdir c:\\yi18\\once\\go; "
+        f"else {invoke} after &'; false; fi",
+        r"if $?; then rmdir c:\yi18\once; else false; fi",
         "if $?; then sleep 2000; reboot yes; fi",
     ]
     return ("\n".join(lines) + "\n").encode("ascii")
@@ -126,6 +123,8 @@ def request(dest):
     expected, ticket = bundle(dest)
     with api.card() as cam:
         names = api.inventory(cam, required_dirs=("yi18",))
+        # Empty directories can be invisible over 7878. The observer separately
+        # checks the local filesystem before both the marker and the trigger.
         forbidden = {"bootcmd.sh", "firmware.bin", "firmware_force.bin", "yi-wifi-debug/",
                      REQUEST, AFTER, "yi18/once/", "yi18/go/", "yi18/wake/"}
         if forbidden.intersection(k.casefold() for k in names):
