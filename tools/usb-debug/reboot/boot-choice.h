@@ -12,7 +12,7 @@ enum boot_event {
     LINUX_READY     /* Linux prepared without touching USB or the card */
 };
 
-enum action { NONE, START_FILES, SEND_GRANT, SEND_READY, START_LINUX_USB };
+enum action { NONE, START_FILES, SEND_GRANT, SEND_READY, START_LINUX_USB, SEND_HELLO };
 enum owner { UNDECIDED, FILES, LINUX_USB };
 
 struct arbiter {
@@ -33,6 +33,8 @@ struct receiver {
  * RAM/snapshot and messages, and becomes zero on lost continuity.
  * A local event carries the generation of its originating operation.
  */
+bool arbiter_current(struct arbiter *a, uint64_t live);
+bool receiver_current(struct receiver *r, uint64_t live);
 enum action decide(struct arbiter *a, uint64_t live, uint64_t origin, enum boot_event event);
 enum action prepare(struct receiver *r, uint64_t live);
 enum action receive_grant(struct receiver *r, uint64_t live, uint64_t origin);

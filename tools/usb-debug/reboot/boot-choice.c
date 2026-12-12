@@ -1,12 +1,15 @@
 #include "boot-choice.h"
 
+bool arbiter_current(struct arbiter *a, uint64_t live)
+{
+    if (!live || live != a->boot)
+        a->boot = 0; /* partial restart or incompatible snapshot: latch closed */
+    return a->boot != 0;
+}
+
 enum action decide(struct arbiter *a, uint64_t live, uint64_t origin, enum boot_event event)
 {
-    if (!live || live != a->boot) {
-        a->boot = 0; /* partial restart or incompatible snapshot: latch closed */
-        return NONE;
-    }
-    if (origin != live || a->owner == FILES)
+    if (!arbiter_current(a, live) || origin != live || a->owner == FILES)
         return NONE;
     if (a->owner == LINUX_USB)
         return event == LINUX_READY ? SEND_GRANT : NONE;
@@ -50,7 +53,7 @@ void stop_receiver(struct receiver *r)
     r->state = STOPPED;
 }
 
-static bool current(struct receiver *r, uint64_t live)
+bool receiver_current(struct receiver *r, uint64_t live)
 {
     if (!live || live != r->boot)
         stop_receiver(r);
@@ -59,7 +62,7 @@ static bool current(struct receiver *r, uint64_t live)
 
 enum action prepare(struct receiver *r, uint64_t live)
 {
-    if (!current(r, live) || r->state == STARTED)
+    if (!receiver_current(r, live) || r->state == STARTED)
         return NONE;
     r->state = PREPARED;
     return SEND_READY; /* retry allowed until a grant arrives */
@@ -67,7 +70,7 @@ enum action prepare(struct receiver *r, uint64_t live)
 
 enum action receive_grant(struct receiver *r, uint64_t live, uint64_t origin)
 {
-    if (!current(r, live) || origin != live || r->state != PREPARED)
+    if (!receiver_current(r, live) || origin != live || r->state != PREPARED)
         return NONE;
     r->state = STARTED;
     return START_LINUX_USB;

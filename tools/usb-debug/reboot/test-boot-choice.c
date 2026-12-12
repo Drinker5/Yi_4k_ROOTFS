@@ -92,6 +92,9 @@ static enum action step(struct model *m, enum input i)
     }
 
     switch (out) {
+    case SEND_HELLO:
+        assert(0); /* Only the transport initiates a handshake. */
+        break;
     case SEND_READY:
         assert(i == PREPARE && m->r.state == PREPARED);
         m->ready_sent = true;
