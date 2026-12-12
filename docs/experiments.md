@@ -133,6 +133,31 @@ Diff `base-to-f76848b.diff` к `v1.10.52` SHA-256
 `yi18/`. В журнале Windows Partition видна карта в картридере с 21:51:43
 до 21:51:51; подтверждения исправления файловой системы Windows нет.
 
+### Следующий комплект 18в на ПК
+
+Код `bb48b3d78552d3878c280b0491f375c269fce4fb`, `$p = F:\TEMP\opencode\yi18c-f76848b`.
+`base-to-bb48b3d.diff` к `v1.10.52` SHA-256
+`0fd29e38953511cd2b636c67ca0ce69c07d2a85a62e57291233d56aaec7f6fcf`.
+`card/autoexec.ash`, `card/yi18/observe.sh`, пустой `card/yi18/once/`,
+`host/usb_reboot.py`, `host/files_snapshot.py` и манифест исходной карты —
+как в исправленном комплекте 18. Новые хеши:
+
+| Путь | SHA-256 |
+|---|---|
+| `card/yi18/request.sha` | `3a1375f5f94ae58d7d65f921030de27a40c397b6a9a4cd6c8c72ebfdf3a6e69e` |
+| `host/usb_card.py` | `bd64dfcbd6a55a4bcd68cb6dc1abfbac44d73e1cce20d23770a671e5e87c1fd0` |
+| `$p/card18.py` | `66b0e7c5898075985523b9b0c74314b63b9c6716733fb21255a8e7d8f8c3b31e` |
+
+Новый одноразовый запрос, разбор `0 byte`, дополнительная проверка тома
+перед завершающим `scan()` после удаления. Клиент 7/7, `test-usb-card.py`
+5/5, `test-rtos.py` 14/14, `card18.py model` — откат и возврат 9/9.
+`test-observe.sh` на ARM BusyBox с новым комплектом: 10/10 и 3/3 повтора.
+Сценарий и возврат как в [опыте 18](usb-reboot.md#границы-пробы-и-отмена),
+с `$p` выше, включая путь WSL для `test-observe.sh`. На этот раз дождаться
+активного Wi-Fi до подключения USB. Владелец отдельно согласовал один
+цикл 18в на текущей microSD. Повторная сверка Files перед пробой — 9/9,
+манифест `a3c2679c…`, `H:` exFAT Healthy.
+
 ## 16б. Один сеанс USB Live без QR — 2026-12-12
 
 Владелец согласовал **ещё один цикл** на рабочей microSD через Files
