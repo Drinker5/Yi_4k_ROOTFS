@@ -1,4 +1,4 @@
-"""19zh: what do the stock Linux boot_id and RTOS boot reason identify?"""
+"""19zh/19z: what do boot_id, RTOS boot reason and last power-off RTC identify?"""
 from importlib import import_module
 import struct
 import sys
@@ -8,6 +8,7 @@ usb = import_module("test-usb-handoff")
 BOOT_ID, UUID = 0x4056D330, 0x4056D354
 UUID_HANDLER, UUID_CACHE = 0x40266C08, 0x405A20D4
 BOOT_REASON = 0xA019A5EC
+SET_LAST_POWER_OFF_RTC = 0xA0297ED0
 
 
 class Evidence(usb.UsbBench):
@@ -15,6 +16,7 @@ class Evidence(usb.UsbBench):
         super().setUp()
         self.samples = 0
         self.boot_info = bytes(2048)
+        self.write_requests = []
         self.cpu.reg_write(usb.UC_ARM_REG_C1_C0_2, 0xF00000)
         self.cpu.reg_write(usb.UC_ARM_REG_FPEXC, 0x40000000)
         for table, name, addr in ((BOOT_ID, b"boot_id\0", UUID_CACHE), (UUID, b"uuid\0", 0)):
@@ -33,6 +35,11 @@ class Evidence(usb.UsbBench):
             self.assertEqual(reg(usb.UC_ARM_REG_R1), len(self.boot_info))
             self.assertEqual(reg(usb.UC_ARM_REG_R2), 8)
             cpu.mem_write(reg(usb.UC_ARM_REG_R0), self.boot_info)
+            self.stubs[pc] = 0
+        elif pc == 0xA0486284:  # capture the request in RAM instead of writing
+            self.assertEqual(reg(usb.UC_ARM_REG_R1), len(self.boot_info))
+            self.assertEqual(reg(usb.UC_ARM_REG_R2), 8)
+            self.write_requests.append(bytes(cpu.mem_read(reg(usb.UC_ARM_REG_R0), 2048)))
             self.stubs[pc] = 0
         super().hook(cpu, pc, size, data)
 
@@ -70,16 +77,28 @@ class Evidence(usb.UsbBench):
         self.assertEqual(self.samples, 2)
         self.assertEqual(self.cpu.mem_read(UUID_CACHE, 16), bytes(16))
 
-    def test_reason_does_not_distinguish_different_values(self):
+    def record(self, value):
         version = bytes(self.cpu.mem_read(0xA0560830, 32)).split(b"\0", 1)[0]
         self.assertTrue(0 < len(version) < 32)
+        buf = bytearray(2048)
+        buf[:len(version)] = version
+        struct.pack_into("<IB", buf, 0x20, value, 3)
+        return bytes(buf)
+
+    def test_reason_does_not_distinguish_different_values(self):
         for value in (1, 2):
-            buf = bytearray(2048)
-            buf[:len(version)] = version
-            struct.pack_into("<IB", buf, 0x20, value, 3)
-            self.boot_info = bytes(buf)
+            self.boot_info = self.record(value)
             self.assertEqual(self.call(BOOT_REASON), 3)
             self.assertEqual(self.logs[-1], 0xA0560A10)
+
+    def test_last_power_off_rtc_is_not_a_generation_counter(self):
+        self.boot_info = self.record(100)
+        self.assertEqual(self.call(SET_LAST_POWER_OFF_RTC, 100), 0)
+        self.assertEqual(self.logs[-1], 0xA05AD108)
+        self.assertEqual(self.write_requests, [])
+        self.assertEqual(self.call(SET_LAST_POWER_OFF_RTC, 99), 0)
+        self.assertEqual(self.logs[-1], 0xA05AD0D4)
+        self.assertEqual(self.write_requests, [self.record(99)])
 
 
 if __name__ == "__main__":
