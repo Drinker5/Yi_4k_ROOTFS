@@ -15,6 +15,8 @@ DEVICE, CHANNEL, QUEUE, BUF, DATA = (0xA1000000, 0xA1001000, 0xA1002000,
                                      0xA1003000, 0xA1004000)
 STACK, END, KICK, CALLBACK = 0xA101FFF0, 0xA1020000, 0xA1020100, 0xA1020200
 RTOS_EP, LINUX_EP, NS = 0x400, 0x401, 0x35
+WAIT_EVENT = 0xA03BC4AC
+SERVICE = b"yi-boot-test".ljust(32, b"\0")
 REGS = (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)
 HASH = "c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141"
 
@@ -33,6 +35,7 @@ class RtosRpmsg:
         self.u.mem_map(BASE, 0x1800000)
         self.u.mem_write(BASE, blob)
         self.buffer_available = True
+        self.tx_size = 32
         self.available = False
         self.submitted = []
         self.kicks = 0
@@ -79,7 +82,7 @@ class RtosRpmsg:
                     result = -1
             elif self.buffer_available:
                 self.word(a[1], BUF)
-                self.word(a[2], 32)
+                self.word(a[2], self.tx_size)
                 result = 0
             else:
                 result = -1
@@ -90,7 +93,9 @@ class RtosRpmsg:
             if self.receiving:
                 self.recycled += 1
             else:
-                self.submitted.append(bytes(u.mem_read(BUF, 32)))
+                if a[2] != self.tx_size:
+                    raise AssertionError("unexpected published descriptor size")
+                self.submitted.append(bytes(u.mem_read(BUF, a[2])))
         elif pc == KICK:
             self.kicks += 1
         elif pc == CALLBACK:
@@ -103,15 +108,15 @@ class RtosRpmsg:
         u.reg_write(UC_ARM_REG_R0, result & 0xffffffff)
         u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR))
 
-    def call(self, pc, *args, extra=()):
+    def call(self, pc, *args, extra=(), stop=END):
         self.u.reg_write(UC_ARM_REG_SP, STACK)
         self.u.reg_write(UC_ARM_REG_LR, END)
         for i, value in enumerate(extra):
             self.word(STACK + 4*i, value)
         for reg, value in zip(REGS, (*args, 0, 0, 0, 0)):
             self.u.reg_write(reg, value)
-        self.u.emu_start(pc, END, count=10000)
-        if self.u.reg_read(UC_ARM_REG_PC) != END:
+        self.u.emu_start(pc, stop, count=10000)
+        if self.u.reg_read(UC_ARM_REG_PC) != stop:
             raise RuntimeError("instruction limit exceeded")
         result = self.u.reg_read(UC_ARM_REG_R0)
         return result if result < 0x80000000 else result - 0x100000000
@@ -119,6 +124,15 @@ class RtosRpmsg:
     def channel(self, available):
         self.available = available
         return self.call(0xA03C982C, DEVICE, DATA + 0x300)
+
+    def cold_bind_until_wait(self):
+        """Stop at the ThreadX wait entry, without fabricating a wakeup."""
+        self.available = True
+        self.tx_size = 56
+        self.word(0xA17979bc, 0)
+        self.u.mem_write(DEVICE + 0x2c, SERVICE)
+        self.call(0xA03C982C, DEVICE, DATA + 0x300, stop=WAIT_EVENT)
+        return (*(self.u.reg_read(r) for r in REGS[:3]), self.read(self.u.reg_read(UC_ARM_REG_SP)))
 
     def send(self, payload):
         if len(payload) != 16:
@@ -158,6 +172,20 @@ def frame(src, dst, payload):
 class Tests(unittest.TestCase):
     def setUp(self):
         self.b = RtosRpmsg(self.image)
+
+    def test_cold_bind_publishes_then_waits(self):
+        self.assertEqual(self.b.cold_bind_until_wait(), (DEVICE, 1, 3, 0xffffffff))
+        request = SERVICE + struct.pack("<II", RTOS_EP, 0)
+        self.assertEqual(self.b.submitted, [frame(RTOS_EP, NS, request)])
+        self.assertEqual(self.b.kicks, 1)
+        self.assertEqual(self.b.read(DEVICE + 0x50), NS)
+
+    def test_cold_bind_waits_even_when_no_descriptor(self):
+        self.b.buffer_available = False
+        self.assertEqual(self.b.cold_bind_until_wait(), (DEVICE, 1, 3, 0xffffffff))
+        self.assertEqual((self.b.submitted, self.b.kicks, self.b.events), ([], 0, []))
+        self.assertEqual(self.b.read(DEVICE + 0x28), CHANNEL)
+        self.assertEqual(self.b.read(DEVICE + 0x50), NS)
 
     def test_late_channel(self):
         self.assertEqual(self.b.channel(False), -1)
