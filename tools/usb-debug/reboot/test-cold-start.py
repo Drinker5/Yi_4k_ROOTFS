@@ -49,12 +49,22 @@ class Cold(unittest.TestCase):
         self.open = False
         self.stopped = False
         self.actions = []
+        # Model time only: deadline begins when arbitration opens, before bind.
+        self.now = 0
+        self.deadline = None
+        self.expired = False
 
     def phase(self, good=True):
         self.p.status_at_tick = 1 if good else 0
         self.p.run_power_phase(exclusive=True)
         self.open = self.p.open_arbitration(fresh=self.live == BOOT)
+        if self.open and self.deadline is None:
+            self.deadline = self.now + 10
         return self.open
+
+    def advance(self, now):
+        self.assertGreaterEqual(now, self.now)
+        self.now = now
 
     def permitted(self):
         # A shutdown during an already opened arbitration must also fence
@@ -64,7 +74,11 @@ class Cold(unittest.TestCase):
         return self.open and not self.stopped
 
     def step(self, kind, event=None, incoming=None, out=None):
-        """Only entry for scheduled model events, including RX and ticks."""
+        """One scheduled event; a timeout decision preempts the submitted event.
+
+        Preemption is only a harness scheduling boundary: the caller must
+        reschedule the unprocessed event. It does not stop Linux hardware.
+        """
         if self.live != BOOT:
             # Invalidate both sides even when the policy gate is closed.
             self.lib.cold_local(self.live, FALLBACK, C.byref(Frame()))
@@ -72,6 +86,16 @@ class Cold(unittest.TestCase):
         if not self.permitted():
             return NONE
         out = out if out is not None else Frame()
+        timeout_action = NONE
+        if not self.expired and self.now >= self.deadline:
+            self.expired = True
+            timeout_action = self.lib.cold_local(self.live, FALLBACK, C.byref(Frame()))
+            if timeout_action in (FILES, GRANT, LINUX):
+                self.actions.append(timeout_action)
+            if timeout_action != NONE:
+                return timeout_action
+        if kind == "deadline":
+            return NONE
         if kind == "local":
             action = self.lib.cold_local(self.live, event, C.byref(out))
         elif kind == "rtick":
@@ -157,6 +181,167 @@ class Cold(unittest.TestCase):
         self.assertEqual(self.local(RELEASE), FILES)
         self.assertEqual(self.step("rtick"), NONE)
         self.assertEqual(self.actions, [FILES])
+        self.p.assert_quiet()
+
+    def ready_frame(self):
+        self.wait_bind()
+        self.finish_bind()
+        tx = Frame()
+        self.assertEqual(self.step("rtick", out=tx), HELLO)
+        hello = self.transport(pair.TO_LINUX, tx)
+        self.assertEqual(self.step("lrx", incoming=hello), NONE)
+        self.assertEqual(self.step("ltick", out=tx), READY)
+        return self.transport(pair.TO_RTOS, tx)
+
+    def test_deadline_ready_boundary_delayed_callback(self):
+        for at, expected in ((9, GRANT), (10, FILES), (11, FILES)):
+            with self.subTest(at=at):
+                if at != 9:
+                    self.setUp()
+                self.assertTrue(self.phase())
+                ready = self.ready_frame()
+                self.assertEqual(self.local(REQUEST), NONE)
+                self.assertEqual(self.local(RELEASE), NONE)
+                self.advance(at)
+                self.assertEqual(self.step("rrx", incoming=ready), expected)
+                self.assertEqual(self.lib.cold_owner(), 2 if at == 9 else 1)
+                self.assertEqual(self.actions, [expected])
+                self.p.assert_quiet()
+
+    def test_deadline_release_boundary(self):
+        for at, expected in ((9, GRANT), (10, FILES), (11, FILES)):
+            with self.subTest(at=at):
+                if at != 9:
+                    self.setUp()
+                self.assertTrue(self.phase())
+                ready = self.ready_frame()
+                self.assertEqual(self.step("rrx", incoming=ready), NONE)
+                self.assertEqual(self.local(REQUEST), NONE)
+                self.advance(at)
+                self.assertEqual(self.local(RELEASE), expected)
+                self.assertEqual(self.actions, [expected])
+                self.p.assert_quiet()
+
+    def test_deadline_bind_wait_and_shutdown_priority(self):
+        for stop in ("no", "shutdown", "continuity"):
+            with self.subTest(stop=stop):
+                if stop != "no":
+                    self.setUp()
+                self.assertTrue(self.phase())
+                self.wait_bind()
+                self.assertEqual(self.local(REQUEST), NONE)
+                self.advance(10)
+                if stop == "shutdown":
+                    self.shutdown()
+                elif stop == "continuity":
+                    self.live = 0
+                self.assertEqual(self.step("deadline"), NONE)
+                self.assertEqual(self.lib.cold_owner(), 0)
+                self.assertEqual(self.bus.r.events, [])
+                self.assertEqual(self.local(RELEASE), FILES if stop == "no" else NONE)
+                self.assertEqual(self.bus.r.events, [])
+                self.assertEqual(self.actions, [FILES] if stop == "no" else [])
+                self.p.assert_quiet()
+
+    def test_deadline_preempts_linux_tick_without_stopping_linux(self):
+        self.assertTrue(self.phase())
+        self.wait_bind()
+        self.finish_bind()
+        tx = Frame()
+        self.assertEqual(self.step("rtick", out=tx), HELLO)
+        hello = self.transport(pair.TO_LINUX, tx)
+        self.assertEqual(self.step("lrx", incoming=hello), NONE)
+        self.assertEqual(self.local(REQUEST), NONE)
+        self.assertEqual(self.local(RELEASE), NONE)
+        self.advance(self.deadline)
+        untouched = bytes(tx.data)
+        self.assertEqual(self.step("ltick", out=tx), FILES)
+        self.assertEqual(bytes(tx.data), untouched)
+        self.assertEqual(self.actions, [FILES])
+        self.assertEqual(self.lib.cold_owner(), 1)
+        # The preempted event may be rescheduled: this is not a Linux stop.
+        self.assertEqual(self.step("ltick", out=tx), READY)
+        ready = self.transport(pair.TO_RTOS, tx)
+        self.assertEqual(self.step("rrx", incoming=ready), NONE)
+        self.assertEqual(self.actions, [FILES])
+        self.p.assert_quiet()
+
+    def test_deadline_event_while_bind_waits_after_release(self):
+        for shutdown in (False, True):
+            with self.subTest(shutdown=shutdown):
+                if shutdown:
+                    self.setUp()
+                self.assertTrue(self.phase())
+                self.wait_bind()
+                self.assertEqual(self.local(REQUEST), NONE)
+                self.assertEqual(self.local(RELEASE), NONE)
+                self.assertEqual(self.step("deadline"), NONE)  # early callback
+                self.advance(self.deadline)
+                if shutdown:
+                    self.shutdown()
+                self.assertEqual(self.step("deadline"), NONE if shutdown else FILES)
+                self.assertEqual(self.bus.r.events, [])
+                self.assertEqual(self.lib.cold_owner(), 0 if shutdown else 1)
+                self.assertEqual(self.actions, [] if shutdown else [FILES])
+                self.assertEqual(self.step("deadline"), NONE)
+                self.p.assert_quiet()
+
+    def test_deadline_ready_but_card_busy(self):
+        self.assertTrue(self.phase())
+        ready = self.ready_frame()
+        self.assertEqual(self.local(REQUEST), NONE)
+        self.assertEqual(self.step("rrx", incoming=ready), NONE)
+        self.advance(self.deadline)
+        self.assertEqual(self.step("deadline"), NONE)
+        self.assertEqual(self.lib.cold_owner(), 0)
+        self.assertEqual(self.actions, [])
+        self.assertEqual(self.local(RELEASE), FILES)
+        self.assertEqual(self.lib.cold_owner(), 1)
+        self.assertEqual(self.actions, [FILES])
+        self.p.assert_quiet()
+
+    def test_deadline_stop_precedes_ready_and_release(self):
+        for last in ("ready", "release"):
+            for stop in ("shutdown", "continuity"):
+                with self.subTest(last=last, stop=stop):
+                    self.setUp()
+                    self.assertTrue(self.phase())
+                    ready = self.ready_frame()
+                    self.assertEqual(self.local(REQUEST), NONE)
+                    if last == "ready":
+                        self.assertEqual(self.local(RELEASE), NONE)
+                    else:
+                        self.assertEqual(self.step("rrx", incoming=ready), NONE)
+                    self.advance(self.deadline)
+                    if stop == "shutdown":
+                        self.shutdown()
+                    else:
+                        self.live = 0
+                    result = (self.step("rrx", incoming=ready) if last == "ready"
+                              else self.local(RELEASE))
+                    self.assertEqual(result, NONE)
+                    self.assertEqual(self.lib.cold_owner(), 0)
+                    self.assertEqual(self.actions, [])
+                    self.assertEqual(self.step("deadline"), NONE)
+                    self.p.assert_quiet()
+
+    def test_deadline_after_grant(self):
+        self.assertTrue(self.phase())
+        ready = self.ready_frame()
+        self.assertEqual(self.local(REQUEST), NONE)
+        self.assertEqual(self.local(RELEASE), NONE)
+        grant = Frame()
+        self.assertEqual(self.step("rrx", incoming=ready, out=grant), GRANT)
+        self.advance(11)
+        self.assertEqual(self.local(FALLBACK), NONE)
+        self.assertEqual(self.local(RELEASE), NONE)
+        self.assertEqual(self.lib.cold_owner(), 2)
+        retry = Frame()
+        self.assertEqual(self.step("rrx", incoming=ready, out=retry), GRANT)
+        self.assertEqual(bytes(retry.data), bytes(grant.data))
+        received = self.transport(pair.TO_LINUX, grant)
+        self.assertEqual(self.step("lrx", incoming=received), LINUX)
+        self.assertEqual(self.actions, [GRANT, GRANT, LINUX])
         self.p.assert_quiet()
 
     def shutdown(self):
