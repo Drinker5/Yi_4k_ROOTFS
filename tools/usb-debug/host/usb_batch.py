@@ -18,9 +18,10 @@ class Unconfirmed(RuntimeError):
 
 
 class Session:
-    def __init__(self):
+    def __init__(self, *, reconnect=True):
         self.camera = None
         self.events = []
+        self.reconnect = reconnect
 
     def connect(self):
         sock = socket.create_connection((USB, 7878), timeout=3)
@@ -44,7 +45,7 @@ class Session:
             except (OSError, ValueError) as error:
                 self.camera.sock.close()
                 self.camera = None
-                if attempt:
+                if attempt or not self.reconnect:
                     raise
                 if number not in (1, 5, 9, 13):
                     try:

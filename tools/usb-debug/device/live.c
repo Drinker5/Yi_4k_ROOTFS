@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/vfs.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 static const char config[] =
@@ -76,8 +77,26 @@ int request_live(int runtime, bool start)
         return 2;
     if (!(start ? prepare(runtime) : own_live(runtime)))
         return 3;
-    /* Event delivery is not proof of streaming. The PC must check RTMP. */
-    alarm(4);
-    execl("/usr/bin/SendToRTOS", "SendToRTOS", "rtmp", start ? "1" : "7", (char *)NULL);
-    return 4;
+    /* v1.10.52 returns the RTMP payload byte count, not a shell success code.
+     * Only a normally exited notifier can acknowledge delivery. The host still
+     * has to verify the actual stream and API state. */
+    pid_t notifier = fork();
+    if (notifier < 0)
+        return 5;
+    if (notifier == 0) {
+        alarm(4);
+        execl("/usr/bin/SendToRTOS", "SendToRTOS", "rtmp", start ? "1" : "7", (char *)NULL);
+        _exit(127);
+    }
+    int status;
+    while (waitpid(notifier, &status, 0) < 0) {
+        if (errno != EINTR)
+            return 5;
+    }
+    if (!WIFEXITED(status))
+        return 5;
+    int result = WEXITSTATUS(status);
+    if (result == 4)
+        return 0;
+    return result ? result : 5;
 }

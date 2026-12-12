@@ -37,9 +37,18 @@ else { throw 'Unexpected RTMP peer' }
 """
 
 
-def connected():
+def connected(server_pid=None):
+    command = ROUTE
+    if server_pid is not None:
+        command += f"""
+if ($listener.Count -ne 1 -or $listener[0].OwningProcess -ne {int(server_pid)} -or
+    $listener[0].LocalAddress -ne '192.168.100.7' -or
+    !(Get-NetTCPConnection -LocalPort 8554 -LocalAddress 127.0.0.1 -State Listen -OwningProcess {int(server_pid)})) {{
+    throw 'Unexpected MediaMTX process or listener'
+}}
+"""
     state = subprocess.check_output(
-        ["pwsh", "-NoProfile", "-NonInteractive", "-Command", ROUTE],
+        ["pwsh", "-NoProfile", "-NonInteractive", "-Command", command],
         text=True, timeout=10).strip()
     if state not in ("usb", "idle"):
         raise RuntimeError("unrecognized network state")
@@ -47,7 +56,7 @@ def connected():
 
 
 def verify_idle():
-    session = Session()
+    session = Session(reconnect=False)
     try:
         for field, expected in (("app_status", "idle"), ("streaming_status", "off")):
             if session.checked(1, type=field) != expected:
@@ -69,8 +78,8 @@ def send(action, keys):
                     f"root@{USB}", f"live-{action}"], timeout=8, check=True)
 
 
-def control(action, keys):
-    active = connected()
+def control(action, keys, server_pid=None):
+    active = connected(server_pid)
     if action == "status":
         print("USB RTMP connected" if active else "USB RTMP absent")
         if not active:
@@ -85,18 +94,18 @@ def control(action, keys):
     send(action, keys)
     deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
-        if connected() == starting:
+        if connected(server_pid) == starting:
             if starting:
                 subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("check-live.py")),
-                                "--seconds", "3"], timeout=16, check=True)
-                if not connected():
+                                "--expect-1080p", "--seconds", "3"], timeout=16, check=True)
+                if not connected(server_pid):
                     raise RuntimeError("RTMP disconnected during decoding")
             else:
                 verify_idle()
             print(f"USB Live {action} confirmed")
             return
         time.sleep(.5)
-    raise RuntimeError(f"{action} not confirmed; check camera before retrying")
+    raise RuntimeError(f"{action} not confirmed; end the trial without retrying")
 
 
 if __name__ == "__main__":

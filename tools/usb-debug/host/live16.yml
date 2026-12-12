@@ -1,0 +1,22 @@
+logLevel: warn
+rtmpAddress: 192.168.100.7:1935
+rtspAddress: 127.0.0.1:8554
+rtspTransports: [tcp]
+hls: false
+webrtc: false
+srt: false
+moq: false
+authInternalUsers:
+  - user: any
+    ips: [192.168.100.1, 127.0.0.1]
+    permissions:
+      - action: publish
+        path: live/camera
+  - user: any
+    ips: [127.0.0.1]
+    permissions:
+      - action: read
+        path: live/camera
+paths:
+  live/camera:
+    overridePublisher: false

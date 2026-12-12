@@ -121,10 +121,13 @@ def exercise(args):
         notifier = upper / "SendToRTOS"
         notifier.write_text('#!/bin/sh\nset -eu\n[ "$#" = 2 ] && [ "$1" = rtmp ] || exit 9\n'
                             'echo "$2" >> /tmp/events\n'
+                            'if [ -f "/tmp/refuse-$2" ]; then exit 42; fi\n'
+                            'if [ -f "/tmp/zero-$2" ]; then exit 0; fi\n'
+                            'if [ -f "/tmp/delay-$2" ]; then sleep 3; fi\n'
                             'case "$2" in\n'
                             '1) touch /tmp/network.active ;;\n'
                             '7) rm /tmp/network.active ;;\n'
-                            '*) exit 10 ;;\nesac\n')
+                            '*) exit 10 ;;\nesac\nexit 4\n')
         notifier.chmod(0o755)
         run("mount", "-t", "overlay", "overlay", "-o",
             f"lowerdir=/usr/bin,upperdir={upper},workdir={work}", "/usr/bin")
@@ -142,6 +145,9 @@ def exercise(args):
             run(*peer_cmd, "ip", "link", "set", "lo", "up")
             run(*peer_cmd, "ip", "addr", "add", f"{PEER}/24", "dev", "client0")
             run(*peer_cmd, "ip", "link", "set", "client0", "up")
+            if args.live_card:
+                test_live_card(args, peer_cmd)
+                return
             report_log = RAM / "startup.log"
             reporter = Path(__file__).with_name("read-start-report.py")
             with subprocess.Popen(
@@ -156,7 +162,110 @@ def exercise(args):
                     if receiver.poll() is None:
                         receiver.kill()
         finally:
-            peer.kill()
+                peer.kill()
+
+
+def test_live_card(args, peer_cmd):
+    """Replay the provisioned USB bundle; each invocation gets a fresh tmpfs."""
+    prep = args.live_card
+    card = prep / "camera-card"
+    run("sha256sum", "-c", prep / "camera-card.sha256", cwd=card)
+    shutil.copytree(card, BUNDLE.parent)
+    shutil.copyfile(prep / "wifi.conf", BUNDLE.parent / "wifi.conf")
+    before = capture_files()
+    arm = [args.qemu, "-cpu", "cortex-a9", "-r", "3.10.71"]
+    # Keep the actual ELF bytes in RAM, with exec wrappers in the model only.
+    for name in ("dropbear", "yi-wifi-session", "yi-wifi-supervise"):
+        binary = RAM / (name + ".arm")
+        (BUNDLE / name).rename(binary)
+        binary.chmod(0o700)
+        install(str(binary), name, arm)
+    modeled = capture_files()
+    client_key = RAM / "operator"
+    shutil.copyfile(prep / "operator-ed25519", client_key)
+    client_key.chmod(0o600)
+    base = Path(args.rootfs)
+    busybox = [*arm, "-L", str(base), str(base / "bin/busybox")]
+    for applet in ("sh", "dos2unix"):
+        wrapper = RAM / applet
+        wrapper.write_text(f'#!/bin/sh\nexec {shlex.join([*busybox, applet])} "$@"\n')
+        wrapper.chmod(0o700)
+    env = dict(os.environ, PATH=f"{RAM}:{os.environ['PATH']}")
+    scripts = base / "usr/local/share/script"
+    sync = (scripts / "wifi_start.sh").read_text().split("enable_wifi ()")[0]
+    assert sync.rstrip().endswith("}")
+    run(*busybox, "sh", "-c", sync + "\nSCRIPT_PATH=" + shlex.quote(str(scripts)) +
+        "\nSYNC_CONFIG\nSYNC_CONFIG\n", env=env)
+    expected = (scripts / "wifi.conf").read_text().replace("ETHER_MODE=no", "ETHER_MODE=yes")
+    assert (RAM / "wifi.conf").read_text() == expected
+
+    def listening():
+        return run("ss", "-Hltn", "sport", "=", ":22222", capture_output=True, text=True).stdout
+
+    run(*busybox, "sh", base / "etc/init.d/S99postboot", env=env)
+    until(lambda: f"{ADDR}:22222" in listening(), "no USB listener")
+    assert (RAM / "bootcmd.sh").read_bytes() == (card / "bootcmd.sh").read_bytes()
+    ssh = [*peer_cmd, "ssh", "-F", "/dev/null", "-T", "-p", "22222", "-i", client_key,
+           "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes", "-o", "StrictHostKeyChecking=yes",
+           "-o", "GlobalKnownHostsFile=/dev/null", "-o", f"UserKnownHostsFile={prep / 'known_hosts'}",
+           f"root@{ADDR}"]
+
+    def action(command, code):
+        result = run(*ssh, "live-" + command, input=b"", check=False)
+        assert result.returncode == code, (command, result.returncode)
+
+    config = RAM / "rtmp_info.conf"
+    marker = RAM / "network.active"
+    events = RAM / "events"
+    config.write_text("manual")
+    marker.touch()
+    action("start", 3)
+    action("stop", 3)
+    assert config.read_text() == "manual" and marker.exists() and not events.exists()
+    config.unlink()
+    marker.unlink()
+    fault = args.live_fault
+    if fault == "ssh-loss":
+        # Lose the client after delivery but before acknowledgement.
+        (RAM / "delay-1").touch()
+        with subprocess.Popen([*ssh, "live-start"], stdin=subprocess.DEVNULL) as client:
+            try:
+                until(lambda: events.exists() and events.read_text() == "1\n", "no start event")
+                assert client.poll() is None
+            finally:
+                client.kill()
+            assert client.wait(timeout=5) != 0
+        time.sleep(4)
+    else:
+        if fault:
+            (RAM / fault).touch()
+        action("start", {"refuse-1": 42, "zero-1": 5}.get(fault, 0))
+        assert marker.exists() == (fault not in ("refuse-1", "zero-1"))
+    action("start", 3)
+    assert events.read_text() == "1\n"
+    if fault != "ssh-loss":
+        action("stop", {None: 0, "refuse-1": 3, "zero-1": 3, "refuse-7": 42}[fault])
+        action("stop", 3)
+        assert marker.exists() == (fault == "refuse-7")
+    expected_events = "1\n" if fault in ("ssh-loss", "refuse-1", "zero-1") else "1\n7\n"
+    with subprocess.Popen([*ssh, "yid1"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as client:
+        try:
+            assert exchange(client, "ping") == "pong"
+            assert exchange(client, "stop") == "stopping"
+            assert client.wait(timeout=8) == 0
+        finally:
+            if client.poll() is None:
+                client.kill()
+    until(lambda: not LOCK.exists(), "runtime did not clean up")
+    assert not listening() and not list(RAM.glob("yi-wifi-debug.????????"))
+    assert events.read_text() == expected_events
+    assert capture_files() == modeled
+    for name in ("dropbear", "yi-wifi-session", "yi-wifi-supervise"):
+        (RAM / (name + ".arm")).replace(BUNDLE / name)
+    assert capture_files() == before
+    assert (BUNDLE.parent / "wifi.conf").read_bytes() == (prep / "wifi.conf").read_bytes()
+    print("PASS: stock boot, manual Live preserved,", fault or "cycle", repr(expected_events),
+          "listener closed; simulated Live marker:", marker.exists())
 
 
 def test_bundle(args, peer_cmd, peer_pid, report_log):
@@ -339,12 +448,19 @@ def test_bundle(args, peer_cmd, peer_pid, report_log):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("dropbear", "dropbearkey", "session", "supervise"):
-        parser.add_argument(f"--{arg}", type=lambda path: str(Path(path).resolve()), required=True)
+        parser.add_argument(f"--{arg}", type=lambda path: str(Path(path).resolve()))
     parser.add_argument("--qemu", type=lambda path: str(Path(path).resolve()))
     parser.add_argument("--rootfs", type=lambda path: str(Path(path).resolve()))
     parser.add_argument("--rndis", action="store_true")
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--live-card", type=Path, help="private directory with exact staged bundle and keys")
+    parser.add_argument("--live-fault", choices=("refuse-1", "refuse-7", "ssh-loss", "zero-1"))
     config = parser.parse_args()
+    if config.live_card:
+        if not config.live or not config.live_card.is_absolute() or not __debug__:
+            parser.error("--live-card requires --live, an absolute path and Python assertions")
+    elif config.live_fault or not all((config.dropbear, config.dropbearkey, config.session, config.supervise)):
+        parser.error("provide all four binaries or use --live-card for a provisioned bundle")
     if config.live and (not config.rndis or not config.qemu):
         parser.error("--live requires --rndis and ARM QEMU")
     LINK = "usb0" if config.rndis else "wlan0"
@@ -353,4 +469,5 @@ if __name__ == "__main__":
     if os.getuid() != 0 or os.getpid() != 1 or bool(config.qemu) != bool(config.rootfs):
         parser.error("run as PID 1 via root unshare --mount --net --pid --fork --mount-proc; use both --qemu and --rootfs for ARM")
     exercise(config)
-    print("PASS:", LINK, "only bind, key-only forced command, reconnect, stop, and startup reports")
+    if not config.live_card:
+        print("PASS:", LINK, "only bind, key-only forced command, reconnect, stop, and startup reports")
