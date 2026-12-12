@@ -9,8 +9,8 @@ from unicorn import Uc, UC_ARCH_ARM, UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_MODE_ARM
 from unicorn.arm_const import (
     UC_ARM_REG_C1_C0_2, UC_ARM_REG_FPEXC,
     UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_SP, UC_ARM_REG_R0, UC_ARM_REG_R1,
-    UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_R4, UC_ARM_REG_R5, UC_ARM_REG_R7,
-    UC_ARM_REG_R8, UC_ARM_REG_R11,
+    UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_R4, UC_ARM_REG_R5, UC_ARM_REG_R6,
+    UC_ARM_REG_R7, UC_ARM_REG_R8, UC_ARM_REG_R10, UC_ARM_REG_R11,
 )
 
 
@@ -26,6 +26,8 @@ REMOVE_EVENT, CONFIGURE = 0xE1000000, 0xE1000006
 PREF, DEFAULTS, SERIAL = 0xA1055AD4, 0xA06CCE74, 0xB9
 PARTITIONS, PRINT, ON_MESSAGE = 0xA1B07000, 0xA1B08000, 0xA1B09000
 REC_APP, MSC_APP = 0xA069B3B0, 0xA06ADE3C
+USB_CON, SOFTWARE_CONNECT = 0xA01ABC20, 0xA1A49564
+VBUS_POLL, VBUS_WAIT, VBUS_MMIO = 0xA04B30D4, 0xA03BC320, 0xE0003008
 
 
 def image(name, sha):
@@ -239,15 +241,15 @@ class Handoff(UsbBench):
         self.assertEqual(self.starts, 1)
 
 
-class Preferences(UsbBench):
-    """19c: preserve only a model of the user-settings sector across resets."""
+class PreferenceBench(UsbBench):
+    """Boot the app with a modeled settings sector and the stock VBUS callback."""
 
     def setUp(self):
         self.sector = self.rtos[DEFAULTS - RTOS:DEFAULTS - RTOS + 512]
         self.assertEqual(self.sector[SERIAL], 0)
         self.boot()
 
-    def boot(self, *, fail_first_read=False):
+    def boot(self, *, fail_first_read=False, linux_first=False):
         self.reset_cpu()
         # Stock memcpy uses NEON when restoring defaults.
         self.cpu.reg_write(UC_ARM_REG_C1_C0_2, 0xF00000)
@@ -256,10 +258,15 @@ class Preferences(UsbBench):
         self.write_fails = False
         self.read_fails = fail_first_read
         self.app_events = []
+        self.vbus_reads = []
+        del self.stubs[0xA0497160]  # run the stock accessor, with modeled MMIO
+        self.cpu.hook_add(UC_HOOK_MEM_READ, self.vbus_read,
+                          begin=VBUS_MMIO, end=VBUS_MMIO)
         self.word(0xA078B604, PARTITIONS)
         self.cpu.mem_write(PARTITIONS + 9 * 64 + 0x28, b"\x10")  # FTL enabled
         self.word(0xA1A39C44, BUFFER)
         self.stubs.update({0xA049F890: 1, 0xA04A07E4: 0})  # partition ready
+        self.stubs[0xA04AFD68] = 0  # class 1 backend teardown (startup is stubbed too)
         self.stubs[0xA049681C] = 0  # stable USB status between edges
         self.word(0xA1A355A4, BUFFER)  # empty optional board callbacks
         self.word(CURRENT_APP + 40, ON_MESSAGE)
@@ -274,10 +281,13 @@ class Preferences(UsbBench):
             0xA01AD7FC, 0xA02256D8, 0xA02256F8, 0xA02251D8, 0xA02251F8,
             0xA01E1698, 0xA019AE2C, 0xA02038A4, 0xA0204184, 0xA0225364,
             0xA018654C, 0xA0225384, 0xA0225688, 0xA0225690, 0xA01EC39C,
-            0xA01ECF00, 0xA01EC500, 0xA02262F0, 0xA01EC684, 0xA022F07C,
+            0xA01ECF00, 0xA01EC500, 0xA02262F0, 0xA01EC684,
+            0xA03BC49C, 0xA03BC4E8, 0xA04BBA08,  # init event flags and USB hardware
             0xA04B3C38, 0xA0197C14, 0xA0181ED0, 0xA01B29C0, 0xA01549FC,
         ), 0))
         self.stubs[0xA0193DA4] = 1  # no board-specific override of defaults
+        if linux_first:
+            self.linux_claim()
         self.call(0xA019D1E0, stop=0xA019D708)  # through registration of the MSC app
         self.assertEqual(self.read(0xA1055CD4), PREF)
         self.assertEqual(self.io[-1], "register")
@@ -286,6 +296,9 @@ class Preferences(UsbBench):
 
     def console_read(self, cpu, access, addr, size, value, data):
         self.fail(f"usb_console.sh literal read at {cpu.reg_read(UC_ARM_REG_PC):#x}")
+
+    def vbus_read(self, cpu, access, addr, size, value, data):
+        self.vbus_reads.append(self.read(addr))
 
     def hook(self, cpu, pc, size, data):
         reg = cpu.reg_read
@@ -326,13 +339,57 @@ class Preferences(UsbBench):
         self.assertEqual(self.logs[-1], 0xA0569574)  # "success", even on I/O error
         self.assertEqual(self.cpu.mem_read(PREF + SERIAL, 1), bytes([enabled]))
 
+    def usb_con(self, *args):
+        """Call stock usb_con with argument tokens (without the command name)."""
+        cursor = ARGV + 4 * (len(args) + 1)
+        for i, arg in enumerate(args):
+            token = str(arg).encode("ascii") + b"\0"
+            self.word(ARGV + 4 * i, cursor)
+            self.cpu.mem_write(cursor, token)
+            cursor += len(token)
+        self.word(ARGV + 4 * len(args), 0)
+        # Separate shell/task stacks. Callers must save/restore a paused task's registers.
+        return self.call(USB_CON, len(args), ARGV, PRINT, stack=STACK - 0x10000)
+
+    def poll_vbus(self, high, *, stop=VBUS_WAIT):
+        """Set the modeled physical level and run until sleep (or an ARM PC).
+
+        Does not dispatch messages. At the sleep entry, r0 is the delay in ticks.
+        """
+        self.word(VBUS_MMIO, int(high))
+        return self.call(VBUS_POLL, stop=stop)
+
     def poll(self, high):
-        self.stubs[0xA0497160] = int(high)
-        self.assertEqual(self.call(0xA04B30D4, stop=0xA03BC320), 100)
+        self.assertEqual(self.poll_vbus(high), 100)
         self.assertEqual(self.messages, [(CONNECT if high else REMOVE_EVENT, 0, 0)])
         self.dispatch(self.messages.pop())
         self.assertEqual(self.messages, [(0xE8010201 if high else 0xE8010200, 0, 0)])
         self.messages.clear()
+
+    def prepare_rec_app(self, state):
+        # Use the stock registered OnMessage, app switch and usb_msc_start.
+        # Model the current app, its readiness and its parent's active child.
+        rec_id = self.read(0xA069B01C)
+        self.assertEqual(self.read(REC_APP), rec_id)
+        self.assertEqual(self.read(0xA069B008), self.read(MSC_APP))
+        self.word(0xA104E594, rec_id)
+        self.word(self.read(0xA1056250) + 0x10, rec_id)
+        self.word(REC_APP + 0x14, state)
+        self.call(0xA0113594, stop=0xA01135EC)  # install REC command table
+        del self.stubs[0xA01881F4]
+        self.stubs.update({
+            0xA0113554: 0,  # previous app shutdown
+            0xA048DD38: 1, 0xA02230DC: 0,  # no media info, storage service
+            0xA020C7F8: 0, 0xA047F894: 0,  # post-start services
+        })
+
+    def check_rec_app(self, state):
+        self.prepare_rec_app(state)
+        self.call(0xA0192004, stop=0xA01920C4)
+
+
+class Preferences(PreferenceBench):
+    """19c: preserve only a model of the user-settings sector across resets."""
 
     def test_flag_is_loaded_before_registration_and_survives_restart(self):
         self.assertEqual(self.io, ["read", "register"])
@@ -387,24 +444,6 @@ class Preferences(UsbBench):
         self.poll(False)
         self.poll(True)
         self.assertEqual(self.starts, 1)
-
-    def check_rec_app(self, state):
-        # Use the stock registered OnMessage, app switch and usb_msc_start.
-        # Model the current app, its readiness and its parent's active child.
-        rec_id = self.read(0xA069B01C)
-        self.assertEqual(self.read(REC_APP), rec_id)
-        self.assertEqual(self.read(0xA069B008), self.read(MSC_APP))
-        self.word(0xA104E594, rec_id)
-        self.word(self.read(0xA1056250) + 0x10, rec_id)
-        self.word(REC_APP + 0x14, state)
-        self.call(0xA0113594, stop=0xA01135EC)  # install REC command table
-        del self.stubs[0xA01881F4]
-        self.stubs.update({
-            0xA0113554: 0,  # previous app shutdown
-            0xA048DD38: 1, 0xA02230DC: 0,  # no media info, storage service
-            0xA020C7F8: 0, 0xA047F894: 0,  # post-start services
-        })
-        self.call(0xA0192004, stop=0xA01920C4)
 
     def test_deferred_check_with_ready_app_can_restart_msc(self):
         self.serial(True)
@@ -493,6 +532,369 @@ class Preferences(UsbBench):
         self.cpu.context_restore(context)
         self.run_to(0xA01A02EC, 0xA019DB34)
         self.assertEqual(self.starts, 1)
+
+
+class SoftwareConnect(PreferenceBench):
+    """19d: command, sampled VBUS, and the AppHandler REMOVE reset."""
+
+    def tearDown(self):
+        self.assertEqual(self.io, ["read", "register"])  # no settings write
+
+    def test_command_parses_two_tokens_and_sets_override_bits(self):
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 0)
+        for enable, connect, expected in ((1, 0, 1), (1, 1, 0x10001),
+                                          (0, 1, 0x10000), (0, 0, 0),
+                                          (-1, 2, 0x10001), ("bad", 1, 0x10000)):
+            with self.subTest(enable=enable, connect=connect):
+                self.assertEqual(self.usb_con(enable, connect), 0)
+                self.assertEqual(self.read(SOFTWARE_CONNECT), expected)
+        self.assertEqual(self.read(BOSS + 32), 0)  # command does not claim IRQ
+        self.assertEqual(self.messages, [])
+        self.assertEqual(self.vbus_reads, [])
+
+    def test_missing_argument_preserves_override(self):
+        self.assertEqual(self.usb_con(1, 1), 0)
+        for args in ((), (0,)):
+            with self.subTest(args=args):
+                self.assertEqual(self.usb_con(*args), 0xFFFFFFFF)
+                self.assertEqual(self.logs[-1], 0xA056A89C)  # usage
+                self.assertEqual(self.read(SOFTWARE_CONNECT), 0x10001)
+
+    def test_mutex_failure_is_logged_but_does_not_prevent_override(self):
+        self.stubs.update({0xA03BC46C: 1, 0xA03BC498: 1})
+        self.assertEqual(self.usb_con(1, 0), 0)
+        self.assertIn(0xA0638218, self.logs)  # can't get Mutex
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 1)
+        self.assertEqual(self.poll_vbus(True), 100)
+        self.assertEqual(self.vbus_reads, [])
+        self.assertEqual(self.messages, [])
+
+    def test_forced_low_skips_high_mmio_until_explicit_release(self):
+        self.assertEqual(self.usb_con(1, 0), 0)
+        for high in (False, True, True):
+            self.assertEqual(self.poll_vbus(high), 100)
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 1)
+        self.assertEqual(self.vbus_reads, [])
+        self.assertEqual(self.messages, [])
+        self.assertEqual(self.starts, 0)
+
+        self.assertEqual(self.usb_con(0, 0), 0)
+        self.poll(True)
+        self.assertEqual(self.vbus_reads, [1])
+        self.assertEqual(self.starts, 1)
+
+    def test_forced_high_posts_connect_and_ignores_physical_unplug(self):
+        self.assertEqual(self.usb_con(1, 1), 0)
+        self.assertEqual(self.poll_vbus(False), 100)
+        self.assertEqual(self.messages, [(CONNECT, 0, 0)])
+        self.connect(self.messages.pop())
+        self.assertEqual(self.messages, [(0xE8010201, 0, 0)])
+        self.messages.clear()
+        for high in (True, False):
+            self.assertEqual(self.poll_vbus(high), 100)
+            self.assertEqual(self.messages, [])
+        self.assertEqual(self.vbus_reads, [])
+        self.assertEqual(self.starts, 1)
+
+        self.assertEqual(self.usb_con(0, 1), 0)  # bit 16 alone does not force high
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 0x10000)
+        self.poll(False)
+        self.assertEqual(self.vbus_reads, [0])
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 0)
+
+    def test_forced_high_cannot_bypass_existing_linux_irq_owner(self):
+        self.linux_claim()
+        self.assertEqual(self.usb_con(1, 1), 0)
+        self.assertEqual(self.poll_vbus(False), 10000)
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 0x10001)
+        self.assertEqual(self.vbus_reads, [])
+        self.assertEqual(self.messages, [])
+
+    def test_override_after_poll_snapshot_does_not_cancel_current_connect(self):
+        # Stop after reading the override and releasing the modeled mutex.
+        self.poll_vbus(True, stop=0xA04B3120)
+        self.assertEqual(self.messages, [])
+        self.assertEqual(self.vbus_reads, [])
+        context = self.cpu.context_save()
+        self.assertEqual(self.usb_con(1, 0), 0)
+        self.cpu.context_restore(context)
+        self.assertEqual(self.run_to(0xA04B3120, VBUS_WAIT), 100)
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 1)
+        self.assertEqual(self.vbus_reads, [1])
+        self.assertEqual(self.messages, [(CONNECT, 0, 0)])
+
+    def test_handled_remove_resets_override_and_high_vbus_reconnects(self):
+        self.poll(True)
+        self.assertEqual(self.read(USB_FLAGS) & 4, 4)
+        self.assertEqual(self.usb_con(1, 0), 0)
+        self.assertEqual(self.poll_vbus(True), 100)
+        self.assertEqual(self.vbus_reads, [1])  # forced REMOVE without physical unplug
+        self.assertEqual(self.messages, [(REMOVE_EVENT, 0, 0)])
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 1)  # callback alone did not reset it
+
+        self.dispatch(self.messages.pop(), stop=0xA019252C)
+        self.assertEqual(self.cpu.reg_read(UC_ARM_REG_R0), 0)
+        self.assertEqual(self.cpu.reg_read(UC_ARM_REG_R1), 0)
+        self.run_to(0xA019252C, 0xA019DB34)
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 0)
+        self.assertEqual(self.read(USB_FLAGS) & 4, 0)
+        self.assertEqual(self.messages, [(0xE8010200, 0, 0)])
+        self.messages.clear()
+
+        self.poll(True)  # no operator or cable change
+        self.assertEqual(self.vbus_reads, [1, 1])
+        self.assertEqual(self.starts, 2)
+
+    def test_remove_that_skips_app_teardown_does_not_reset_override(self):
+        for case in ("no app connect bit", "serial preference", "APP state > 1"):
+            with self.subTest(case=case):
+                self.boot()
+                if case == "no app connect bit":
+                    self.assertEqual(self.poll_vbus(True), 100)
+                    self.assertEqual(self.messages.pop(), (CONNECT, 0, 0))
+                else:
+                    self.poll(True)
+                    if case == "serial preference":
+                        self.cpu.mem_write(PREF + SERIAL, b"\x01")  # no save
+                    else:
+                        self.word(APP + 8, 2)
+                self.assertEqual(self.usb_con(1, 0), 0)
+                self.poll_vbus(True)
+                self.assertEqual(self.messages, [(REMOVE_EVENT, 0, 0)])
+                self.dispatch(self.messages.pop())
+                self.assertEqual(self.messages, [(0xE8010200, 0, 0)])
+                self.messages.clear()
+                self.assertNotIn(0xA06387D8, self.logs)  # no ClassUnHook
+                self.assertEqual(self.read(SOFTWARE_CONNECT), 1)
+                self.assertEqual(self.poll_vbus(True), 100)
+                self.assertEqual(self.vbus_reads, [1])
+                self.assertEqual(self.messages, [])
+
+    def test_override_is_not_restored_after_modeled_boot(self):
+        self.assertEqual(self.usb_con(1, 0), 0)
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 1)
+        self.assertEqual(self.io, ["read", "register"])
+        self.boot()
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 0)
+        self.poll(True)
+        self.assertEqual(self.vbus_reads, [1])
+        self.assertEqual(self.starts, 1)
+
+
+class PendingUsb(PreferenceBench):
+    """19d: queue order, application state and IRQ ownership are independent."""
+
+    def tearDown(self):
+        self.assertEqual(self.io, ["read", "register"])
+
+    def test_initial_usb_setup_reclaims_irq_but_repeated_call_does_not(self):
+        self.boot(linux_first=True)
+        self.assertEqual(self.call(0xA03CD260, 4), 0)
+        self.assertEqual(self.read(0xA06E59FC), 0)  # initial setup complete
+        self.poll(True)
+        self.assertEqual(self.starts, 1)
+        self.linux_claim()
+        self.assertEqual(self.call(0xA022F07C), 1)
+        self.assertEqual(self.call(0xA03CD260, 4), 1)
+
+    def test_queued_connect_survives_forced_low_and_linux_claim(self):
+        self.poll_vbus(True)
+        self.assertEqual(self.messages, [(CONNECT, 0, 0)])
+        self.assertEqual(self.usb_con(1, 0), 0)
+        self.linux_claim()
+        self.connect(self.messages.pop())
+        self.assertEqual(self.starts, 1)
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 1)
+        self.assertEqual(self.call(0xA03CD260, 4), 1)
+
+    def test_releasing_override_alone_does_not_restore_msc_after_claim(self):
+        self.assertEqual(self.usb_con(1, 0), 0)
+        self.assertEqual(self.poll_vbus(True), 100)
+        self.linux_claim()
+        self.assertEqual(self.usb_con(0, 0), 0)
+        self.assertEqual(self.poll_vbus(True), 10000)
+        self.assertEqual(self.vbus_reads, [1])
+        self.assertEqual(self.messages, [])
+        self.assertEqual(self.starts, 0)
+        # Positive control only: supply the missing IRQ handback explicitly.
+        # This is not a call observed in the stock unload path.
+        self.call(0x40020D4C, 4, 0, 1, stack=KSTACK)
+        self.assertEqual(self.call(0xA03CD260, 4), 0)
+        self.poll(True)
+        self.assertEqual(self.starts, 1)
+
+    def queue_remove_while_busy(self):
+        self.cpu.mem_write(APP + 24, b"\x02")
+        self.poll(True)
+        self.assertEqual(self.starts, 0)
+        self.assertEqual(self.cpu.mem_read(APP + 418, 1), b"\x01")
+        self.assertEqual(self.usb_con(1, 0), 0)
+        self.poll_vbus(True)
+        self.assertEqual(self.messages, [(REMOVE_EVENT, 0, 0)])
+        self.cpu.mem_write(APP + 24, b"\xff")
+
+    def test_remove_before_deferred_check_cancels_pending_slot(self):
+        self.queue_remove_while_busy()
+        self.dispatch(self.messages.pop())
+        self.assertEqual(self.cpu.mem_read(APP + 418, 1), b"\0")
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 0)
+        self.call(0xA0192004, stop=0xA01920C4)
+        self.assertEqual(self.messages, [(0xE8010200, 0, 0)])
+        self.assertEqual(self.starts, 0)
+
+    def test_deferred_check_before_remove_queues_forced_connect_behind_it(self):
+        # Both stock checks post Param1=1 and clear APP's connected bit.
+        for start, stop in ((0xA0192004, 0xA01920C4), (0xA0191C34, 0xA0191CF4)):
+            with self.subTest(check=hex(start)):
+                self.boot()
+                self.queue_remove_while_busy()
+                self.call(start, stop=stop)
+                self.assertEqual(self.messages, [(REMOVE_EVENT, 0, 0), (CONNECT, 1, 0)])
+                self.assertEqual(self.cpu.mem_read(APP + 7, 1)[0] & 0x20, 0)
+                self.dispatch(self.messages.pop(0))
+                self.assertNotIn(0xA06387D8, self.logs)  # REMOVE skipped ClassUnHook
+                self.assertEqual(self.read(SOFTWARE_CONNECT), 1)
+                self.linux_claim()
+                self.connect(self.messages.pop(0))
+                self.assertEqual(self.starts, 1)
+                self.assertEqual(self.call(0xA03CD260, 4), 1)
+                self.assertEqual(self.io, ["read", "register"])
+
+    def test_class_clear_failure_still_signals_release_and_clears_registration(self):
+        self.poll(True)
+        self.assertEqual(self.read(USB_FLAGS) & 4, 4)
+        self.word(0xA142F61C, BUFFER + 0x800)  # model an allocated device buffer
+        self.stubs[0xA03BC714] = 0  # free
+        self.stubs[0xA04AFD68] = 1  # USBX class clear error
+        self.assertEqual(self.usb_con(1, 0), 0)
+        self.poll_vbus(True)
+        self.assertEqual(self.messages, [(REMOVE_EVENT, 0, 0)])
+        self.dispatch(self.messages.pop(), stop=0xA022F050)  # DeviceSystemRelease
+        self.assertEqual(self.read(0xA142F61C), 0)
+        self.assertEqual(self.cpu.reg_read(UC_ARM_REG_R0), 0xA142F620)
+        self.assertEqual(self.cpu.reg_read(UC_ARM_REG_R1), 1)
+        self.run_to(0xA022F050, 0xA019DB34)
+        self.assertIn(0xA0639ACC, self.logs)  # Failed to clear USBX device class
+        self.assertIn(0xA0637FAC, self.logs)  # MSC class reset
+        self.assertEqual(self.read(USB_FLAGS) & 4, 0)
+        self.assertEqual(self.read(SOFTWARE_CONNECT), 0)
+
+    def queue_configure(self):
+        # Enter the device event branch with an accepted configuration.
+        # Hardware status, the USBX operation and interrupt timing are modeled.
+        self.stubs.update({0xA049681C: 1, 0xA04AFF90: 0})
+        self.cpu.reg_write(UC_ARM_REG_R6, BUFFER + 0x800)
+        self.word(BUFFER + 0x804, 1)
+        self.call(0xA04B9414, stop=0xA04B9178)
+        self.stubs[0xA049681C] = 0
+        self.assertEqual(self.messages[-1], (CONFIGURE, 1, 0))
+
+    def test_configure_behind_remove_can_restart_msc_without_another_edge(self):
+        for state, expected in ((7, 2), (0x17, 1)):
+            with self.subTest(rec_state=state):
+                self.boot()
+                self.poll(True)
+                self.assertEqual(self.usb_con(1, 0), 0)
+                self.poll_vbus(True)
+                self.queue_configure()
+                self.assertEqual(self.messages, [(REMOVE_EVENT, 0, 0), (CONFIGURE, 1, 0)])
+                self.dispatch(self.messages.pop(0))
+                self.assertEqual(self.read(USB_FLAGS) & 4, 0)
+                self.assertEqual(self.read(SOFTWARE_CONNECT), 0)
+                self.assertEqual(self.usb_con(1, 0), 0)
+                self.linux_claim()
+                self.prepare_rec_app(state)
+                self.dispatch(self.messages.pop(0))
+                self.assertIn(0xA05337F0, self.logs)  # AMSG_CMD_USB_APP_START
+                self.assertEqual(self.starts, expected)
+                self.assertEqual(self.read(USB_FLAGS) & 4, 4 if state == 7 else 0)
+                self.assertEqual(self.call(0xA03CD260, 4), 1)
+                self.assertEqual(self.vbus_reads, [1])
+                self.assertEqual(self.io, ["read", "register"])
+
+    def test_deferred_app_switch_before_remove_does_not_need_another_class_hook(self):
+        self.poll(True)
+        self.queue_configure()
+        self.dispatch(self.messages.pop())  # model receipt without switching apps yet
+        self.assertEqual(self.app_events, [0xF0010314])
+        self.assertEqual(self.usb_con(1, 0), 0)
+        self.poll_vbus(True)
+        self.assertEqual(self.messages, [(REMOVE_EVENT, 0, 0)])
+        self.linux_claim()
+        self.check_rec_app(state=7)
+        self.assertIn(0xA0559624, self.logs)  # usb_msc_start
+        self.assertEqual(self.read(0xA104E594), self.read(MSC_APP))
+        self.assertEqual(self.starts, 1)  # still registered from CONNECT
+        self.assertEqual(self.call(0xA03CD260, 4), 1)
+
+
+class MediaStatus(PreferenceBench):
+    """19d follow-up: distinguish an ejected LUN from a stopped MSC class."""
+
+    STORE, EP_IN, CBW, CSW, READY = range(BUFFER + 0x100, BUFFER + 0xA00, 0x200)
+
+    def setUp(self):
+        super().setUp()
+        self.poll(True)
+        self.assertEqual(self.read(USB_FLAGS) & 4, 4)
+        self.word(self.EP_IN + 0x50, self.CSW)
+        self.word(self.STORE + 0x30, self.READY)
+        self.stubs[0xA04B13AC] = 0  # endpoint transfer
+        self.ready_calls = 0
+        self.medium_error = 0
+
+    def hook(self, cpu, pc, size, data):
+        if pc == self.READY:
+            self.ready_calls += 1
+            self.word(cpu.reg_read(UC_ARM_REG_R3), self.medium_error)
+            self.stubs[pc] = int(bool(self.medium_error))
+        super().hook(cpu, pc, size, data)
+
+    def command(self, opcode, action=0, *, status=0):
+        # Enter the stock MSC switch after receiving a valid CBW for LUN 0.
+        # Only the six-byte CDB, tag and endpoints are needed from this point.
+        tag = 0x12340000 | (opcode << 8) | action
+        self.word(self.STORE + 0x20, tag)
+        self.cpu.mem_write(self.CBW + 15, bytes((opcode, 0, 0, 0, action, 0)))
+        self.cpu.mem_write(self.CSW, b"\xff" * 13)
+        for reg, value in ((UC_ARM_REG_R4, BUFFER), (UC_ARM_REG_R5, self.EP_IN + 128),
+                           (UC_ARM_REG_R6, 0), (UC_ARM_REG_R7, self.EP_IN),
+                           (UC_ARM_REG_R8, self.CBW), (UC_ARM_REG_R10, self.STORE)):
+            self.cpu.reg_write(reg, value)
+        self.call(0xA04BF3AC, stop=0xA04BF1E8)
+        expected = struct.pack("<4sIIB", b"USBS", tag, 0, status)
+        self.assertEqual(self.cpu.mem_read(self.CSW, 13), expected)
+        self.assertEqual(self.read(USB_FLAGS) & 4, 4)
+        self.assertEqual(self.messages, [])
+        self.assertEqual(self.io, ["read", "register"])
+
+    def test_eject_and_load_change_readiness_without_class_teardown(self):
+        self.command(0)  # TEST UNIT READY
+        self.assertEqual(self.ready_calls, 1)
+        self.command(0x1B, 2)  # START STOP UNIT: LoEj=1, Start=0
+        self.command(0, status=1)
+        self.assertEqual(self.cpu.mem_read(self.STORE + 0x24, 3), b"\x02\x3a\0")
+        self.assertEqual(self.ready_calls, 1)
+        self.command(0x1B, 3)  # load
+        self.command(0)
+        self.assertEqual(self.ready_calls, 2)
+        self.assertEqual(self.starts, 1)
+        self.assertNotIn(0xA06387D8, self.logs)
+
+    def test_load_ack_does_not_confirm_backing_medium_ready(self):
+        self.command(0x1B, 2)
+        self.command(0x1B, 2)
+        self.command(0x1B, 1)  # Start without LoEj does not load the medium
+        self.command(0, status=1)
+        self.assertEqual(self.ready_calls, 0)
+        self.medium_error = 0x010402  # modeled NOT READY, becoming ready
+        self.command(0x1B, 3)
+        self.assertEqual(self.ready_calls, 0)
+        self.command(0, status=1)
+        self.assertEqual(self.cpu.mem_read(self.STORE + 0x24, 3), b"\x02\x04\x01")
+        self.medium_error = 0
+        self.command(0)
+        self.assertEqual(self.ready_calls, 2)
 
 
 if __name__ == "__main__":

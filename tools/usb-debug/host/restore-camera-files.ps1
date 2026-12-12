@@ -13,6 +13,21 @@ function Get-YiDisk {
 
 $disk = Get-YiDisk
 $number = $disk.Number
+# Get-Disk identifiers can be absent while removable media is ejected.
+# Anchor each independently when first available; never print either value.
+$identity = @{}
+function Assert-YiIdentity($candidate) {
+    foreach ($property in 'UniqueId','SerialNumber') {
+        $value = [string]$candidate.$property
+        if ([string]::IsNullOrWhiteSpace($value)) { $value = '' } else { $value = $value.Trim() }
+        if ($identity.ContainsKey($property)) {
+            if ($value -cne $identity[$property]) { throw 'YI disk identity changed or disappeared' }
+        } elseif ($value) {
+            $identity[$property] = $value
+        }
+    }
+}
+Assert-YiIdentity $disk
 if ($disk.Size -eq 0 -and $disk.OperationalStatus -eq 'No Media') {
     # IOCTL_STORAGE_LOAD_MEDIA2: FILE_ANY_ACCESS; no raw data access needed.
     @'
@@ -44,6 +59,7 @@ $elapsed = [Diagnostics.Stopwatch]::StartNew()
 do {
     $disk = Get-YiDisk
     if ($disk.Number -ne $number) { throw 'YI disk changed' }
+    Assert-YiIdentity $disk
     if ($disk.Size -gt 0 -and !$disk.IsOffline) {
         $parts = @(Get-Partition -DiskNumber $number | Where-Object { $_.DriveLetter -match '^[A-Z]$' })
         if ($parts.Count -eq 1) {

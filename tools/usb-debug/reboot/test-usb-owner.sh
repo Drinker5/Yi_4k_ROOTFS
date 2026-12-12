@@ -38,6 +38,27 @@ cat > "$root/bin/mock" <<'SH'
 #!/bin/sh
 name=${0##*/}
 if [ "$name" = uname ]; then echo 3.10.71; exit 0; fi
+if [ -f /tmp/scenario ]; then
+    phy=$(cat /proc/ambarella/usbphy0)
+    owner=$(cat /tmp/owner)
+    echo "$name $* | phy=$phy owner=$owner" >> /tmp/events
+    if [ "$name $*" = 'modprobe ambarella_udc' ] && [ "$owner" = busy ]; then
+        echo 'UDC rejected by test double' >> /tmp/events
+        exit 1
+    fi
+    fail=$(cat /tmp/fail)
+    if [ "$name $*" = "$fail" ]; then
+        echo "injected failure: $name $*" >> /tmp/events
+        exit 1
+    fi
+    case "$name $*" in
+        'modprobe ambarella_udc') echo loaded > /tmp/udc ;;
+        'rmmod ambarella_udc') echo absent > /tmp/udc ;;
+        'modprobe g_ether') echo loaded > /tmp/gadget ;;
+        'rmmod g_ether') echo absent > /tmp/gadget ;;
+    esac
+    exit 0
+fi
 fail=$(cat /tmp/fail)
 if [ "$name $*" = "$fail" ] || { [ "$fail" = 'modprobe g_ether' ] && [ "$name" = ifconfig ]; }; then
     echo "failed $name $*" >> /tmp/trace
@@ -46,7 +67,7 @@ fi
 echo "$name $*" >> /tmp/trace
 SH
 chmod +x "$root/bin/mock"
-for name in uname modprobe rmmod ifconfig dnsmasq ps sleep; do ln -s mock "$root/bin/$name"; done
+for name in uname modprobe rmmod ifconfig dnsmasq udhcpc ps sleep; do ln -s mock "$root/bin/$name"; done
 trace="$root/tmp/trace"
 phy="$root/proc/ambarella/usbphy0"
 echo 'ETHER_IP=192.168.100.1' > "$root/tmp/wifi.conf"
@@ -90,3 +111,105 @@ grep -qx 'failed rmmod g_ether' "$trace"
 if grep -q 'ambarella_udc' "$trace"; then exit 1; fi
 grep -qx device "$phy"
 echo 'PASS: Ethernet stop after failed start leaves PHY in device mode and skips UDC'
+
+# The owner and module files below are *test-double state*, not RTOS or kernel
+# observations. The real scripts are never given an ownership API. Log PHY
+# at each intercepted command to check ordering of the stock shell operations.
+scenario() {
+    : > "$root/tmp/scenario"
+    : > "$root/tmp/events"
+    echo "$1" > "$root/tmp/owner"
+    echo absent > "$root/tmp/udc"
+    echo absent > "$root/tmp/gadget"
+    echo host > "$phy"
+}
+events="$root/tmp/events"
+state() { grep -qx "$2" "$root/tmp/$1"; }
+
+scenario busy
+run '' usb_ether.sh start > "$root/output"
+grep -qx 'modprobe usb-common | phy=device owner=busy' "$events"
+[[ $(head -n 1 "$events") = 'modprobe usb-common | phy=device owner=busy' ]]
+grep -qx 'modprobe ambarella_udc | phy=device owner=busy' "$events"
+grep -qx 'UDC rejected by test double' "$events"
+grep -qx 'modprobe g_ether | phy=device owner=busy' "$events"
+[[ $(grep -n '^UDC rejected' "$events" | cut -d: -f1) -lt $(grep -n '^modprobe g_ether ' "$events" | cut -d: -f1) ]]
+[[ $(grep -c '^sleep 1 |' "$events") = 11 ]]
+state udc absent
+state gadget loaded
+grep -qx device "$phy"
+grep -qx 'Connect ip fail for usb0' "$root/output"
+echo 'PASS: busy double rejects UDC; stock start continues after PHY write'
+
+scenario unknown
+run '' usb_ether.sh start > "$root/output"
+grep -qx 'modprobe ambarella_udc | phy=device owner=unknown' "$events"
+state udc loaded
+state gadget loaded
+grep -qx device "$phy"
+echo 'PASS: unknown owner does not stop stock start in the double'
+
+scenario free
+run '' usb_ether.sh start > "$root/output"
+: > "$events"
+run '' usb_ether.sh start > "$root/output"
+grep -qx 'modprobe ambarella_udc | phy=device owner=free' "$events"
+grep -qx 'modprobe g_ether | phy=device owner=free' "$events"
+state udc loaded
+state gadget loaded
+echo 'PASS: repeated start repeats module requests in the permissive double'
+
+scenario free
+rm "$root/tmp/wifi.conf"
+run '' usb_ether.sh start > "$root/output" 2> "$root/errors"
+grep -q 'wifi.conf' "$root/errors"
+grep -qx 'udhcpc -i usb0 -A 1 -b -x hostname: | phy=device owner=free' "$events"
+state udc loaded
+state gadget loaded
+grep -qx device "$phy"
+echo 'ETHER_IP=192.168.100.1' > "$root/tmp/wifi.conf"
+echo 'PASS: missing configuration falls through to modeled DHCP'
+
+# This check belongs to the test, not the product. Change the simulated
+# owner after the check and before launching the unmodified stock script.
+scenario free
+state owner free
+echo busy > "$root/tmp/owner"
+run '' usb_ether.sh start > "$root/output"
+grep -qx 'modprobe ambarella_udc | phy=device owner=busy' "$events"
+grep -qx 'UDC rejected by test double' "$events"
+state udc absent
+state gadget loaded
+grep -qx device "$phy"
+echo 'PASS: simulated connect after external check is not detected by stock start'
+
+# Fail g_ether after a successful UDC load, then execute both stock stop
+# targets. Capture separate traces: usb_ether stop does not unload UDC;
+# owner 0 attempts it but can hide its failure behind later rmmod calls.
+scenario free
+run 'modprobe g_ether' usb_ether.sh start > "$root/output"
+state udc loaded
+state gadget absent
+grep -qx device "$phy"
+: > "$events"
+run '' usb_ether.sh stop > "$root/output" 2> "$root/errors"
+[[ $(grep -c 'you need to specify whom to kill' "$root/errors") = 2 ]]
+grep -qx 'rmmod g_ether | phy=device owner=free' "$events"
+if grep -q 'rmmod ambarella_udc' "$events"; then exit 1; fi
+state udc loaded
+state gadget absent
+grep -qx device "$phy"
+: > "$events"
+run 'rmmod ambarella_udc' remove_usb_modules.sh > "$root/output"
+grep -qx 'injected failure: rmmod ambarella_udc' "$events"
+grep -qx 'rmmod usb-common | phy=device owner=free' "$events"
+state udc loaded
+grep -qx device "$phy"
+echo 'PASS: stock stops leave device PHY and failed UDC unload masked'
+
+: > "$events"
+run '' remove_usb_modules.sh > "$root/output"
+grep -qx 'rmmod ambarella_udc | phy=device owner=free' "$events"
+state udc absent
+grep -qx device "$phy"
+echo 'PASS: successful retry removes modeled UDC but does not restore PHY'
