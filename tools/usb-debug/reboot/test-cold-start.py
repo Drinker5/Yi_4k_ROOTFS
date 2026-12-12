@@ -14,12 +14,21 @@ power = import_module("test-power-phase")
 pair = import_module("test-rpmsg-pair")
 timer = import_module("test-timer-rtos")
 prebind = import_module("test-timer-prebind")
+writeback = import_module("test-card-writeback")
 BOOT = 0x200000007
 NONE, FILES, GRANT, READY, LINUX, HELLO = range(6)
 REQUEST, FALLBACK, RELEASE = range(3)
 BATCH = 0x300000002
 LINUX_FENCED, RTOS_FENCED, FLUSH_DONE, FAILED = range(4)
 IDLE, FENCING, FLUSH_PENDING, DRAINED, BLOCKED = range(5)
+SYNC_CHECKED, WRITES_CHECKED, NO_DIRTY_DATA, MEDIA_READY, CACHE_SAFE = 1, 2, 4, 8, 16
+ALL_CHECKS = SYNC_CHECKED | WRITES_CHECKED | NO_DIRTY_DATA | MEDIA_READY | CACHE_SAFE
+
+
+class Flush(C.Structure):
+    _fields_ = [("requested", C.c_uint64), ("completed", C.c_uint64),
+                ("sync_error", C.c_uint32), ("write_error", C.c_uint32),
+                ("checks", C.c_uint32)]
 
 
 class Frame(C.Structure):
@@ -30,6 +39,7 @@ class Cold(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         power.PowerPhase.setUpClass()
+        writeback.Writeback.setUpClass()
 
     def setUp(self):
         self.p = power.PowerPhase()
@@ -42,7 +52,8 @@ class Cold(unittest.TestCase):
         for name, args in (
             ("cold_local", [C.c_uint64, C.c_int, fp]),
             ("cold_begin", [C.c_uint64, C.c_uint64]),
-            ("cold_report", [C.c_uint64, C.c_uint64, C.c_uint64, C.c_int, fp]),
+            ("cold_report", [C.c_uint64, C.c_uint64, C.c_uint64, C.c_int,
+                             C.POINTER(Flush), fp]),
             ("cold_rtick", [C.c_uint64, fp]),
             ("cold_ltick", [C.c_uint64, fp]),
             ("cold_rrx", [C.c_uint64, fp, fp]),
@@ -137,7 +148,55 @@ class Cold(unittest.TestCase):
         return self.step("local", event=event, out=out)
 
     def report(self, report, origin=BOOT, batch=BATCH, out=None):
-        return self.step("report", event=(origin, batch, report), out=out)
+        # Original schedules model a confirmed, empty batch.
+        proof = Flush(checks=ALL_CHECKS) if report == FLUSH_DONE else None
+        return self.step("report", event=(origin, batch, report, proof), out=out)
+
+    def test_writeback_before_usb_decision(self):
+        # Single modeled write. Use the actual inner return and dirty flags
+        # even though the outer ARM slot walk reports zero throughout.
+        for response, count, media in ((0, 0, True), (1, 1, True),
+                                       (0, 1, False), (0, 1, True)):
+            with self.subTest(response=response, count=count, media=media):
+                self.setUp()
+                self.assertTrue(self.phase())
+                ready = self.ready_frame()
+                self.assertEqual(self.local(REQUEST), NONE)
+                self.assertEqual(self.step("rrx", incoming=ready), NONE)
+                self.assertTrue(self.lib.cold_begin(BOOT, BATCH))
+                self.assertEqual(self.report(LINUX_FENCED), NONE)
+                self.assertEqual(self.report(RTOS_FENCED), NONE)
+                self.assertEqual(self.lib.cold_phase(), FLUSH_PENDING)
+
+                w = writeback.Writeback()
+                w.setUp()
+                w.stubs[0xA029BC84] = 0
+                w.response, w.completed = response, count
+                self.assertEqual(w.call(0xA0222E20), 0)
+                (status,) = [row[1] for row in w.trace if row[0] == "sync-return"]
+                (call,) = w.calls
+                checks = SYNC_CHECKED | WRITES_CHECKED
+                if not (w.read(writeback.CACHE) & 2 or w.read(writeback.ENTRY) & 4):
+                    checks |= NO_DIRTY_DATA
+                if media:  # Independent fixture, never inferred from the callback.
+                    checks |= MEDIA_READY | CACHE_SAFE
+                proof = Flush(call[3], w.completed, status, w.response, checks)
+                grant = Frame()
+                result = self.step("report", event=(BOOT, BATCH, FLUSH_DONE, proof), out=grant)
+                if (response, count, media) == (0, 1, True):
+                    self.assertEqual(result, GRANT)
+                    rx = self.transport(pair.TO_LINUX, grant)
+                    self.assertEqual(self.step("lrx", incoming=rx), LINUX)
+                    self.assertEqual(self.actions, [GRANT, LINUX])
+                else:
+                    self.assertEqual(result, NONE)
+                    self.assertEqual(self.lib.cold_phase(), BLOCKED)
+                    self.advance(self.deadline)
+                    self.assertEqual(self.step("deadline"), NONE)
+                    self.assertEqual(self.report(FLUSH_DONE), NONE)
+                    self.assertEqual(self.lib.cold_owner(), 0)
+                    self.assertEqual(self.actions, [])
+                self.p.assert_quiet()
 
     def test_card_reports_after_ready(self):
         for last in ("linux", "rtos"):

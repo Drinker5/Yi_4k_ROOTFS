@@ -8,6 +8,7 @@
 #define BATCH UINT64_C(0x300000002)
 enum event { LINUX_HOLD, RTOS_HOLD, ACK, READY, TIMEOUT, FAIL, STALE, PRIOR, COUNT };
 static unsigned schedules, files, grants, revoked;
+static const struct flush_result ok = { .checks = ALL_FLUSH_CHECKS };
 
 static void run(const unsigned order[COUNT])
 {
@@ -41,7 +42,8 @@ static void run(const unsigned order[COUNT])
                 order[i] == RTOS_HOLD ? RTOS_FENCED :
                 order[i] == FAIL ? DRAIN_FAILED : FLUSH_DONE;
             out = drain_report(&d, &r, BOOT, order[i] == STALE ? 7 : BOOT,
-                               order[i] == PRIOR ? 2 : BATCH, report, &g);
+                               order[i] == PRIOR ? 2 : BATCH, report,
+                               report == FLUSH_DONE ? &ok : NULL, &g);
         }
         assert(out == (allowed && i == commit ? expected : NONE));
         enum owner owner = expected == SEND_GRANT ? LINUX_USB : FILES;
@@ -68,8 +70,54 @@ static void permute(unsigned order[COUNT], unsigned used, unsigned depth)
         }
 }
 
+static void reject(const struct flush_result *bad, bool after)
+{
+    struct rtos_link r = { .choice = { .boot = BOOT } };
+    struct drain d = {0};
+    struct frame g;
+    assert(rtos_local(&r, BOOT, BOOT, REQUEST_RNDIS, &g) == NONE);
+    assert(drain_begin(&d, &r, BOOT, BATCH));
+    assert(drain_report(&d, &r, BOOT, BOOT, BATCH, LINUX_FENCED, NULL, &g) == NONE);
+    assert(drain_report(&d, &r, BOOT, BOOT, BATCH, RTOS_FENCED, NULL, &g) == NONE);
+    assert(drain_report(&d, &r, BOOT, BOOT, 2, FLUSH_DONE, bad, &g) == NONE);
+    assert(d.phase == FLUSH_PENDING);
+    if (after) {
+        assert(drain_report(&d, &r, BOOT, BOOT, BATCH, FLUSH_DONE, &ok, &g) == NONE);
+        assert(d.phase == DRAINED);
+    }
+    assert(drain_report(&d, &r, BOOT, BOOT, BATCH, FLUSH_DONE, bad, &g) == NONE);
+    assert(d.phase == DRAIN_BLOCKED && !r.choice.boot);
+    assert(drain_report(&d, &r, BOOT, BOOT, BATCH, FLUSH_DONE, &ok, &g) == NONE);
+    assert(rtos_local(&r, BOOT, BOOT, USE_FILES, &g) == NONE);
+    assert(r.choice.owner == UNDECIDED);
+}
+
+static void check_results(void)
+{
+    const struct flush_result bad[] = {
+        { .checks = ALL_FLUSH_CHECKS, .sync_error = 0xfffffff4 },
+        { .checks = ALL_FLUSH_CHECKS, .write_error = 1, .requested = 1, .completed = 1 },
+        { .checks = ALL_FLUSH_CHECKS, .requested = UINT64_C(0x100000001), .completed = 1 },
+        { .checks = ALL_FLUSH_CHECKS, .requested = 1, .completed = 2 },
+        { .checks = UINT32_MAX }
+    };
+    for (unsigned after = 0; after <= 1; ++after) {
+        reject(NULL, after);
+        for (unsigned i = 0; i < sizeof bad / sizeof *bad; ++i)
+            reject(&bad[i], after);
+        for (unsigned bits = 0; bits < ALL_FLUSH_CHECKS; ++bits) {
+            struct flush_result incomplete = { .checks = bits };
+            reject(&incomplete, after);
+        }
+    }
+    struct flush_result changed = { .checks = ALL_FLUSH_CHECKS, .requested = 1, .completed = 1 };
+    reject(&changed, true);
+    puts("PASS flush: missing, inconsistent and incomplete evidence before/after release");
+}
+
 int main(void)
 {
+    check_results();
     unsigned order[COUNT];
     permute(order, 0, 0);
     assert(schedules == 40320 && files && grants && revoked);

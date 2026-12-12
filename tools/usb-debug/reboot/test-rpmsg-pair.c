@@ -41,9 +41,11 @@ int cold_begin(uint64_t live, uint64_t batch)
 {
     return drain_begin(&cold_card, &cold_r, live, batch);
 }
-int cold_report(uint64_t live, uint64_t origin, uint64_t batch, int report, struct frame *out)
+int cold_report(uint64_t live, uint64_t origin, uint64_t batch, int report,
+                const struct flush_result *flush, struct frame *out)
 {
-    return drain_report(&cold_card, &cold_r, live, origin, batch, (enum drain_report)report, out);
+    return drain_report(&cold_card, &cold_r, live, origin, batch,
+                        (enum drain_report)report, flush, out);
 }
 int cold_phase(void) { return cold_card.phase; }
 int cold_rtick(uint64_t live, struct frame *out)
