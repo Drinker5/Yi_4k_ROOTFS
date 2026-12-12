@@ -9,7 +9,7 @@ MUTEX_GET, MUTEX_PUT = 0xA03BC46C, 0xA03BC498
 LOWER, ERROR = 0xA0355B28, 0xA032E114
 
 
-class CardSync(usb.UsbBench):
+class SyncBench(usb.UsbBench):
     def setUp(self):
         super().setUp()
         self.cpu.mem_write(0xA1963BB8, b"\x01")  # initialized flag
@@ -46,6 +46,8 @@ class CardSync(usb.UsbBench):
                                cpu.reg_read(usb.UC_ARM_REG_R3)))
         super().hook(cpu, pc, size, data)
 
+
+class CardSync(SyncBench):
     def test_lower_result_propagation_for_c(self):
         # Execute 0xa032e284 -> 0xa033a674 and 0xa0339d00, stubbing
         # only 0xa0355b28: no claim about the physical card or its cache.
