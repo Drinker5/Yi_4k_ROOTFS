@@ -135,10 +135,11 @@ def inventory(cam, *, required_dirs=()):
                 todo.append(relative + "/")
                 result[relative + "/"] = None
             else:
-                size, sep, _ = info.partition(" bytes")
-                if not sep or not size.isdecimal():
+                # v1.10.52 reports an empty RTMP log as "0 byte|<date>".
+                size = re.fullmatch(r"([0-9]+) bytes?", info.partition("|")[0]) if isinstance(info, str) else None
+                if not size:
                     raise ValueError("missing file size")
-                result[relative] = int(size)
+                result[relative] = int(size[1])
     return dict(sorted(result.items()))
 
 
