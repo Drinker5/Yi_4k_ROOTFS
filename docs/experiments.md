@@ -2,6 +2,13 @@
 
 ## 19к. Срок выбора USB и завершение операций — 2026-12-13
 
+**[Контекст отдельного пути восстановления](usb-boot-origin.md#19к-переход-к-загрузке-раздела-linux)**,
+уточнение к `26d97d0`. Вызовы `0xa0247658` из `resume` и `stress` относятся
+к тестовому обработчику `t hiber`. Проверены три перехода `BL` в копии
+RTOS и диспетчеризация в Unicorn с модельными аргументами. Повторный
+`test-boot-fallback.py` — 11/11. Само подключение USB как причина такого
+вызова не подтверждено.
+
 **[Приём запроса карты в Linux](usb-card-admission-linux.md)**, поверх
 `263ccff`. `wsl -u root -- bash tools/usb-debug/reboot/test-early-linux.sh
 /home/gleb/yi-build-stage2/base-tree` — 5/5 новых групп на ARM BusyBox,
