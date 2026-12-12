@@ -215,6 +215,42 @@ static void test_partial_reset_with_grant_in_flight(void)
     CHECK(p.r.choice.owner == LINUX_USB);
 }
 
+/* A boot counter that only changes on reset cannot detect rollback within
+ * the same boot. Model the saved participants, not a second reset. */
+static void test_same_boot_restore(void)
+{
+    struct pair p = fresh(NOW);
+    struct frame h, q, g;
+    hello(&p, &h);
+    ready(&p, &q);
+    CHECK(rtos_local(&p.r, NOW, NOW, REQUEST_RNDIS, NULL) == NONE);
+    CHECK(rtos_local(&p.r, NOW, NOW, RELEASED, NULL) == NONE);
+    const struct pair saved = p; /* waiting for READY; Linux already prepared */
+    CHECK(rtos_rx(&p.r, NOW, q.data, sizeof q.data, &g) == SEND_GRANT);
+
+    /* Negative control: restoring the arbiter also undoes a local stop.
+     * The grant is already in transit, outside the restored state. */
+    struct rtos_link restored = p.r;
+    CHECK(rtos_tick(&restored, 0, &h) == NONE && !restored.choice.boot);
+    restored = saved.r;
+    CHECK(rtos_local(&restored, NOW, NOW, USE_FILES, NULL) == START_FILES);
+    CHECK(linux_rx(&p.l, NOW, g.data, sizeof g.data) == START_LINUX_USB);
+
+    /* Independently, rolling just Linux back can repeat the start. */
+    CHECK(linux_rx(&p.l, NOW, g.data, sizeof g.data) == NONE);
+    struct linux_link receiver = saved.l;
+    CHECK(linux_rx(&receiver, NOW, g.data, sizeof g.data) == START_LINUX_USB);
+
+    /* An external veto must still hold at the first event AFTER restore. */
+    restored = saved.r;
+    receiver = saved.l;
+    CHECK(rtos_local(&restored, 0, NOW, USE_FILES, NULL) == NONE);
+    CHECK(linux_rx(&receiver, 0, g.data, sizeof g.data) == NONE);
+    CHECK(rtos_local(&restored, NOW, NOW, USE_FILES, NULL) == NONE);
+    CHECK(linux_rx(&receiver, NOW, g.data, sizeof g.data) == NONE);
+    CHECK(!restored.choice.boot && receiver.choice.state == STOPPED);
+}
+
 int main(void)
 {
     test_order(false);
@@ -223,6 +259,7 @@ int main(void)
     test_card_and_timeout();
     test_generations();
     test_partial_reset_with_grant_in_flight();
+    test_same_boot_restore();
     printf("PASS: %u checks\n", checks);
     return 0;
 }
