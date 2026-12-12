@@ -4,6 +4,16 @@
 set -eu
 src=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 parts=$(realpath "${1:?expected v1.10.52 base-parts}")
+shift
+script=test-rpmsg-pair.py
+if [ "${1:-}" = "--cold-start" ]; then
+    script=test-cold-start.py
+    shift
+fi
+if [ "$#" -ne 0 ]; then
+    echo "usage: $0 base-parts [--cold-start]" >&2
+    exit 2
+fi
 out=$(mktemp -d)
 trap 'rm -rf -- "$out"' EXIT
 
@@ -18,4 +28,4 @@ set -- --unshare-all --die-with-parent --clearenv --ro-bind /usr /usr \
 if [ -n "${RPMSG_DEPS:-}" ]; then
     set -- "$@" --ro-bind "$RPMSG_DEPS" /deps --setenv PYTHONPATH /deps
 fi
-"${BWRAP:-bwrap}" "$@" /usr/bin/python3 -B /tests/test-rpmsg-pair.py /base-parts /pair.so -v
+"${BWRAP:-bwrap}" "$@" /usr/bin/python3 -B "/tests/$script" /base-parts /pair.so -v

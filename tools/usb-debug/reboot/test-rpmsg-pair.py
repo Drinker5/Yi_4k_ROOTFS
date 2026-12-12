@@ -22,8 +22,14 @@ class Pair(unittest.TestCase):
         self.first_grant = None
 
     def bind(self):
-        self.l = linux.LinuxRpmsg(self.parts.parent)
+        self.bind_until_wait()
+        self.finish_bind()
+
+    def bind_until_wait(self):
         self.assertEqual(self.r.cold_bind_until_wait(), (rtos.DEVICE, 1, 3, 0xffffffff))
+
+    def finish_bind(self):
+        self.l = linux.LinuxRpmsg(self.parts.parent)
         self.assertEqual(len(self.r.submitted), 1)
         local = self.l.open_channel(peer=rtos.RTOS_EP, local=rtos.LINUX_EP,
                                     announcement=self.r.submitted[0])

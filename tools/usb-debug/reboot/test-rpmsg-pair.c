@@ -19,6 +19,40 @@ enum scenario {
     BIND_TIMEOUT, BIND_LOST_BOOT
 };
 
+/* Stateful entry points for the separate cold schedule.  Policy gates and
+ * scheduling remain in the harness; these call the same unmodified model. */
+static struct rtos_link cold_r;
+static struct linux_link cold_l;
+void cold_init(void)
+{
+    memset(&cold_r, 0, sizeof cold_r);
+    memset(&cold_l, 0, sizeof cold_l);
+    cold_r.choice.boot = cold_l.choice.boot = BOOT;
+}
+int cold_local(uint64_t live, int event, struct frame *out)
+{
+    return rtos_local(&cold_r, live, BOOT, (enum boot_event)event, out);
+}
+int cold_rtick(uint64_t live, struct frame *out)
+{
+    return rtos_tick(&cold_r, live, out);
+}
+int cold_ltick(uint64_t live, struct frame *out)
+{
+    return linux_tick(&cold_l, live, true, out);
+}
+int cold_rrx(uint64_t live, const struct frame *in, struct frame *out)
+{
+    return rtos_rx(&cold_r, live, in->data, sizeof in->data, out);
+}
+int cold_lrx(uint64_t live, const struct frame *in)
+{
+    return linux_rx(&cold_l, live, in->data, sizeof in->data);
+}
+int cold_owner(void) { return cold_r.choice.owner; }
+uint64_t cold_rboot(void) { return cold_r.choice.boot; }
+int cold_lstate(void) { return cold_l.choice.state; }
+
 /* A failed attempt still supplies the actual model-generated TX payload.
  * Only the successful callback's RX bytes may be fed to the other model.
  */
