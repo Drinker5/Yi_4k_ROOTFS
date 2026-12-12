@@ -30,7 +30,7 @@ class Trial(unittest.TestCase):
         self.camera.sock.getsockname.return_value = ("192.168.100.7", 1234)
         self.names = {k: len(v) for k, v in self.expected.items()}
         self.names[rb.BEFORE] = 10
-        self.enterContext(patch.object(rb.api, "card", return_value=nullcontext(self.camera)))
+        self.connect = self.enterContext(patch.object(rb.api, "card", return_value=nullcontext(self.camera)))
         self.enterContext(patch.object(rb.api, "inventory", return_value=self.names))
         self.enterContext(patch.object(rb.api, "source_ip", return_value="192.168.100.7"))
         self.idle = self.enterContext(patch.object(rb.api, "idle"))
@@ -51,6 +51,7 @@ class Trial(unittest.TestCase):
             rb.request(self.dest)
         with self.assertRaises(FileExistsError):
             rb.request(self.dest)
+        self.connect.assert_called_once()
         self.send.assert_called_once_with(self.camera, self.ticket)
 
     def test_busy_or_disconnected(self):
@@ -86,9 +87,14 @@ class Trial(unittest.TestCase):
     def test_timeout_no_replay(self):
         first, since = rb.request(self.dest)
         self.assertEqual(first, 1.5)
-        with patch.object(subprocess, "check_output", side_effect=subprocess.TimeoutExpired("pwsh", 100)):
-            with self.assertRaises(subprocess.TimeoutExpired):
-                rb.wait_return(since)
+        for error, expected in ((subprocess.TimeoutExpired("pwsh", 160), subprocess.TimeoutExpired),
+                                (subprocess.CalledProcessError(1, "pwsh"), RuntimeError)):
+            with patch.object(subprocess, "check_output", side_effect=error):
+                with self.assertRaises(expected):
+                    rb.wait_return(since)
+            with self.assertRaises(FileExistsError):
+                rb.request(self.dest)
+        self.connect.assert_called_once()
         self.send.assert_called_once()
 
     def test_files_return_and_rollback(self):

@@ -57,7 +57,7 @@ class Shell:
                 result = 0xffffffff
         elif pc == 0xa03bc320:
             self.elapsed += n
-            if self.elapsed == 75000:
+            if self.elapsed == 105000:
                 # observe.sh publishes the parent and child in separate operations.
                 for name in self.signal:
                     self.dirs.add(name)
@@ -92,7 +92,7 @@ class Shell:
         print(f"{dirs=} {signal=} {fail=}: RPC={self.mode} ticks={self.elapsed} sync/reset={self.calls}")
         assert self.invoked == 1 and self.calls == expected
         if expected:
-            assert self.elapsed == 77000 and not self.dirs
+            assert self.elapsed == 107000 and not self.dirs
         elif self.mode == "after":
             assert not self.elapsed
         return self.cuts

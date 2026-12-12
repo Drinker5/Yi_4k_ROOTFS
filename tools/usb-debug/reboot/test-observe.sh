@@ -17,7 +17,7 @@ echo '12.34 10.01' > "$root/proc/uptime"
 mkdir "$root/tmp/fuse_d"
 cd "$root/tmp/fuse_d"
 run() { chroot "$root" /bin/sh /tmp/fuse_d/yi18/observe.sh "$1"; }
-for test in cycle partial live bootcmd stale once go wake late missing-hash; do
+for test in cycle partial live bootcmd stale once go wake late missing-hash dhcp-delay; do
     cp -r "$trial/card/yi18" .
     rmdir yi18/once
     case "$test" in
@@ -37,6 +37,7 @@ for test in cycle partial live bootcmd stale once go wake late missing-hash; do
             live) touch ../network.active ;;
             bootcmd) touch bootcmd.sh ;;
             late) mkdir yi18/once ;;
+            dhcp-delay) sleep 62 ;; # Observed before.txt -> request.txt on the camera
         esac
         if [[ $test == partial ]]; then
             head -c 3 "$trial/ticket" > yi18/request.txt
@@ -46,7 +47,9 @@ for test in cycle partial live bootcmd stale once go wake late missing-hash; do
     fi
     result=0
     wait "$pid" || result=$?
-    if [[ $test == cycle ]]; then
+    if [[ $test == dhcp-delay ]]; then
+        [[ $result == 0 && -d yi18/once/go && ! -e yi18/after.txt ]]
+    elif [[ $test == cycle ]]; then
         [[ $result == 0 && -d yi18/once/go ]]
         # Replay persisted directory prefixes of the real successful run.
         # First entry removes an empty "once"; a non-empty one selects after.

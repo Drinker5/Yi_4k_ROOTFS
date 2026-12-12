@@ -28,7 +28,8 @@ case "$1" in
 esac
 cat /proc/uptime > before.txt
 i=0
-while [ "$i" -lt 60 ]; do
+# Trial 18c: DHCP and host checks delayed the request until about t+62 s.
+while [ "$i" -lt 90 ]; do
     sleep 1
     i=$((i + 1))
     [ -f request.txt ] || continue

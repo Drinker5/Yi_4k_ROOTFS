@@ -22,6 +22,9 @@ AFTER = "yi18/after.txt"
 HASH = "yi18/request.sha"
 SCRIPT = "yi18/observe.sh"
 START = "autoexec.ash"
+# Leave 15 s after the observer's 90 iterations for its settling delay and I/O.
+TRIGGER_TICKS = 105000
+RETURN_SECONDS = 150
 
 
 def autoexec():
@@ -32,7 +35,7 @@ def autoexec():
     # removed. A stale nonempty tree can never select the armed branch.
     lines = [
         r"rmdir c:\yi18\once",
-        f"if $?; then {invoke} before &'; sleep 75000; rmdir c:\\yi18\\once\\go; "
+        f"if $?; then {invoke} before &'; sleep {TRIGGER_TICKS}; rmdir c:\\yi18\\once\\go; "
         f"else {invoke} after &'; false; fi",
         r"if $?; then rmdir c:\yi18\once; else false; fi",
         "if $?; then sleep 2000; reboot yes; fi",
@@ -120,6 +123,11 @@ def send(cam, ticket):
 
 
 def request(dest):
+    # Refuse a spent trial before opening another camera session. Keep the
+    # exclusive create below as the final guard against concurrent clients.
+    receipt_path = dest / "sent.json"
+    if receipt_path.exists():
+        raise FileExistsError("request already attempted; do not resend")
     expected, ticket = bundle(dest)
     with api.card() as cam:
         names = api.inventory(cam, required_dirs=("yi18",))
@@ -135,7 +143,7 @@ def request(dest):
             raise RuntimeError("RNDIS changed")
         api.idle(cam)
         # Exclusive PC-side receipt survives a dropped reply or a second invocation.
-        with (dest / "sent.json").open("x", encoding="ascii") as receipt:
+        with receipt_path.open("x", encoding="ascii") as receipt:
             json.dump({"before": first, "ticket_sha256": files.digest(dest / "ticket")}, receipt)
         print("Sending one request; never retry after loss of acknowledgement", flush=True)
         since = time.time()
@@ -169,13 +177,16 @@ def wait_return(since):
             if ($ip.Count -eq 1 -and $arrival -gt $since) { 'RNDIS'; return }
         }
         Start-Sleep -Milliseconds 500
-    } while ($clock.Elapsed.TotalSeconds -lt 90)
+    } while ($clock.Elapsed.TotalSeconds -lt $limit)
     throw 'No new YI USB arrival before timeout'
     """
-    command = "$since = [DateTimeOffset]::FromUnixTimeMilliseconds(%d).LocalDateTime\n" % (
-        int(since * 1000))
-    mode = subprocess.check_output(["pwsh", "-NoProfile", "-NonInteractive", "-Command",
-                                    command + probe], text=True, timeout=100).strip()
+    command = (f"$limit = {RETURN_SECONDS}\n"
+               f"$since = [DateTimeOffset]::FromUnixTimeMilliseconds({int(since * 1000)}).LocalDateTime\n")
+    try:
+        mode = subprocess.check_output(["pwsh", "-NoProfile", "-NonInteractive", "-Command",
+                                        command + probe], text=True, timeout=RETURN_SECONDS + 10).strip()
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(f"USB return check failed (exit {error.returncode}); do not resend") from error
     if mode not in ("Files", "RNDIS"):
         raise RuntimeError("unknown USB mode")
     return mode
