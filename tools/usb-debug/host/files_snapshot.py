@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 
-BLOCKED = {"bootcmd.sh", "autoexec.ash", "firmware.bin", "yi-wifi-debug"}
+BLOCKED = {"bootcmd.sh", "autoexec.ash", "firmware.bin", "firmware_force.bin", "yi-wifi-debug", "yi18"}
 
 
 def volume(destination):
@@ -55,13 +55,15 @@ def digest(path):
         return hashlib.file_digest(src, "sha256").hexdigest()
 
 
-def scan(root):
+def scan(root, *, trial=False):
     entries = {}
 
     def visit(folder):
         if folder.is_symlink() or folder.is_junction():
             raise ValueError("unexpected directory link")
         for path in folder.iterdir():
+            if folder == root and trial and path.name in ("autoexec.ash", "yi18"):
+                continue  # The reboot client verifies these separately.
             if folder == root and path.name.casefold() in BLOCKED:
                 raise ValueError("startup, update or debug path present")
             name = path.relative_to(root).as_posix()

@@ -91,7 +91,7 @@ def http_names(ip, directory):
         conn.close()
 
 
-def inventory(cam):
+def inventory(cam, *, required_dirs=()):
     result = {}
     seen = set()
     todo = [""]
@@ -117,6 +117,8 @@ def inventory(cam):
             entries[name] = info
         if not directory:
             entries.setdefault("DCIM/", None)
+            for name in required_dirs:
+                entries.setdefault(component(name) + "/", None)
         elif directory.startswith("DCIM/"):
             # HTTP includes empty folders which the camera's LS omits.
             names = http_names(cam.sock.getsockname()[0], directory)
