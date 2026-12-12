@@ -20,3 +20,4 @@ check() {
 check "$src/test-boot-choice.c"
 check "$src/boot-link.c" "$src/test-boot-frame.c"
 check "$src/boot-link.c" "$src/test-boot-link.c"
+check "$src/test-card-drain.c"
