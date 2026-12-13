@@ -98,7 +98,7 @@ class ActiveMsc(PreferenceBench):
             cpu.mem_write(r1, struct.pack("<3I", *self.fs_queue.pop(0)))
             self.stubs[pc] = 0
         elif pc in (0xA0175348, 0xA0175980, 0xA019CF5C, 0xA04B2E68,
-                    0xA04B3830, 0xA04AFD68, 0xA022F010, 0xA03BC4E8,
+                    0xA04B3830, 0xA04AFD68, 0xA022F010, 0xA03BC4E8, 0xA03BC714,
                     0xA0175660, 0xA01057CC, 0xA0105730, 0xA0105918,
                     0xA04B4D68, 0xA018C6D8):
             self.trace.append((pc, r0, r1, r2))
@@ -202,6 +202,40 @@ class ActiveMsc(PreferenceBench):
         self.assertIn((0xA0105730, 0xF0010314, 1, 0), self.trace)
         self.assert_current(POWEROFF_APP)
         self.assertEqual(self.starts, 2)
+
+    def test_known_negative_pending_connect_and_configure_restart_after_unhook(self):
+        # PASS means the unsafe restart was reproduced, not that a fence exists.
+        # FIFO and VBUS scheduling are explicit; no RELEASED/APP_READY is consumed.
+        self.queue_remove()
+        self.deliver(REMOVE)
+        self.assertEqual(self.poll_vbus(True), 100)
+        self.queue_configure()
+        self.assertEqual(self.messages, [
+            (USB_REMOVED, 0, 0), (SHUTDOWN, 5, 0),
+            (CONNECT, 0, 0), (CONFIGURE, 1, 0)])
+        self.deliver(USB_REMOVED)
+        self.word(0xA142F61C, handoff.BUFFER + 0x900)
+        self.deliver(SHUTDOWN)
+        self.assert_current(POWEROFF_APP)
+        self.assertEqual(self.read(USB_FLAGS) & 4, 0)
+        self.assertEqual(self.read(0xA142F61C), 0)
+        self.assertIn(0xA04B3830, self.pcs())  # actual ClassUnHook entry
+        self.assertTrue(any(pc == 0xA03BC714 and r0 == handoff.BUFFER + 0x900
+                            for pc, r0, *_ in self.trace))
+        self.assertEqual(self.messages, [
+            (CONNECT, 0, 0), (CONFIGURE, 1, 0), (APP_READY, 0, 0)])
+        self.assertEqual(self.starts, 1)
+        self.trace.clear()
+        self.deliver(CONNECT)
+        self.assertEqual(self.starts, 2)  # backend entry is a success stub
+        self.assertIn(0xA04B4D68, self.pcs())
+        self.assertEqual(self.read(USB_FLAGS) & 4, 4)
+        self.assert_current(POWEROFF_APP)
+        self.assertEqual(self.messages[0], (CONFIGURE, 1, 0))
+        self.deliver(CONFIGURE)
+        self.assertEqual(self.starts, 2)
+        self.assertIn((0xA0105730, 0xF0010314, 1, 0), self.trace)
+        self.assertEqual(self.messages[0], (APP_READY, 0, 0))
 
     def test_even_connect_behind_poweroff_ready_can_rehook_before_worker_reply(self):
         self.queue_remove()

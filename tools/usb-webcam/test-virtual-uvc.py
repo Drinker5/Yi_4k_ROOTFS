@@ -28,6 +28,14 @@ LIBUSB_ERROR_PIPE = -9
 LIBUSB_ERROR_NOT_FOUND = -5
 USBFS_MAJOR = 189
 USBFS_MINOR_STRIDE = 128
+
+
+def make_device_number(major, minor):
+    makedev = getattr(os, "makedev", None)
+    if makedev:
+        return makedev(major, minor)
+    return ((major & 0xFFF) << 8) | (minor & 0xFF) | \
+           ((minor & ~0xFF) << 12) | ((major & ~0xFFF) << 32)
 LIBUSB_ENDPOINT_IN = 0x80
 LIBUSB_TRANSFER_TYPE_MASK = 0x03
 LIBUSB_TRANSFER_TYPE_BULK = 0x02
@@ -254,6 +262,19 @@ class PinnedSysfs:
         return (identity["bus"], tuple(identity["ports"]), identity["address"],
                 self.snapshot["devnum"], self.st_dev, self.st_ino,
                 self.snapshot["sysfs_path"])
+
+    def usbfs_rdev(self):
+        flags = os.O_RDONLY | getattr(os, "O_CLOEXEC", 0)
+        fd = os.open("dev", flags, dir_fd=self.fd)
+        try:
+            value = os.read(fd, 64).decode("ascii").strip()
+        finally:
+            os.close(fd)
+        try:
+            major, minor = (int(part, 10) for part in value.split(":", 1))
+        except (ValueError, TypeError) as exc:
+            raise RuntimeError("pinned sysfs dev attribute is malformed") from exc
+        return make_device_number(major, minor)
 
     def verify_current(self):
         try:
@@ -579,20 +600,24 @@ def handle_identity(usb, handle):
     n = usb.lib.libusb_get_port_numbers(dev, ports, len(ports))
     if n < 0:
         usb.check(n, "get wrapped device port path")
-    return {
+    result = {
         "bus": int(usb.lib.libusb_get_bus_number(dev)),
-        "ports": tuple(ports[:n]),
         "address": int(usb.lib.libusb_get_device_address(dev)),
         "vid": int(desc.idVendor),
         "pid": int(desc.idProduct),
     }
+    if n > 0:
+        result["ports"] = tuple(ports[:n])
+    return result
 
 
 def verify_identity_record(actual, expected):
-    for key in ("bus", "ports", "address", "vid", "pid"):
-        expected_value = tuple(expected[key]) if key == "ports" else expected[key]
+    for key in ("bus", "address", "vid", "pid"):
+        expected_value = expected[key]
         if actual[key] != expected_value:
             raise RuntimeError("wrapped handle %s differs from attested device" % key)
+    if "ports" in actual and tuple(actual["ports"]) != tuple(expected["ports"]):
+        raise RuntimeError("wrapped handle port chain conflicts with pinned sysfs")
 
 
 def verify_handle_identity(usb, handle, expected):
@@ -612,18 +637,23 @@ def require_distinct_instance(old_token, new_token):
 
 
 def expected_usbfs_rdev(bus, devnum):
-    minor = (bus - 1) * USBFS_MINOR_STRIDE + devnum
-    return os.makedev(USBFS_MAJOR, minor)
+    if not (1 <= bus <= 255 and 1 <= devnum < USBFS_MINOR_STRIDE):
+        raise RuntimeError("USB bus/devnum outside usbfs numbering bounds")
+    minor = (bus - 1) * USBFS_MINOR_STRIDE + (devnum - 1)
+    return make_device_number(USBFS_MAJOR, minor)
 
 
-def validate_usbfs_stat(st, bus, devnum):
+def validate_usbfs_stat(st, bus, devnum, sysfs_rdev=None):
     if not stat.S_ISCHR(st.st_mode):
         raise RuntimeError("usbfs target is not a character device")
-    if st.st_rdev != expected_usbfs_rdev(bus, devnum):
+    expected = expected_usbfs_rdev(bus, devnum)
+    if sysfs_rdev is not None and sysfs_rdev != expected:
+        raise RuntimeError("pinned sysfs dev disagrees with bus/devnum")
+    if st.st_rdev != (sysfs_rdev if sysfs_rdev is not None else expected):
         raise RuntimeError("usbfs node major/minor does not match sysfs bus/devnum")
 
 
-def open_usbfs_device(args, topology, *, open_fn=os.open, fstat_fn=os.fstat,
+def open_usbfs_device(args, topology, pin, *, open_fn=os.open, fstat_fn=os.fstat,
                       close_fn=os.close):
     busnum = int(topology["busnum"])
     devnum = int(topology["devnum"])
@@ -631,7 +661,9 @@ def open_usbfs_device(args, topology, *, open_fn=os.open, fstat_fn=os.fstat,
     flags = os.O_RDWR | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0)
     fd = open_fn(path, flags)
     try:
-        validate_usbfs_stat(fstat_fn(fd), busnum, devnum)
+        pin.verify_current()
+        validate_usbfs_stat(fstat_fn(fd), busnum, devnum, pin.usbfs_rdev())
+        pin.verify_current()
         return fd
     except Exception:
         close_fn(fd)
@@ -646,7 +678,9 @@ def open_attested(usb, args, identity, topology, handle,
     try:
         validate_topology(args, topology, topology["controller_driver"], identity)
         pin.verify_current()
-        usb_fd = open_usbfs_device(args, topology, open_fn=open_fn,
+        if pin_check:
+            pin_check(pin)
+        usb_fd = open_usbfs_device(args, topology, pin, open_fn=open_fn,
                                    fstat_fn=fstat_fn, close_fn=close_fn)
         pin.verify_current()
         if pin_check:
@@ -657,6 +691,8 @@ def open_attested(usb, args, identity, topology, handle,
             raise RuntimeError("libusb_wrap_sys_device succeeded with NULL handle")
         verify_handle_identity(usb, handle, identity)
         pin.verify_current()
+        if pin_check:
+            pin_check(pin)
         return topology, usb_fd
     except Exception:
         close_usb_session(usb, handle, usb_fd, close_fd=close_fn, pin=pin)
@@ -713,9 +749,14 @@ def test_once(usb, args, allow_absent=False, required_instance=None,
         validate_topology(args, topology, topology["controller_driver"], identity)
         pin.verify_current()
         token = pin.token(identity)
-        topology, usb_fd = open_attested(usb, args, identity, topology, handle)
         if required_instance is not None and token != required_instance:
             raise RuntimeError("wrapped device is not the observed reattach generation")
+        def verify_generation(current_pin):
+            current_pin.verify_current()
+            if required_instance is not None and current_pin.token(identity) != required_instance:
+                raise RuntimeError("device generation differs from observed reattach")
+        topology, usb_fd = open_attested(
+            usb, args, identity, topology, handle, pin_check=verify_generation)
 
         def live():
             verify_handle_identity(usb, handle, identity)
@@ -1030,6 +1071,71 @@ def selftest():
         raise AssertionError("mismatched libusb device address accepted")
     except RuntimeError:
         pass
+    expected_rdev = make_device_number(USBFS_MAJOR, 0)
+    assert expected_usbfs_rdev(1, 1) == expected_rdev
+    validate_usbfs_stat(types.SimpleNamespace(
+        st_mode=stat.S_IFCHR | 0o600, st_rdev=expected_rdev),
+        1, 1, expected_rdev)
+    verify_identity_record(
+        {"bus": 1, "address": 9, "vid": 0x1234, "pid": 0x5678},
+        {"bus": 1, "ports": (2, 3), "address": 9,
+         "vid": 0x1234, "pid": 0x5678})
+    try:
+        verify_identity_record(
+            {"bus": 1, "ports": (2, 4), "address": 9,
+             "vid": 0x1234, "pid": 0x5678},
+            {"bus": 1, "ports": (2, 3), "address": 9,
+             "vid": 0x1234, "pid": 0x5678})
+        raise AssertionError("conflicting wrapped port chain ignored")
+    except RuntimeError:
+        pass
+
+    class PinMock:
+        def __init__(self, stale=False, token_value=None):
+            self.stale = stale
+            self.token_value = token_value
+        def verify_current(self):
+            if self.stale: raise IdentityChanged("stale generation")
+        def usbfs_rdev(self): return expected_rdev
+        def token(self, _identity): return self.token_value
+        def close(self): pass
+    class WrapMock:
+        def __init__(self): self.wrap_calls = self.control_calls = 0
+        def libusb_wrap_sys_device(self, *_): self.wrap_calls += 1; return 0
+        def libusb_control_transfer(self, *_): self.control_calls += 1; return 0
+        def libusb_close(self, *_): pass
+    class USBMock:
+        def __init__(self):
+            self.ctx = None
+            self.lib = WrapMock()
+        @staticmethod
+        def check(code, op):
+            if code < 0: raise RuntimeError("%s failed" % op)
+    observed_token = ("observed-generation",)
+    for mode in ("stale", "new"):
+        fake_usb = USBMock()
+        fake_pin = PinMock(stale=(mode == "stale"),
+                           token_value=("different-generation",) if mode == "new"
+                           else observed_token)
+        fake_topology = dict(attrs, pin=fake_pin, controller_driver="dummy_hcd")
+        def check_generation(current):
+            current.verify_current()
+            if current.token(dict(identity, vid=args.vid, pid=args.pid)) != observed_token:
+                raise RuntimeError("reattach token mismatch")
+        try:
+            open_attested(
+                fake_usb, args, dict(identity, vid=args.vid, pid=args.pid),
+                fake_topology, ctypes.c_void_p(),
+                open_fn=lambda *_: 77,
+                fstat_fn=lambda _fd: types.SimpleNamespace(
+                    st_mode=stat.S_IFCHR | 0o600, st_rdev=expected_rdev),
+                close_fn=lambda _fd: None,
+                pin_check=check_generation)
+            raise AssertionError("stale/new generation reached wrap")
+        except RuntimeError:
+            pass
+        assert fake_usb.lib.wrap_calls == 0
+        assert fake_usb.lib.control_calls == 0
     validate_guest_controllers(["dummy_hcd", "dummy_hcd"])
     for bad_controllers in ([], ["dummy_hcd", "xhci_hcd"]):
         try:

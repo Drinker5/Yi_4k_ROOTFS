@@ -13,6 +13,18 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
+    resource: "git --no-optional-locks status --short --branch"
+    effect: allow
+  - action: shell
+    resource: "git diff --cached --name-status --no-ext-diff"
+    effect: allow
+  - action: shell
+    resource: "git diff --cached --binary --full-index --no-ext-diff --no-renames"
+    effect: allow
+  - action: shell
+    resource: "git diff --cached --raw --no-abbrev --no-ext-diff --no-renames"
+    effect: allow
+  - action: shell
     resource: "git --no-optional-locks status --short --branch --untracked-files=all --no-renames"
     effect: allow
   - action: shell

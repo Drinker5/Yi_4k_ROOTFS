@@ -19,3 +19,7 @@ cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic \
     "$src/session-mode.c" "$src/test-session-mode.c" \
     -o "$tmp/test-session-mode"
 "$tmp/test-session-mode"
+cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic \
+    "$src/session-fence.c" "$src/test-session-fence.c" \
+    -o "$tmp/test-session-fence"
+"$tmp/test-session-fence"

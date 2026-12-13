@@ -12,6 +12,9 @@ permissions:
   - action: edit
     resource: "docs/current-state.md"
     effect: allow
+  - action: edit
+    resource: "AGENTS.md"
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny

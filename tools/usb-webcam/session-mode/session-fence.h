@@ -23,15 +23,25 @@ enum session_usb_event {
 };
 
 struct session_fence {
-    uint32_t generation;
+    uint64_t identity_high_water;
+    uint64_t session_id;
+    uint64_t attempt;
     enum session_mode owner;
     enum session_mode target;
     enum session_mode candidate;
     uint32_t release_parts;
     int transition_pending;
     int released;
+    int activation_failed;
     int activation_pending_ack;
     int owner_acknowledged;
+    int identity_seen;
+    int poisoned;
+};
+
+struct session_token {
+    uint64_t session_id;
+    uint64_t attempt;
 };
 
 struct session_fence_ops {
@@ -44,31 +54,40 @@ struct session_fence_ops {
     void (*deliver_usb_event)(void *context, enum session_usb_event event);
 };
 
-/* Initial owner is an explicit model input, not an observed hardware signal. */
-int session_fence_init(struct session_fence *fence, uint32_t generation,
+/*
+ * Caller must zero-initialize fence. session_id must be globally fresh and
+ * monotonic; after RAM loss it must come from an external durable source or
+ * a proven flush. This model cannot detect a reused seed after its high-water
+ * state is lost. model_owner is a mock input, not an observed hardware signal.
+ */
+int session_fence_init(struct session_fence *fence, uint64_t session_id,
                        enum session_mode model_owner);
 
-/* Reset and timeout invalidate the mode; neither synthesizes an acknowledgement. */
-int session_fence_reset(struct session_fence *fence, uint32_t new_generation);
+/* Reset and timeout invalidate the attempt; neither synthesizes an acknowledgement. */
+int session_fence_reset(struct session_fence *fence);
 void session_fence_timeout(struct session_fence *fence);
+struct session_token session_fence_current_token(
+    const struct session_fence *fence);
 
 /* Manual intent starts a new generation and closes the USB event gate. */
 int session_fence_begin_manual(struct session_fence *fence,
                                enum session_mode target);
+/* Retry is a new attempt and requires fresh release confirmations. */
+int session_fence_retry_manual(struct session_fence *fence);
 int session_fence_confirm_release_part(struct session_fence *fence,
-                                       uint32_t generation,
+                                       struct session_token token,
                                        enum session_release_part part);
 int session_fence_confirm_released(struct session_fence *fence,
-                                   uint32_t generation);
+                                   struct session_token token);
 int session_fence_activate(struct session_fence *fence,
                            const struct session_fence_ops *ops);
 int session_fence_ack_new_owner(struct session_fence *fence,
-                                uint32_t generation,
+                                struct session_token token,
                                 enum session_mode owner);
 
 /* The origin generation must be captured when the event is enqueued. */
 int session_fence_route_usb_event(struct session_fence *fence,
-                                  uint32_t origin_generation,
+                                  struct session_token origin,
                                   enum session_usb_event event,
                                   const struct session_fence_ops *ops);
 
