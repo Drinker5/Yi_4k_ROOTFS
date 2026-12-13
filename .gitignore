@@ -5,5 +5,8 @@
 !/.opencode/agents/
 /.opencode/agents/*
 !/.opencode/agents/yi-*.md
+!/.opencode/commands/
+/.opencode/commands/*
+!/.opencode/commands/yi-sd.md
 AGENTS.md
 !/AGENTS.md
