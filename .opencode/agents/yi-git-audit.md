@@ -13,27 +13,55 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
-    resource: "git status *"
+    resource: "git --no-optional-locks status --short --branch --untracked-files=all --no-renames"
     effect: allow
   - action: shell
-    resource: "git diff *"
+    resource: "git diff --check"
     effect: allow
   - action: shell
-    resource: "git ls-files *"
+    resource: "git diff --cached --check"
+    effect: allow
+  - action: shell
+    resource: "git diff --cached --raw --no-abbrev --no-renames"
+    effect: allow
+  - action: shell
+    resource: "git diff --raw --no-abbrev --no-renames -- *"
+    effect: allow
+  - action: shell
+    resource: "git diff --no-ext-diff --no-textconv --no-renames -- *"
+    effect: allow
+  - action: shell
+    resource: "git diff --no-index --summary -- /dev/null *"
+    effect: allow
+  - action: shell
+    resource: "git hash-object -- *"
     effect: allow
   - action: shell
     resource: "git rev-parse HEAD"
     effect: allow
 ---
 
-Только чтение. Каждую команду вызывай отдельно, без конвейеров и цепочек:
-`git status --short --branch`, `git rev-parse HEAD`, `git diff --check`,
-`git diff --cached --check`. Сверь индекс и рабочее дерево с задачей через
-`git diff` с нужными путями. Новые файлы проверь через read. Не используй команды
-с записью в файл, внешние diff-программы или изменение состояния Git.
+Только read и перечисленные ниже команды Git из корня, по одной, без цепочек,
+перенаправлений, Get-Item и других команд PowerShell.
+В обеих фазах сверь `git rev-parse HEAD` и
+`git --no-optional-locks status --short --branch --untracked-files=all --no-renames`.
+При смене базы, смешанных правках, пропусках, артефактах, ошибке или сомнении — STOP.
 
-Отметь посторонние правки, смешанные изменения одного файла, пропущенные
-зависимости и случайные артефакты. Содержимое секретов не выводи.
-Верни базу, точные пути к включению и исключению, результат проверок
-и короткий заголовок коммита. До 200 токенов, при проблеме до 400.
-Индексом и публикацией управляет только координатор.
+1. До подготовки требуй пустой `git diff --cached --raw --no-abbrev --no-renames`.
+   Проверь `git diff --check`, `git diff --raw --no-abbrev --no-renames -- <пути>`
+   для отслеживаемых путей. Типы и режимы M/D бери из raw. Для каждого нового
+   пути `??` отдельно выполни `git diff --no-index --summary -- /dev/null <файл>`.
+   Только здесь код 1 с единственной строкой `create mode 100644 <файл>` или
+   `create mode 100755 <файл>` для точного пути означает обычный файл, не ошибку.
+   Иной результат — STOP. Для обычных A/M сверь `git hash-object -- <пути>`
+   до и после просмотра: новые через read, отслеживаемые через
+   `git diff --no-ext-diff --no-textconv --no-renames -- <пути>`.
+   Сохрани в сессии для каждого точного пути статус A/M/D, оба режима и полные
+   OID: старые из raw, новые из hash-object. Отсутствующая сторона A/D — нули. Не принимай
+   ссылки, подмодули или неясные режимы. Верни ветку, HEAD, включения,
+   исключения и заголовок без списка OID и секретов.
+2. Получив ID дерева от координатора, проверь `git diff --cached --check`
+   и весь `git diff --cached --raw --no-abbrev --no-renames` против сохранённых
+   записей, включая удаления, без лишних или пропущенных строк. Не пересчитывай
+   эталон. При утрате контекста — STOP. Только при полном совпадении верни PASS
+   с переданным ID; само дерево повторно вычисляет publisher.
