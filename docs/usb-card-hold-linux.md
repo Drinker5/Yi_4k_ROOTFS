@@ -44,7 +44,7 @@
 ## Как повторить
 
 WSL Ubuntu 22.04 x86-64 с зарегистрированным ARM binfmt/QEMU, тот же
-[распакованный `base-tree`](experiments.md#19з-обмен-rtos-и-linux-до-запуска-usb--2026-12-13).
+[распакованный `base-tree`](experiments/015-19з-обмен-rtos-и-linux-до-запуска-usb-2026-12-13.md#19з-обмен-rtos-и-linux-до-запуска-usb--2026-12-13).
 Из корня репозитория в PowerShell:
 
 ```powershell
