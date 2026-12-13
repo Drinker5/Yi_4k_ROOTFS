@@ -394,6 +394,9 @@ SHA-256 (LF) изменённых файлов относительно `tools/u
 
 ### 19у. Доставка событий к наблюдателю
 
+Последующий независимо воспроизведённый офлайн-результат и решение об
+остановке: [наблюдение MSC и SD](usb-sd-observer.md).
+
 На базе `2e522931db44b8fabd7fa2ca175bf6d475adaa91` новый
 [`sd-delivery`](../tools/usb-debug/reboot/sd-delivery.h) и
 [`test-sd-delivery.c`](../tools/usb-debug/reboot/test-sd-delivery.c) —
