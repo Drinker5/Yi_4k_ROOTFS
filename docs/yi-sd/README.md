@@ -34,3 +34,5 @@
 
 Офлайн-тест с подставными источниками данных в Windows PowerShell 5.1 или
 PowerShell 7: `.\tools\usb-debug\host\test-yi-sd-report.ps1`.
+
+Проверенные результаты: [журнал диагностики SD](experiments.md).
