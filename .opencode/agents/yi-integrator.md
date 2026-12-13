@@ -1,7 +1,7 @@
 ---
 description: Согласует изменения нескольких подсистем YI 4K и проверяет их совместную работу на стенде.
 mode: subagent
-model: openai/gpt-6.3-astra#medium
+model: openai/gpt-6.2-sol#medium
 permissions:
   - action: subagent
     resource: "*"

@@ -1,7 +1,7 @@
 ---
 description: Реализует службы YI 4K на C и shell, YID1, RNDIS, Live и UVC/UAC, проверяет под ARM/QEMU.
 mode: subagent
-model: openai/gpt-6.1-terra#high
+model: openai/gpt-6.1-terra#low
 permissions:
   - action: subagent
     resource: "*"

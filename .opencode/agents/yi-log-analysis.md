@@ -1,7 +1,7 @@
 ---
 description: Сопоставляет большие журналы и трассы YI 4K, находит первое расхождение и порядок событий.
 mode: subagent
-model: openai/gpt-6.1-terra#medium
+model: openai/gpt-6-luna#medium
 permissions:
   - action: subagent
     resource: "*"

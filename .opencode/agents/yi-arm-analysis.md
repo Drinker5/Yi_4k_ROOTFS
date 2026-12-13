@@ -1,7 +1,7 @@
 ---
 description: Восстанавливает функции, структуры данных и цепочки вызовов ARM в разделах YI 4K.
 mode: subagent
-model: openai/gpt-6.2-sol#high
+model: openai/gpt-6.1-terra#high
 permissions:
   - action: subagent
     resource: "*"

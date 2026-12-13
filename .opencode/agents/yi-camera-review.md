@@ -1,7 +1,7 @@
 ---
 description: Независимо проверяет точный кандидат YI 4K перед ограниченной аппаратной пробой и выносит вердикт.
 mode: subagent
-model: openai/gpt-6.3-astra#high
+model: openai/gpt-6.2-sol#high
 permissions:
   - action: subagent
     resource: "*"

@@ -1,7 +1,7 @@
 ---
 description: Ищет внешнюю документацию и открытые исходники по Ambarella, Linux и USB для YI 4K.
 mode: subagent
-model: openai/gpt-6.2-sol#high
+model: openai/gpt-6.1-terra#high
 permissions:
   - action: subagent
     resource: "*"

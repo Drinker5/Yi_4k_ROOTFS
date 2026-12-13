@@ -1,7 +1,7 @@
 ---
 description: Собирает краткую сводку по истории YI 4K, коммитам, решениям и открытым вопросам.
 mode: subagent
-model: openai/gpt-6.1-terra#medium
+model: openai/gpt-6-luna#medium
 permissions:
   - action: subagent
     resource: "*"

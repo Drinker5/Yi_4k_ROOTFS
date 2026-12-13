@@ -1,7 +1,7 @@
 ---
 description: Реализует Windows-клиенты YI 4K на PowerShell и Python для Files, RNDIS, CDC и YID1.
 mode: subagent
-model: openai/gpt-6.1-terra#high
+model: openai/gpt-6.1-terra#low
 permissions:
   - action: subagent
     resource: "*"

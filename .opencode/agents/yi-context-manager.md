@@ -1,7 +1,7 @@
 ---
 description: Поддерживает краткую память проекта YI 4K в docs/current-state.md и готовит передачу следующей сессии.
 mode: subagent
-model: openai/gpt-6.1-terra#medium
+model: openai/gpt-6-luna#medium
 permissions:
   - action: subagent
     resource: "*"

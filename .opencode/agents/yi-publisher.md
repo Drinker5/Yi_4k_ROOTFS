@@ -1,7 +1,7 @@
 ---
 description: Проверяет индекс, делает коммит согласованных путей и публикует текущую ветку YI 4K.
 mode: subagent
-model: openai/gpt-6.1-terra#medium
+model: openai/gpt-6-luna#medium
 permissions:
   - action: "*"
     resource: "*"

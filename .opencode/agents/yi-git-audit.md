@@ -1,7 +1,7 @@
 ---
 description: Проверяет состав изменений YI 4K перед коммитом и предлагает точный список путей и заголовок.
 mode: subagent
-model: openai/gpt-6.1-terra#medium
+model: openai/gpt-6-luna#medium
 permissions:
   - action: subagent
     resource: "*"
