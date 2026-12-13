@@ -1,9 +1,10 @@
 """Exercise lost replies after the simulated camera committed each operation."""
+import json
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from usb_batch import PHOTO, Session, Unconfirmed
+from usb_batch import PHOTO, Session, Unconfirmed, status
 
 
 class Bench(Session):
@@ -41,6 +42,50 @@ class Bench(Session):
 
 
 class BatchTest(unittest.TestCase):
+    @patch("builtins.print")
+    @patch("usb_batch.socket.create_connection")
+    def test_idle_on_one_bound_connection(self, connect, output):
+        source = "192.168.100.8"
+        for case in ("idle", "record", "live", "missing", "disconnect", "release", "wrong-ip"):
+            with self.subTest(case=case):
+                connect.reset_mock()
+                sock = connect.return_value = Mock()
+                sock.getsockname.return_value = ("192.168.100.7" if case == "wrong-ip" else source, 9000)
+                requests = []
+
+                def reply(size):
+                    request = json.loads(sock.sendall.call_args.args[0])
+                    number = request["msg_id"]
+                    requests.append(number)
+                    result = {"msg_id": number, "rval": 0}
+                    if number == 257:
+                        result["param"] = 42
+                    elif request.get("type") == "app_status":
+                        result["param"] = "record" if case == "record" else "idle"
+                    elif request.get("type") == "streaming_status":
+                        if case == "disconnect":
+                            return b""
+                        if case != "missing":
+                            result["param"] = "on" if case == "live" else "off"
+                    elif number == 258 and case == "release":
+                        result["rval"] = -1
+                    return json.dumps(result).encode("ascii")
+
+                sock.recv.side_effect = reply
+                if case == "idle":
+                    status(source, True)
+                else:
+                    with self.assertRaises((RuntimeError, ConnectionError)):
+                        status(source, True)
+                connect.assert_called_once_with(("192.168.100.1", 7878), timeout=3,
+                                                source_address=(source, 0))
+                sock.close.assert_called_once()
+                self.assertTrue(set(requests) <= {257, 1, 5, 13, 258})
+                if case == "wrong-ip":
+                    sock.sendall.assert_not_called()
+                elif case != "disconnect":
+                    self.assertEqual(requests[-1], 258)
+
     def test_unsupported_last_option_prevents_all_writes(self):
         bench = Bench(None)
         with self.assertRaisesRegex(RuntimeError, "iq_video_wb"):

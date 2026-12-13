@@ -3,6 +3,7 @@
 param(
     [switch]$IncludeLive,
     [switch]$RequireLiveRoute,
+    [ref]$StatusSource,
     [ValidateRange(0,180)][int]$WaitUsbSeconds = 60
 )
 $ErrorActionPreference = 'Stop'
@@ -31,7 +32,11 @@ function Wait-UsbRoute([int]$Index) {
             $_.InterfaceIndex -eq $Index -and $_.NextHop -eq '0.0.0.0' -and
             $_.DestinationPrefix -eq '192.168.100.0/24'
         })
-        if ($source.Count -eq 1 -and $direct.Count -eq 1) { return $source[0].IPAddress }
+        if ($source.Count -eq 1 -and $direct.Count -eq 1 -and
+            (!$StatusSource -or ($source[0].PrefixOrigin -eq 'Dhcp' -and
+                $source[0].IPAddress -notin '192.168.100.0',$usb,'192.168.100.255'))) {
+            return $source[0].IPAddress
+        }
         if ($elapsed.Elapsed.TotalSeconds -ge $WaitUsbSeconds) { return }
         if (!$announced) {
             Write-Information "Waiting up to $WaitUsbSeconds s for RNDIS IPv4 and direct route" -InformationAction Continue
@@ -51,7 +56,8 @@ if ($devices.Count -eq 1) {
     $service = ($info | Where-Object KeyName -eq DEVPKEY_Device_Service).Data
     $desc = ($info | Where-Object KeyName -eq DEVPKEY_Device_BusReportedDeviceDesc).Data
     "USB: $desc / $service / $($device.Class) / $($device.Status)"
-    if ($device.Class -eq 'Net' -and $desc -eq 'RNDIS/Ethernet Gadget') {
+    if ($device.Class -eq 'Net' -and $desc -eq 'RNDIS/Ethernet Gadget' -and
+        (!$StatusSource -or $device.Status -eq 'OK')) {
         $nic = @(Get-NetAdapter | Where-Object PnPDeviceID -eq $device.InstanceId)
         if ($nic.Count -eq 1) {
             $source = Wait-UsbRoute $nic[0].ifIndex
@@ -61,6 +67,13 @@ if ($devices.Count -eq 1) {
     }
 }
 "USB direct route: $usbReady"
+if ($StatusSource) {
+    # Read-only status has no dependency on Internet or a particular DHCP lease.
+    if (!$usbReady) { throw 'Expected a direct YI USB DHCP route' }
+    if ($live -or (Get-Live)) { throw 'Existing Live connection' }
+    $StatusSource.Value = $source
+    return
+}
 if ($RequireLiveRoute) {
     # Preflight for one USB Live cycle. Never fall back to Station or open the API.
     if (!$usbReady -or $source -ne '192.168.100.7') { throw 'Expected YI USB IPv4 192.168.100.7' }

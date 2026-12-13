@@ -91,7 +91,7 @@ def http_names(ip, directory):
         conn.close()
 
 
-def inventory(cam):
+def inventory(cam, *, required_dirs=()):
     result = {}
     seen = set()
     todo = [""]
@@ -117,6 +117,8 @@ def inventory(cam):
             entries[name] = info
         if not directory:
             entries.setdefault("DCIM/", None)
+            for name in required_dirs:
+                entries.setdefault(component(name) + "/", None)
         elif directory.startswith("DCIM/"):
             # HTTP includes empty folders which the camera's LS omits.
             names = http_names(cam.sock.getsockname()[0], directory)
@@ -133,10 +135,11 @@ def inventory(cam):
                 todo.append(relative + "/")
                 result[relative + "/"] = None
             else:
-                size, sep, _ = info.partition(" bytes")
-                if not sep or not size.isdecimal():
+                # v1.10.52 reports an empty RTMP log as "0 byte|<date>".
+                size = re.fullmatch(r"([0-9]+) bytes?", info.partition("|")[0]) if isinstance(info, str) else None
+                if not size:
                     raise ValueError("missing file size")
-                result[relative] = int(size)
+                result[relative] = int(size[1])
     return dict(sorted(result.items()))
 
 

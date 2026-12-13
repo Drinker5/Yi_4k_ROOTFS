@@ -23,7 +23,8 @@ function Find-NetRoute {
     $index = if ($case -eq 'other') { 22 } else { 77 }
     $ip = if ($pending) { '169.254.39.100' } else { '192.168.100.7' }
     if ($case -eq 'other-lease') { $ip='192.168.100.8' }
-    [pscustomobject]@{InterfaceIndex=$index;IPAddress=$ip;AddressState='Preferred'}
+    $origin = if ($case -eq 'static') { 'Manual' } else { 'Dhcp' }
+    [pscustomobject]@{InterfaceIndex=$index;IPAddress=$ip;AddressState='Preferred';PrefixOrigin=$origin}
     [pscustomobject]@{InterfaceIndex=$index;NextHop='0.0.0.0';DestinationPrefix='192.168.100.0/24'}
 }
 function py {
@@ -39,6 +40,20 @@ foreach ($case in 'late','other','timeout','live') {
     if ("USB direct route: $ready" -notin $result -or $calls.requests -ne [int]($case -eq 'late') -or
         ($case -eq 'late' -and $calls.routes -ne 2)) { throw "Failed: $case, $result" }
     "PASS: $case"
+}
+foreach ($case in 'other-lease','static','other','timeout','live') {
+    $calls = @{requests=0;routes=0;checks=0}
+    $addr = $null
+    $ok = $false
+    try {
+        $null = & "$PSScriptRoot/check-camera.ps1" -StatusSource ([ref]$addr) -WaitUsbSeconds 0
+        $ok = $true
+    } catch {
+        if ($_.Exception.Message -notmatch '^(Expected a direct YI USB DHCP route|Existing Live connection)') { throw }
+    }
+    if ($ok -ne ($case -eq 'other-lease') -or $calls.requests -or
+        ($ok -and $addr -ne '192.168.100.8') -or (!$ok -and $addr)) { throw "Status: $case" }
+    "PASS status preflight: $case"
 }
 foreach ($case in 'direct','other-lease','wrong-gateway','live') {
     $calls = @{requests=0;routes=0;checks=0}

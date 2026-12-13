@@ -17,6 +17,26 @@ class CardTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "incomplete"):
             usb_card.inventory(cam)
 
+    @patch("usb_card.http_names", return_value=set())
+    def test_singular_size_and_omitted_trial_folder(self, http):
+        cam = Mock()
+        cam.sock.getsockname.return_value = ("192.168.100.7", 1234)
+
+        def listing(*rows):
+            return {"rval": 0, "total": len(rows), "listing": list(rows)}
+        cam.request.side_effect = [
+            listing({"rtmp_live_0.log": "0 byte|2014-01-03 17:39:52"}),
+            listing({"before.txt": "18 bytes|2014-01-03 18:46:44"}),
+            listing(),
+        ]
+        self.assertEqual(usb_card.inventory(cam, required_dirs=("yi18",)),
+                         {"DCIM/": None, "rtmp_live_0.log": 0,
+                          "yi18/": None, "yi18/before.txt": 18})
+        for invalid in ("0 bytejunk", "1.5 bytes", None):
+            cam.request.side_effect = [listing({"bad": invalid})]
+            with self.assertRaisesRegex(ValueError, "missing file size"):
+                usb_card.inventory(cam)
+
     def test_short_file(self):
         cam, data = Mock(events=[]), Mock()
         cam.request.return_value = {"rval": 0, "size": 6, "rem_size": 6}
