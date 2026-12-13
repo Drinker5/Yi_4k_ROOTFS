@@ -36,11 +36,26 @@
 исходной `1.3.3` не исключает другой согласованный сервисом маршрут, но
 stock-only возврат сам по себе не подтверждает возврат к psolyca.
 
-В [YI Support](https://www.yitechnology.com/contact) или указанный ими
-сервис можно направить запрос ниже. Он **не отправлен**; доступность ремонта
-не подтверждена. Не включать в проект или публичную переписку серийный номер,
+### 19п. Официальный FAQ и уточнение запроса — 2026-12-13
+
+На базе `dfbea5c320563968cfe88ba2b141856db6606745` два независимых
+исследования сопоставили [каталог поддержки YI](https://api.yitechnology.com/support)
+с [FAQ обычной YI 4K](https://api.yitechnology.com/support/faq/id/59/oid/a2).
+[Пункт 3b о незапуске](https://api.yitechnology.com/support/answer/id/59/tid/0/qid/7/oid/_)
+предусматривает обновление с microSD для отдельных случаев; по
+[пункту b об индикации](https://api.yitechnology.com/support/answer/id/59/tid/5/qid/4/oid/_)
+три синие вспышки означают только вход в режим обновления, не успешный
+возврат. Эти источники не указывают `Z16V13L`, нужную базу или применимость
+при отказе до LCD и Files. Они не снимают блокер и не являются разрешением
+на пробу.
+
+[Официальный контакт YI](https://www.yitechnology.com/contact/) и FAQ
+указывают `support@yitechnology.com`. Владельцу подготовлен запрос ниже.
+Он **не отправлен**; доставка письма и доступность ремонта
+не подтверждены. Не включать в проект или публичную переписку серийный номер,
 QR, учётные данные, логи и файлы владельца.
 
+> To: support@yitechnology.com
 > Subject: YI 4K Z16V13L recovery without LCD or Files
 >
 > Does an official service procedure exist for a YI 4K Z16V13L if a
@@ -49,7 +64,11 @@ QR, учётные данные, логи и файлы владельца.
 > 1.10.52 based on YI 1.10.9. Please specify compatible revisions, required
 > intact boot stages and storage, equipment and power, exact recovery
 > package versions and hashes or service identification, what is overwritten,
-> and success and stop criteria. Can you verify recovery from that failure
+> and success and stop criteria. Does the microSD firmware update mode in
+> your YI 4K FAQ, including the three-blue-flash indication, apply to this
+> revision, configuration and failure without LCD or USB Files? What is the
+> supported alternative if that mode is unavailable or cannot recover it?
+> Can you verify recovery from that failure
 > state at your service, including a cold boot, display, Files and Wi-Fi Live?
 > If recovery is stock-only, what supported route returns to the agreed
 > working configuration?
