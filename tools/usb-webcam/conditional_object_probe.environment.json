@@ -1,0 +1,276 @@
+{
+  "schema": "conditional-object-probe-environment/v2",
+  "purpose": "offline environment evidence only; not an executable recipe or proof of load selection",
+  "platform": {
+    "os": "Windows",
+    "architecture": "AMD64",
+    "wheel_tag": "cp37-abi3-win_amd64"
+  },
+  "python": {
+    "executable": "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+    "version": "3.12.3",
+    "implementation": "CPython",
+    "sha256": "15b41a488c356c0e331facdea6c836a6cec021f12d5fde9844e7ca4a1aa0361a"
+  },
+  "distribution": {
+    "name": "unicorn",
+    "version": "2.1.4",
+    "wheel_tag": "cp37-abi3-win_amd64",
+    "source_root": "F:\\TEMP\\opencode\\yi-handoff-19b-libs",
+    "files": [
+      {
+        "path": "unicorn/__init__.py",
+        "size": 305,
+        "sha256": "0e8ac7115c755994a968fa865bd1b2f2075edea715c17e91d62af2cc52c13392",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/arm64_const.py",
+        "size": 7873,
+        "sha256": "ddadd814eccd0a312bb43da7b4f2298690660bd5698c27edc306b1d981cff972",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/arm_const.py",
+        "size": 4284,
+        "sha256": "ace0c3e49f61649034a1bec4279576b67e064df146ea8062c67e68dc14e6eb7b",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/arm.h",
+        "size": 5614,
+        "sha256": "7746a8a6714ddfce7036a3d41c4d26c59b3edaf532458f8a8a35127eb61b0381",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/arm64.h",
+        "size": 9362,
+        "sha256": "a0f19ff95563eb45ec1b78dfd759e1b23ac19ee562ee8554a5270bb53144621c",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/m68k.h",
+        "size": 1629,
+        "sha256": "1647203eb80ee34891ff7ec217e3d2b6b1b14532df32d33e75a5738b546050b1",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/mips.h",
+        "size": 6747,
+        "sha256": "e3aa91f7c2aeda746abfe1fb44e4de3cbe866517a478f1acc7739b7e6474754d",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/platform.h",
+        "size": 7076,
+        "sha256": "a1b9ae7e9384ad18942b7abaaaf62d51d604e3722753d7e20dd1b82b1eb00b9f",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/ppc.h",
+        "size": 11225,
+        "sha256": "402f7db37c4a4f8b90c5e2f80b85dee031d814b37aed7c5a671a601f4a42a80c",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/riscv.h",
+        "size": 9919,
+        "sha256": "313cf8db927aa8501496ff5c89fffc2a690837fe394a25d7dcbd7d4caafa7e64",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/s390x.h",
+        "size": 4518,
+        "sha256": "591db40b7c93b1584da3b93a98ccc01ef2df89c9be3c3d348721b8cccff187c8",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/sparc.h",
+        "size": 4227,
+        "sha256": "4f4ffd28c02be0fe1f18695f755b8a5964d07d563c5f32156c716acf69e96bc5",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/tricore.h",
+        "size": 4146,
+        "sha256": "4a6baa756c91c2ef74813d95800d556e89b133a860ea6970160332f32aaa3fab",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/unicorn.h",
+        "size": 54032,
+        "sha256": "0414b3948a8bdd3f28451f7f2ae03b5c790d08ea93e6e02b2e4db19a0de49507",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/include/unicorn/x86.h",
+        "size": 41722,
+        "sha256": "dd75a7680a5552717a4abe559c10f5b805f7c68ae6f2be9729387f2300860c0f",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/lib/unicorn.dll",
+        "size": 9598976,
+        "sha256": "010d85dce84b8f6ffaec3d5420f1b5f7768f859eb831be574c7da23e656ee8f1",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/lib/unicorn.lib",
+        "size": 49894000,
+        "sha256": "60a95ffb6572942b7db1f57901d23e664ed22a54a7d92dfcad15fc3e3ef1f724",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/m68k_const.py",
+        "size": 1144,
+        "sha256": "af95f32f2810fe19888ac723db70c74c7fb1df2bc8ba3578ede0a28b8eca94a7",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/mips_const.py",
+        "size": 5160,
+        "sha256": "087925a25a128662e095bb861af3c38a2a6c522fc21e222e31b71aeacaaa63d3",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/ppc_const.py",
+        "size": 10880,
+        "sha256": "11e0c52a1c137874352119fb3d1621639079feda6574ee575271ef683a0a8f17",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/py.typed",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/riscv_const.py",
+        "size": 7270,
+        "sha256": "86e08d5f6327d154306d5d02899331892de6f44020ff86900a84d2b212205925",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/s390x_const.py",
+        "size": 4101,
+        "sha256": "4f6194d1697d8684921782a81f494458dc859f8ebf2f78e30f673bd5f7cd590f",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/sparc_const.py",
+        "size": 3381,
+        "sha256": "9dd58fa5aeab225a0f8186f653f5c8fc5fd161b75ccc6a541e5af79f36af2698",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/tricore_const.py",
+        "size": 3199,
+        "sha256": "88310f61e12b731b2550031eb6423fbf815e66428b483132d3df47614c9d53ae",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/unicorn.py",
+        "size": 321,
+        "sha256": "2aed71e6d5bc60807198cdcc3ed43a485a7acae1f41f08d986137afc55df2029",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/unicorn_const.py",
+        "size": 3258,
+        "sha256": "c21d7c49f62296591a5f09ed0119ef95083b82f5f3f66b829578784c7b164368",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/unicorn_py2.py",
+        "size": 39639,
+        "sha256": "b82ccc7c00762e10f0326e8d8ad4381872cf531799d5e003ad52c9d7ac61ae42",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/unicorn_py3/__init__.py",
+        "size": 24,
+        "sha256": "2cd4a0d95ef236b5b9e3efb68b20fb6a6d1fb4190db2e9cc0a6447eb2c0aa755",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/unicorn_py3/arch/__init__.py",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/unicorn_py3/arch/arm.py",
+        "size": 4108,
+        "sha256": "d486ff4a9c3f797e5e57a5201a1e2304b97a54b6bc61e320062f1290f4e3dc33",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/unicorn_py3/arch/arm64.py",
+        "size": 5040,
+        "sha256": "2e393f3f863da1576619e03abcbda2a2e2e54d673aac98979cf0b6caed8926b4",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/unicorn_py3/arch/intel.py",
+        "size": 5453,
+        "sha256": "b3b8338a85ac74623e7a67dfb4f44dc9933786a329e64d772987490dbf751637",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/unicorn_py3/arch/types.py",
+        "size": 2774,
+        "sha256": "525ed179db874a13291f9469bd6243e7293aba17454de9b10a9227106d093787",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/unicorn_py3/unicorn.py",
+        "size": 54301,
+        "sha256": "b4de7d560790a587157b17edd71c83b4f2d2bade2447d1a5433c497468ac8aeb",
+        "record_hash_verified": true
+      },
+      {
+        "path": "unicorn/x86_const.py",
+        "size": 41605,
+        "sha256": "d7663db6425f52838f3e79e45a8fe22b6c02be7edb44367ea2118aec04ee5728",
+        "record_hash_verified": true
+      }
+    ],
+    "native_library": {
+      "path": "unicorn/lib/unicorn.dll",
+      "sha256": "010d85dce84b8f6ffaec3d5420f1b5f7768f859eb831be574c7da23e656ee8f1",
+      "size": 9598976
+    },
+    "record": {
+      "path": "unicorn-2.1.4.dist-info/RECORD",
+      "rows": 63,
+      "all_present_record_hashes_verified": true
+    }
+  },
+  "bytecode_policy": {
+    "exclude_suffixes": [
+      ".pyc"
+    ],
+    "source_contains_record_pyc_without_hash": true,
+    "observed_record_pyc_without_hash_count": 21,
+    "must_not_copy_or_use_unverified_bytecode": true,
+    "must_not_modify_source_tree": true
+  },
+  "dependencies": {
+    "runtime_distribution_dependencies_for_python_3_12": [],
+    "notes": [
+      "METADATA declares only importlib-resources for Python <3.9; capstone entries are test extras only.",
+      "Do not infer actual DLL resolution from this manifest. LIBUNICORN_PATH may override selection."
+    ]
+  },
+  "integration_constraints": {
+    "verify_source_allowlist_in_place_before_use": true,
+    "use_only_verified_bindings_from_approved_source": true,
+    "exclude_unverified_bytecode": true,
+    "trusted_environment_unchanged_from_verification_through_completion": true,
+    "no_staging_or_output_files": true,
+    "preload_native_dll_from_same_held_handle": true,
+    "verify_loaded_dll_identity_before_cpu_creation": true,
+    "assumes_no_protection_against_admin_hostile_same_user_or_active_path_swap": true,
+    "no_cpu_emulation_or_guest_execution_is_authorized_by_this_manifest": true
+  }
+}
