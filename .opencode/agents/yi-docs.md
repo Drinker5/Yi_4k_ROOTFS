@@ -13,6 +13,9 @@ permissions:
     resource: "docs/**"
     effect: allow
   - action: edit
+    resource: "tools/**"
+    effect: allow
+  - action: edit
     resource: "docs/current-state.md"
     effect: deny
   - action: edit
