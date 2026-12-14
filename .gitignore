@@ -1,3 +1,8 @@
 .idea
 .codegraph
 __pycache__/
+
+Yi_4k_ROOTFS.rep
+Yi_4k_ROOTFS.gpr
+Yi_4k_ROOTFS.lock
+Yi_4k_ROOTFS.lock~
