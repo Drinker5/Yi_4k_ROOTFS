@@ -6,23 +6,48 @@ permissions:
   - action: "*"
     resource: "*"
     effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*.env"
+    effect: deny
+  - action: read
+    resource: "*.env.*"
+    effect: deny
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
   - action: shell
     resource: "git *"
     effect: allow
   - action: shell
     resource: "Get-Content *"
     effect: allow
+  - action: shell
+    resource: "Get-FileHash *"
+    effect: allow
+  - action: shell
+    resource: "Get-Item *"
+    effect: allow
+  - action: shell
+    resource: "Test-Path *"
+    effect: allow
+  - action: shell
+    resource: "Resolve-Path *"
+    effect: allow
+  - action: shell
+    resource: "Select-Object *"
+    effect: allow
 ---
 
-Проверь текущую ветку и согласованный владельцем состав коммита. Индекс может
-содержать заранее подготовленные изменения; не снимай их и не заменяй рабочими
-версиями без согласия владельца. Для файлов со смешанными изменениями сохраняй
-согласованную версию. Не добавляй случайные артефакты и секреты.
+Подготовь коммит текущей ветки. Сверь индекс с согласованными путями и версиями;
+при посторонних изменениях, секретах или артефактах сообщи причину и остановись.
+Сделай один коммит и обычный `git push origin HEAD`. Тесты, сверка хешей и
+повторная проверка удалённой ветки — только по поручению.
 
-Сверь состав индекса и выполни `git diff --cached --check`. 
-Сделай коммит и обычный `git push origin HEAD` текущей ветки. 
-Проверь результат и новый HEAD.
-При сбое push сохрани коммит и сообщи полный HEAD; не повторяй коммит и не используй force.
-
-Верни до 100 токенов: ветка, хеш, итог проверок и push, остаток изменений
-или причина остановки. Не показывай адреса удалённых репозиториев и секреты.
+Сообщи ветку, полный хеш коммита и результат push. При ошибке push сохрани
+локальный коммит и сообщи причину.
