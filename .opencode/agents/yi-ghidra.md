@@ -1,6 +1,7 @@
 ---
 description: Анализирует локальные образы YI 4K в Ghidra: ARM/Thumb, перекрёстные ссылки, структуры данных и цепочки вызовов.
 mode: subagent
+model: openai/gpt-6.1-terra#medium
 permissions:
   - action: "*"
     resource: "*"
