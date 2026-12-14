@@ -7,25 +7,7 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
-    resource: "git status *"
-    effect: allow
-  - action: shell
-    resource: "git rev-parse *"
-    effect: allow
-  - action: shell
-    resource: "git write-tree"
-    effect: allow
-  - action: shell
-    resource: "git diff *"
-    effect: allow
-  - action: shell
-    resource: "git add -- *"
-    effect: allow
-  - action: shell
-    resource: "git commit -m *"
-    effect: allow
-  - action: shell
-    resource: "git push origin HEAD"
+    resource: "git *"
     effect: allow
 ---
 

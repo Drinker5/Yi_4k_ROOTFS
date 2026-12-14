@@ -19,7 +19,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
-    resource: "git status --short --branch"
+    resource: "git status *"
+    effect: allow
+  - action: shell
+    resource: "git diff *"
     effect: allow
   - action: shell
     resource: "git rev-parse HEAD"
