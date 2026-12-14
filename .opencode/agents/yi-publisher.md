@@ -9,6 +9,9 @@ permissions:
   - action: shell
     resource: "git *"
     effect: allow
+  - action: shell
+    resource: "Get-Content *"
+    effect: allow
 ---
 
 Проверь текущую ветку и согласованный владельцем состав коммита. Индекс может
