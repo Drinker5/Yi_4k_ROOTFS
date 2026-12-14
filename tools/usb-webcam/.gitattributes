@@ -1,1 +1,2 @@
 test-offline.sh text eol=lf
+conditional_object_probe.environment.json -text
