@@ -78,3 +78,4 @@
 ### [13. Сеансовый выбор Webcam: UX и mock сравнения](experiments/053-13-сеансовый-выбор-webcam-ux-и-mock-сравнения.md#13-сеансовый-выбор-webcam-ux-и-mock-сравнения)
 - [13. Сеансовый выбор Webcam: UX и mock сравнения — продолжение](experiments/054-continuation.md)
 ### [Первая ограниченная проба bootstrap в Unicorn](experiments/055-первая-ограниченная-проба-bootstrap.md#первая-ограниченная-проба-bootstrap-в-unicorn)
+### [Независимая статическая сверка USB UI](experiments/056-независимая-статическая-сверка-usb-ui.md#независимая-статическая-сверка-usb-ui)
