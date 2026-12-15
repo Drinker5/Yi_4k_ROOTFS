@@ -16,9 +16,6 @@ permissions:
     resource: "tools/**"
     effect: allow
   - action: edit
-    resource: "docs/current-state.md"
-    effect: deny
-  - action: edit
     resource: "Yi_4k_ROOTFS-plan.md"
     effect: allow
 ---
@@ -30,6 +27,6 @@ permissions:
 
 При поручении на правку меняй только согласованные Markdown-файлы.
 Подробности и команды оставляй в тематическом документе или журнале.
-Проверяй ссылки. Верни пути и заголовки изменённых разделов для
-yi-context-manager, который ведёт docs/current-state.md. Не копируй
+Проверяй ссылки. Вместе с журналом актуализируй docs/current-state.md:
+замени устаревшие задачи, сохрани решения, ограничения и ссылки. Не копируй
 сырые данные и не меняй код через терминал.
