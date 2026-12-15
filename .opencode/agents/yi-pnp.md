@@ -12,7 +12,7 @@ permissions:
     resource: "Get-Command Get-PnpDevice"
     effect: allow
   - action: shell
-    resource: 'Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object InstanceId -Match "^USB\\" | Select-Object -ExpandProperty InstanceId'
+    resource: '.\tools\usb-debug\host\yi-pnp-off.ps1'
     effect: allow
 ---
 
@@ -24,7 +24,7 @@ permissions:
 Только после независимого допуска по docs/testing.md и отдельного задания
 на конкретный этап выполни ровно один раз:
 
-`Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object InstanceId -Match "^USB\\" | Select-Object -ExpandProperty InstanceId`
+`.\tools\usb-debug\host\yi-pnp-off.ps1` из корня проекта.
 
 Этапы в одной сессии: до подключения, после подключения выключенной камеры
 без SD и без Power, после отключения. Жди подтверждения физического шага
