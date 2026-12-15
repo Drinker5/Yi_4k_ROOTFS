@@ -18,6 +18,9 @@ permissions:
   - action: edit
     resource: "Yi_4k_ROOTFS-plan.md"
     effect: allow
+  - action: edit
+    resource: "README.md"
+    effect: allow
 ---
 
 Ищи по заголовкам, конкретным опытам и коммитам. Сверяй рабочее дерево с

@@ -37,7 +37,7 @@ $./amba_fwpack_yi.py -p -f yourmodifiedfirmware.bin -d firmwaresubfolder
 Some special files are missing and files permission are not kept during git transfers.
 
 The script ```build.sh``` is available to add missing folders, change permissions and ownership before building the filesystem.
-This script has been tested... so many times, no reason it will break your cam.
+Prior testing does not guarantee that this script or a resulting firmware image will not damage your camera.
 
-By the way, if an update is not going to the end, follow instruction [here](https://www.youtube.com/watch?v=tZnC3hgPUqI)
+If an update does not complete, this [video](https://www.youtube.com/watch?v=tZnC3hgPUqI) is not a verified recovery procedure for Z16V13L. See [recovery](docs/recovery.md) for the known evidence and limits.
 
