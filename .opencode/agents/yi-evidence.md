@@ -1,6 +1,7 @@
 ---
 description: Проверяет новизну опыта YI 4K по наблюдениям и решениям, отсекает дубли.
 mode: subagent
+model: openai/gpt-6.1-terra#low
 permissions:
   - action: subagent
     resource: "*"

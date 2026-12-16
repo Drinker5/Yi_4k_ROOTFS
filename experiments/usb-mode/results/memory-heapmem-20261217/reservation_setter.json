@@ -1,0 +1,17 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"function\": {\n    \"name\": \"FUN_00371abc\",\n    \"address\": \"00371abc\"\n  },\n  \"code\": \"\\r\\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\r\\n\\r\\nundefined4 FUN_00371abc(undefined4 param_1,undefined4 param_2)\\r\\n\\r\\n{\\r\\n  _DAT_a19ca710 = param_1;\\r\\n  _DAT_a19ca714 = param_2;\\r\\n  FUN_001c68dc();\\r\\n  return 0;\\r\\n}\\r\\n\\r\\n\",\n  \"truncated\": false\n}"
+    }
+  ],
+  "structuredContent": {
+    "function": {
+      "name": "FUN_00371abc",
+      "address": "00371abc"
+    },
+    "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nundefined4 FUN_00371abc(undefined4 param_1,undefined4 param_2)\r\n\r\n{\r\n  _DAT_a19ca710 = param_1;\r\n  _DAT_a19ca714 = param_2;\r\n  FUN_001c68dc();\r\n  return 0;\r\n}\r\n\r\n",
+    "truncated": false
+  },
+  "isError": false
+}

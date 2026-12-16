@@ -1,0 +1,106 @@
+{
+  "goal_status": "active",
+  "coverage": "8 selected execution phases; allocator arguments only; no hardware MMU or all-writer proof",
+  "files": [
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/cp15.json",
+      "size": 55499,
+      "sha256": "b7e8d38d32f57569d2a3d58a4f90bad051a4079732b96ee35fc1f2878e9c49cf"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/fdt-bootargs-fixup.json",
+      "size": 1448,
+      "sha256": "ba53c3fdf7effb99b98f9f8a3954884aa99c0e2bc4f4d92e8fbaf1dd3d3f4e22"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/fdt-fixed-summary.json",
+      "size": 415,
+      "sha256": "ea7c19bf3d548e838bc565ee44216361bbff29ad361256c57d45deecceb0a33e"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/fdt-fixed.experimental.dtb",
+      "size": 11088,
+      "sha256": "57a2bbd9cb4d8adf3c6569521c02e78a8569696d6866b8ccec37ba93e54760e4"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/fdt-memory-callers.json",
+      "size": 1074,
+      "sha256": "c9fda28d06708f76b46a1f766685d354688808fab346d80de257de8b9cfea1d5"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/fdt-reserve-map.json",
+      "size": 65,
+      "sha256": "87bd1a56e883c002f7d29c8da86b52e9bcf67562c8c2da16f01732e255e95a56"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-0.json",
+      "size": 14974,
+      "sha256": "f764ce8b54a59829086a50a7e34cd2d8c6c6d7251ce362ac8b685ee134a68526"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-1.json",
+      "size": 3610,
+      "sha256": "a68e9b0c8b302dfcb962f6c9b4af60d3572793d475253d494298eafbc114e446"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-config-caller.json",
+      "size": 1178,
+      "sha256": "a4da56655af37febd54e35f2b10a83b052e0e5bd8096bb2ae5b91f7c50608aa6"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-config-followup.json",
+      "size": 2198,
+      "sha256": "c0b875ee0074115f5d7a376b83aad0cff57e24e98060a7b3d5b1bc27ea2c2bd3"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-config-initializer.json",
+      "size": 4472,
+      "sha256": "543f69f32aab32088d1048b24b7776caef97fa92e63e5f63955300f0a5e83607"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-context-init.json",
+      "size": 2462,
+      "sha256": "b677c91df3b1cdbbe794da57ed917b0051edb56e172246a773587810f6d14c4e"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-fdt-caller.json",
+      "size": 7748,
+      "sha256": "46f1288efcb732c01f9d0880c40adf18f6516e875ed70924d4a67c192ea1b05d"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-fdt-partitions.json",
+      "size": 7266,
+      "sha256": "5e3dfdbcfbcfd8543b2300a3038eef4ac98113f47255d3cee0ce021ecbef16c4"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-linux-boot.json",
+      "size": 4634,
+      "sha256": "1325974cd9bf8ebb655752aad8d0770a1009169a85460945bc6552e26d536c02"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/late-maps-fdt.json",
+      "size": 10774,
+      "sha256": "9776cadde70746e29057abf8df87c84f9ac7632159510c3f3d865d0919a4b92c"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/late-maps.json",
+      "size": 3666,
+      "sha256": "c5ad1512d833a1f06407e8ccb12c350f2d50953ad7ad04e7dd7066d3cc0e95e5"
+    },
+    {
+      "path": "experiments/usb-mode/inventory_memory.py",
+      "size": 4734,
+      "sha256": "53f6dfb970af402fbd29e149112e4e1ae6fc58cb209ccb625bd5a2842b5b2b37"
+    },
+    {
+      "path": "experiments/usb-mode/check_memory_maps.py",
+      "size": 11351,
+      "sha256": "91eec8d76aa7b39a6f98dfed392869d54dbb99853a581da10f32151b88eeeeb2"
+    },
+    {
+      "path": "experiments/usb-mode/inspect_fdt.py",
+      "size": 2491,
+      "sha256": "f901b7477e35e163dc6efe8964748343c7bb242987ea2be925b36d5372c8d39e"
+    }
+  ]
+}

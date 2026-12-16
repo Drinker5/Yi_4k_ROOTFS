@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "E:\Coding\Yi_4k_ROOTFS\experiments\usb-mode\check_mmu_runtime.py", line 287, in <module>
+    print(json.dumps(check(args.rtos.read_bytes(), not args.raw_sctlr), indent=2))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Coding\Yi_4k_ROOTFS\experiments\usb-mode\check_mmu_runtime.py", line 96, in check
+    run(0xA04A4340, 0xA04A43C4)
+  File "E:\Coding\Yi_4k_ROOTFS\experiments\usb-mode\check_mmu_runtime.py", line 60, in run
+    u.emu_start(start, end, count=10000000)
+  File "F:\TEMP\yi-usb-mode-emu\unicorn\unicorn_py3\unicorn.py", line 766, in emu_start
+    raise UcError(status)
+unicorn.unicorn_py3.unicorn.UcError: Unhandled CPU exception (UC_ERR_EXCEPTION)

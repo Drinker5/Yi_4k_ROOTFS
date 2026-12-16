@@ -1,0 +1,7 @@
+PASS sender first: queued stop blocks release until actual FIFO completion
+PASS worker first: sender remains pinned through actual return 0x1
+PASS worker first: sender remains pinned through actual return 0x80000000
+PASS FIFO full: rejected send unwinds both references
+PASS timeout: 500 polls, pending stop survives sender timeout
+PASS teardown first: stop cannot enqueue
+PASS inactive slot: no leaked references or queue entry

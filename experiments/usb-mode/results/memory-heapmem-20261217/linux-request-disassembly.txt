@@ -1,0 +1,65 @@
+kernel SHA256 d2a56ebe33f42866466b37b4a8ac29cf79a5c60c035ea776c431567ddeec1f7f
+4002049c push {r4, r5, r6, r7, r8, sb, sl, fp, lr}
+400204a0 movw r4, #0x75c0
+400204a4 movt r4, #0x4058
+400204a8 sub sp, sp, #0x1c
+400204ac add r6, r4, #0x20
+400204b0 mov sl, r0
+400204b4 mov r0, r6
+400204b8 mov r8, r2
+400204bc mov r7, r3
+400204c0 mov sb, r1
+400204c4 bl #0x4001d62c
+400204c8 mov r1, #0x20
+400204cc mov r5, r0
+400204d0 mov r0, r6
+400204d4 mov fp, #1
+400204d8 bl #0x4001c714
+400204dc add r0, sp, #0xc
+400204e0 mov r1, #0xc
+400204e4 bl #0x401f47a0
+400204e8 ldr ip, [r4]
+400204ec mov r6, #0xc
+400204f0 add r3, sp, r6
+400204f4 mov lr, #6
+400204f8 str lr, [sp, #0xc]
+400204fc ldr r2, [ip, #0x104]
+40020500 mov r0, ip
+40020504 ldr r1, [ip, #0x100]
+40020508 stm sp, {r6, fp}
+4002050c str sl, [sp, #0x10]
+40020510 str r5, [sp, #0x14]
+40020514 bl #0x402f3824
+40020518 movw r0, #0x7c30
+4002051c movt r0, #0x4055
+40020520 bl #0x40400754
+40020524 mov r0, r5
+40020528 bl #0x4001d530
+4002052c mov r1, #0x20
+40020530 bl #0x4001c42c
+40020534 ldr r3, [r4, #0x20]
+40020538 mov r0, #0
+4002053c str r3, [sb]
+40020540 ldr r1, [r4, #0x24]
+40020544 str r1, [r8]
+40020548 ldr r2, [r4, #0x28]
+4002054c str r2, [r7]
+40020550 add sp, sp, #0x1c
+40020554 pop {r4, r5, r6, r7, r8, sb, sl, fp, pc}
+40020558 push {r4, r5, r6, r7, lr}
+4002055c movw r1, #0x7554
+40020560 mov r5, r0
+40020564 movw r0, #0xece0
+40020568 sub sp, sp, #0x1c
+4002056c mov r2, r5
+40020570 movt r1, #0x4040
+40020574 movt r0, #0x4049
+40020578 movw r4, #0x75c0
+4002057c mov r7, #1
+40020580 bl #0x403fcad4
+40020584 movt r4, #0x4058
+40020588 add r0, sp, #0xc
+4002058c mov r1, #0xc
+40020590 mov r6, #0
+40020594 bl #0x401f47a0
+40020598 ldr r1, [r4]

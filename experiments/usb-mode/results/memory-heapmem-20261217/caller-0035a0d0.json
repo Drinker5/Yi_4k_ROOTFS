@@ -1,0 +1,16 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"address\": \"0035a0d0\",\n  \"length\": 112,\n  \"hex\": \"34 20 94 e5 70 c0 ef e6 38 30 94 e5 64 0d 0f e3 ac 1e 0e e3 00 c0 8d e5 61 10 4a e3 61 00 4a e3 fd 33 f9 eb 00 40 86 e5 ac 0d 0f e3 08 c0 d4 e5 ac 1e 0e e3 b8 20 94 e5 61 00 4a e3 bc 30 94 e5 61 10 4a e3 04 40 8d e5 00 c0 8d e5 f2 33 f9 eb 64 00 95 e5 00 00 50 e3 0a 00 00 0a 68 10 95 e5 61 5e 00 eb 00 20 50 e2 3b 00 00 1a d4 0d 0f e3\",\n  \"ascii\": \"4 ..p...80..d...........a.J.a.J..3...@............... ..a.J..0..a.J..@.......3..d.....P.....h...a^... P.;.......\",\n  \"gaps\": []\n}"
+    }
+  ],
+  "structuredContent": {
+    "address": "0035a0d0",
+    "length": 112,
+    "hex": "34 20 94 e5 70 c0 ef e6 38 30 94 e5 64 0d 0f e3 ac 1e 0e e3 00 c0 8d e5 61 10 4a e3 61 00 4a e3 fd 33 f9 eb 00 40 86 e5 ac 0d 0f e3 08 c0 d4 e5 ac 1e 0e e3 b8 20 94 e5 61 00 4a e3 bc 30 94 e5 61 10 4a e3 04 40 8d e5 00 c0 8d e5 f2 33 f9 eb 64 00 95 e5 00 00 50 e3 0a 00 00 0a 68 10 95 e5 61 5e 00 eb 00 20 50 e2 3b 00 00 1a d4 0d 0f e3",
+    "ascii": "4 ..p...80..d...........a.J.a.J..3...@............... ..a.J..0..a.J..@.......3..d.....P.....h...a^... P.;.......",
+    "gaps": []
+  },
+  "isError": false
+}

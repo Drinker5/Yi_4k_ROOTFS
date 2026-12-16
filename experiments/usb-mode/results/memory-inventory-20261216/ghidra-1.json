@@ -1,0 +1,20 @@
+{
+  "status": "fulfilled",
+  "value": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"function\": {\n    \"name\": \"FUN_003a43fc\",\n    \"address\": \"003a43fc\"\n  },\n  \"code\": \"\\r\\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\r\\n\\r\\nvoid FUN_003a43fc(void)\\r\\n\\r\\n{\\r\\n  uint uVar1;\\r\\n  undefined4 uVar2;\\r\\n  uint uVar3;\\r\\n  undefined4 in_cr4;\\r\\n  undefined4 in_cr5;\\r\\n  undefined4 in_cr6;\\r\\n  undefined4 in_cr7;\\r\\n  undefined4 in_cr8;\\r\\n  \\r\\n  uVar3 = coproc_movefrom_Control();\\r\\n  if ((uVar3 & 4) != 0) {\\r\\n    FUN_003a1f1c();\\r\\n    coproc_moveto_Control(uVar3 & 0xfffffffb);\\r\\n  }\\r\\n  do {\\r\\n  } while (_DAT_a078c140 != 1);\\r\\n  if ((uVar3 & 1) == 0) {\\r\\n    coproc_moveto_Invalidate_Entire_Instruction(0);\\r\\n    coprocessor_moveto(0xf,0,0,0,in_cr8,in_cr5);\\r\\n    FUN_003a1ee4();\\r\\n    coprocessor_moveto(0xf,0,0,0,in_cr8,in_cr6);\\r\\n  }\\r\\n  else {\\r\\n    coproc_moveto_Invalidate_Entire_Instruction(0);\\r\\n    coprocessor_moveto(0xf,0,0,0,in_cr8,in_cr5);\\r\\n    FUN_003a1f1c();\\r\\n    coprocessor_moveto(0xf,0,0,0,in_cr8,in_cr6);\\r\\n  }\\r\\n  coprocessor_moveto(0xf,0,0,DAT_003a44b4,in_cr7,in_cr8);\\r\\n  uVar1 = coprocessor_movefromRt(0xf,0,0,in_cr7,in_cr4);\\r\\n  if ((uVar1 & 2) == 0) {\\r\\n    uVar1 = uVar1 & 0xfffff000;\\r\\n  }\\r\\n  else {\\r\\n    uVar1 = uVar1 & 0xffff0000 | DAT_003a44b4 & 0xffff;\\r\\n  }\\r\\n  coproc_moveto_Translation_table_base_0(uVar1);\\r\\n  if ((uVar3 & 1) == 0) {\\r\\n    uVar2 = 1;\\r\\n  }\\r\\n  else {\\r\\n    uVar2 = 0x31;\\r\\n  }\\r\\n  coproc_moveto_Domain_Access_Control(uVar2);\\r\\n  DataSynchronizationBarrier(0xf);\\r\\n  InstructionSynchronizationBarrier(0xf);\\r\\n  _DAT_a078c140 = 2;\\r\\n  return;\\r\\n}\\r\\n\\r\\n\",\n  \"truncated\": false\n}"
+      }
+    ],
+    "structuredContent": {
+      "function": {
+        "name": "FUN_003a43fc",
+        "address": "003a43fc"
+      },
+      "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nvoid FUN_003a43fc(void)\r\n\r\n{\r\n  uint uVar1;\r\n  undefined4 uVar2;\r\n  uint uVar3;\r\n  undefined4 in_cr4;\r\n  undefined4 in_cr5;\r\n  undefined4 in_cr6;\r\n  undefined4 in_cr7;\r\n  undefined4 in_cr8;\r\n  \r\n  uVar3 = coproc_movefrom_Control();\r\n  if ((uVar3 & 4) != 0) {\r\n    FUN_003a1f1c();\r\n    coproc_moveto_Control(uVar3 & 0xfffffffb);\r\n  }\r\n  do {\r\n  } while (_DAT_a078c140 != 1);\r\n  if ((uVar3 & 1) == 0) {\r\n    coproc_moveto_Invalidate_Entire_Instruction(0);\r\n    coprocessor_moveto(0xf,0,0,0,in_cr8,in_cr5);\r\n    FUN_003a1ee4();\r\n    coprocessor_moveto(0xf,0,0,0,in_cr8,in_cr6);\r\n  }\r\n  else {\r\n    coproc_moveto_Invalidate_Entire_Instruction(0);\r\n    coprocessor_moveto(0xf,0,0,0,in_cr8,in_cr5);\r\n    FUN_003a1f1c();\r\n    coprocessor_moveto(0xf,0,0,0,in_cr8,in_cr6);\r\n  }\r\n  coprocessor_moveto(0xf,0,0,DAT_003a44b4,in_cr7,in_cr8);\r\n  uVar1 = coprocessor_movefromRt(0xf,0,0,in_cr7,in_cr4);\r\n  if ((uVar1 & 2) == 0) {\r\n    uVar1 = uVar1 & 0xfffff000;\r\n  }\r\n  else {\r\n    uVar1 = uVar1 & 0xffff0000 | DAT_003a44b4 & 0xffff;\r\n  }\r\n  coproc_moveto_Translation_table_base_0(uVar1);\r\n  if ((uVar3 & 1) == 0) {\r\n    uVar2 = 1;\r\n  }\r\n  else {\r\n    uVar2 = 0x31;\r\n  }\r\n  coproc_moveto_Domain_Access_Control(uVar2);\r\n  DataSynchronizationBarrier(0xf);\r\n  InstructionSynchronizationBarrier(0xf);\r\n  _DAT_a078c140 = 2;\r\n  return;\r\n}\r\n\r\n",
+      "truncated": false
+    },
+    "isError": false
+  }
+}

@@ -1,0 +1,28 @@
+webcam.bin: Opening for creation
+webcam.bin: Entry  0 checksum D6E85886
+webcam.bin: Entry  1 checksum 2CBFF048
+webcam.bin: Entry  2 checksum 5E12DB41
+webcam.bin: Entry  3 empty
+webcam.bin: Entry  4 checksum 173B3B1B
+webcam.bin: Entry  5 checksum 1435ADC7
+webcam.bin: Entry  6 checksum 262076F3
+webcam.bin: Entry  7 checksum 8B1FE21D
+webcam.bin: Entry  8 checksum ADFA23C3
+webcam.bin: Entry  9 empty
+webcam.bin: Entry 10 empty
+webcam.bin: Entry 11 empty
+webcam.bin: Entry 12 empty
+webcam.bin: Entry 13 empty
+webcam.bin: Entry 14 empty
+webcam.bin: Entry 15 empty
+webcam.bin: Recomputing checksums
+webcam.bin: Entry  0 cumulativ checksum A6CCBDD8
+webcam.bin: Entry  1 cumulativ checksum 854294D1
+webcam.bin: Entry  2 cumulativ checksum CE6DD138
+webcam.bin: Entry  4 cumulativ checksum B13E09F8
+webcam.bin: Entry  5 cumulativ checksum C89031A6
+webcam.bin: Entry  6 cumulativ checksum 4E0CC291
+webcam.bin: Entry  7 cumulativ checksum 9B549191
+webcam.bin: Entry  8 cumulativ checksum B7F84D36
+webcam.bin: Total cummulative checksum 4807B2C9
+webcam.bin: Total checksum F5B1BD48

@@ -1,0 +1,45 @@
+{
+  "goal_status": "active",
+  "files": [
+    {
+      "path": "experiments/usb-mode/results/memory-mmu-20261216/enabled.log",
+      "size": 5987,
+      "sha256": "4b15429ef56c3bcdcb813440af3a78db11e0d2dcc2677b3e9668fa8f0bc24762"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-mmu-20261216/enabled.stderr.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-mmu-20261216/method-notes.json",
+      "size": 386,
+      "sha256": "8b52e1779b991283925acef789880f5c79d5049910dd79e8e5167702de0c59d7"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-mmu-20261216/raw-sctlr.log",
+      "size": 183,
+      "sha256": "34f37624e162699c677b0a2bb2d4570fac5ca76dce0a20f2326d852a31b3426b"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-mmu-20261216/raw-sctlr.stderr.log",
+      "size": 751,
+      "sha256": "5a2b4b266054012363999a5912ad32230bf4bd2a9339bf8128688da50f07400c"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-mmu-20261216/runs.json",
+      "size": 491,
+      "sha256": "37e816fc69bc4295961160f06d3d754d1402793e9185c0483ea6bc450956c069"
+    },
+    {
+      "path": "experiments/usb-mode/check_mmu_runtime.py",
+      "size": 15059,
+      "sha256": "262962fad83a8ff703641088fc010c717d053a46c1d816673af44b52ff5e01c1"
+    },
+    {
+      "path": "experiments/usb-mode/check_queue.py",
+      "size": 3415,
+      "sha256": "4965681fa762f08ac94f2b5c7ba0cf77045b3a772fcf6c0f6cb05fbb5a4174bd"
+    }
+  ]
+}

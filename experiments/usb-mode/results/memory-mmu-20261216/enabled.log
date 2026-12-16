@@ -1,0 +1,230 @@
+PASS two queued starts, full queue unwinds rejected send
+PASS delayed FIFO completion, busy state and direct free
+PASS teardown wins, concurrent start rejected, stale slot rejected
+PASS reused slot, worker returns before sender, final teardown
+{
+  "rtos_sha256": "523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7",
+  "primary_wait": {
+    "sctlr": "0xc50078",
+    "ttbr0": "0xa0b9c000",
+    "dacr": "0x1",
+    "ttbr1": "0x0",
+    "ttbcr": "0x0"
+  },
+  "secondary": {
+    "sctlr": "0xc50078",
+    "ttbr0": "0xa0b9c000",
+    "dacr": "0x1",
+    "ttbr1": "0x0",
+    "ttbcr": "0x0"
+  },
+  "enabled": {
+    "sctlr": "0xc5787d",
+    "ttbr0": "0xa0b9c000",
+    "dacr": "0x1",
+    "ttbr1": "0x0",
+    "ttbcr": "0x0"
+  },
+  "after_fifo": {
+    "sctlr": "0xc5787d",
+    "ttbr0": "0xa0b9c000",
+    "dacr": "0x1",
+    "ttbr1": "0x0",
+    "ttbcr": "0x0"
+  },
+  "rao_corrections": [
+    {
+      "pc": "0xa04a43a4",
+      "requested": "0x7805",
+      "effective": "0xc5787d"
+    }
+  ],
+  "real_patch_page_fetch_controls": [
+    {
+      "entry": "0xa03d2800",
+      "pte": "0x3d243e",
+      "cases": [
+        {
+          "case": "valid",
+          "error": null,
+          "executed": 1,
+          "r0": 7
+        },
+        {
+          "case": "XN",
+          "error": 21,
+          "executed": 0,
+          "r0": 7
+        },
+        {
+          "case": "physical-canary",
+          "error": null,
+          "executed": 1,
+          "r0": 90
+        }
+      ]
+    },
+    {
+      "entry": "0xa03d4900",
+      "pte": "0x3d443e",
+      "cases": [
+        {
+          "case": "valid",
+          "error": null,
+          "executed": 1,
+          "r0": 7
+        },
+        {
+          "case": "XN",
+          "error": 21,
+          "executed": 0,
+          "r0": 7
+        },
+        {
+          "case": "physical-canary",
+          "error": null,
+          "executed": 1,
+          "r0": 90
+        }
+      ]
+    },
+    {
+      "entry": "0xa064e400",
+      "pte": "0x64e43e",
+      "cases": [
+        {
+          "case": "valid",
+          "error": null,
+          "executed": 1,
+          "r0": 7
+        },
+        {
+          "case": "XN",
+          "error": 21,
+          "executed": 0,
+          "r0": 7
+        },
+        {
+          "case": "physical-canary",
+          "error": null,
+          "executed": 1,
+          "r0": 90
+        }
+      ]
+    }
+  ],
+  "captured_rtos_cp15": [
+    "0xc5787d",
+    "0xa0b9c000",
+    "0x1"
+  ],
+  "cp15_roundtrips": [
+    {
+      "outgoing_window": "0xa03d2678",
+      "alternate": {
+        "sctlr": "0xc5787d",
+        "ttbr0": "0x2800000",
+        "dacr": "0x1",
+        "ttbr1": "0x0",
+        "ttbcr": "0x0"
+      },
+      "return_window": "0xa03d4454",
+      "restored": {
+        "sctlr": "0xc5787d",
+        "ttbr0": "0xa0b9c000",
+        "dacr": "0x1",
+        "ttbr1": "0x0",
+        "ttbcr": "0x0"
+      },
+      "alternate_fetch_r0": 90,
+      "restored_fetch_r0": 7
+    },
+    {
+      "outgoing_window": "0xa03d4704",
+      "alternate": {
+        "sctlr": "0xc5787d",
+        "ttbr0": "0x2800000",
+        "dacr": "0x1",
+        "ttbr1": "0x0",
+        "ttbcr": "0x0"
+      },
+      "return_window": "0xa03d4454",
+      "restored": {
+        "sctlr": "0xc5787d",
+        "ttbr0": "0xa0b9c000",
+        "dacr": "0x1",
+        "ttbr1": "0x0",
+        "ttbcr": "0x0"
+      },
+      "alternate_fetch_r0": 90,
+      "restored_fetch_r0": 7
+    }
+  ],
+  "actual_backup_restore": {
+    "backup_at": "0xdc450000",
+    "metadata": "0xdc440000",
+    "creator_window": [
+      "0xa03d02d4",
+      "0xa03d04ac"
+    ],
+    "restore_window": [
+      "0xa03d07fc",
+      "0xa03d0898"
+    ],
+    "restored_bytes": 24608,
+    "mutated_targets_restored": 4,
+    "limits": "event-success fixture; stopped before hardware persistence"
+  },
+  "actual_created_pools": [
+    {
+      "control": "0xa0fd7114",
+      "start": "0xc1100000",
+      "size": "0x1af00000",
+      "signature": "0x42595445",
+      "free": "0x1aeffff8"
+    },
+    {
+      "control": "0xa0fe7220",
+      "start": "0xa2100000",
+      "size": "0x1000000",
+      "signature": "0x42595445",
+      "free": "0xfffff8"
+    }
+  ],
+  "preserved_code": [
+    {
+      "start": "0xa03d2800",
+      "end": "0xa03d3000",
+      "sha256": "c3c83c474b9af24c0c0756c22ec5515fd286570cdc49439c9c2dfad47fac44c4"
+    },
+    {
+      "start": "0xa03d4900",
+      "end": "0xa03d4970",
+      "sha256": "b830c7c5537a65e7aa2654e186f5d3c082147f130d158ff09da3684f8748feaf"
+    },
+    {
+      "start": "0xa03d4990",
+      "end": "0xa03d4b10",
+      "sha256": "fe1af1ec1b878886d2d9875b8036910ea013edc87b36d6e8f402fd2dd3c8dafe"
+    },
+    {
+      "start": "0xa03d4b30",
+      "end": "0xa03d4d70",
+      "sha256": "713311c8dd9cf756093c3807b29931d153adeb119098177c921226fbbb664d13"
+    },
+    {
+      "start": "0xa03d4da0",
+      "end": "0xa03d4f80",
+      "sha256": "9b94310d5d90e5cca874bbd65b1dae66a85678e41c604a4efa97cbdff8998fc1"
+    },
+    {
+      "start": "0xa064e400",
+      "end": "0xa064e700",
+      "sha256": "52ded236c7d2fe0b07dd21fe4cbf21eb4f5b444dd5337bbcf940929e5c45dd04"
+    }
+  ],
+  "context_roundtrip_preserved_patch_state": true,
+  "architectural_reference": "https://documentation-service.arm.com/static/5e7e23ffb471823cb9de5920",
+  "fifo": "four groups passed with MMU enabled",
+  "limits": "Run exact RTOS boot MMU activation and FIFO paths with ARM translation enabled.\n\nDRAM low/high physical views share backing storage. A zeroed MMIO fixture and\none hardware-wakeup stub replace board peripherals. CPU1's table setup executes\nsequentially between CPU0's handshake points. Cortex-A9 SCTLR RAO bits require\nan explicit Unicorn correction; --raw-sctlr preserves the diagnostic failure.\nNo device access; no cache-coherence, DSP or complete scheduler proof.\n"
+}

@@ -1,0 +1,17 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"function\": {\n    \"name\": \"FUN_002cd34c\",\n    \"address\": \"002cd34c\"\n  },\n  \"code\": \"\\r\\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\r\\n\\r\\nvoid FUN_002cd34c(void)\\r\\n\\r\\n{\\r\\n  undefined4 in_r3;\\r\\n  undefined4 unaff_lr;\\r\\n  \\r\\n  FUN_002cef4c();\\r\\n  FUN_002c7e4c();\\r\\n  _DAT_a1797ad4 = _DAT_a14452e8;\\r\\n  _DAT_a1797ad0 = (_DAT_a14452ec >> 3) - 1;\\r\\n  if (2 < _DAT_a1797ad0) {\\r\\n                    /* WARNING: Could not recover jumptable at 0x003fa108. Too many branches */\\r\\n                    /* WARNING: Treating indirect jump as call */\\r\\n    (*DAT_003fa10c)(_DAT_a14452e8,0,_DAT_a1797ad0 * 8,in_r3);\\r\\n    return;\\r\\n  }\\r\\n  switchD_002cd204::default(0xa053aba8,0xa060e06c,0xe4,&DAT_a1797ad0,in_r3,unaff_lr);\\r\\n  FUN_001a7524();\\r\\n  disableFIQinterrupts();\\r\\n  disableIRQinterrupts();\\r\\n  do {\\r\\n                    /* WARNING: Do nothing block with infinite loop */\\r\\n  } while( true );\\r\\n}\\r\\n\\r\\n\",\n  \"truncated\": false\n}"
+    }
+  ],
+  "structuredContent": {
+    "function": {
+      "name": "FUN_002cd34c",
+      "address": "002cd34c"
+    },
+    "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nvoid FUN_002cd34c(void)\r\n\r\n{\r\n  undefined4 in_r3;\r\n  undefined4 unaff_lr;\r\n  \r\n  FUN_002cef4c();\r\n  FUN_002c7e4c();\r\n  _DAT_a1797ad4 = _DAT_a14452e8;\r\n  _DAT_a1797ad0 = (_DAT_a14452ec >> 3) - 1;\r\n  if (2 < _DAT_a1797ad0) {\r\n                    /* WARNING: Could not recover jumptable at 0x003fa108. Too many branches */\r\n                    /* WARNING: Treating indirect jump as call */\r\n    (*DAT_003fa10c)(_DAT_a14452e8,0,_DAT_a1797ad0 * 8,in_r3);\r\n    return;\r\n  }\r\n  switchD_002cd204::default(0xa053aba8,0xa060e06c,0xe4,&DAT_a1797ad0,in_r3,unaff_lr);\r\n  FUN_001a7524();\r\n  disableFIQinterrupts();\r\n  disableIRQinterrupts();\r\n  do {\r\n                    /* WARNING: Do nothing block with infinite loop */\r\n  } while( true );\r\n}\r\n\r\n",
+    "truncated": false
+  },
+  "isError": false
+}

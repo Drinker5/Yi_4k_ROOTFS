@@ -1,0 +1,94 @@
+{
+  "pairs": [
+    {
+      "offset": "0x0",
+      "pointer": "0xA2080000",
+      "length": "0x80000",
+      "end_exclusive": "0xA2100000"
+    },
+    {
+      "offset": "0x8",
+      "pointer": "0xA06520C0",
+      "length": "0x1000",
+      "end_exclusive": "0xA06530C0"
+    },
+    {
+      "offset": "0x10",
+      "pointer": "0xA065B8E0",
+      "length": "0x1000",
+      "end_exclusive": "0xA065C8E0"
+    },
+    {
+      "offset": "0x18",
+      "pointer": "0xA065C8E0",
+      "length": "0x1000",
+      "end_exclusive": "0xA065D8E0"
+    },
+    {
+      "offset": "0x20",
+      "pointer": "0xA06550C0",
+      "length": "0x800",
+      "end_exclusive": "0xA06558C0"
+    },
+    {
+      "offset": "0x28",
+      "pointer": "0xA0688CE0",
+      "length": "0x400",
+      "end_exclusive": "0xA06890E0"
+    },
+    {
+      "offset": "0x30",
+      "pointer": "0xA069A5E0",
+      "length": "0x800",
+      "end_exclusive": "0xA069ADE0"
+    },
+    {
+      "offset": "0x38",
+      "pointer": "0x00000000",
+      "length": "0x0",
+      "end_exclusive": null
+    },
+    {
+      "offset": "0x40",
+      "pointer": "0xA0699DE0",
+      "length": "0x800",
+      "end_exclusive": "0xA069A5E0"
+    },
+    {
+      "offset": "0x48",
+      "pointer": "0xA064F140",
+      "length": "0x1000",
+      "end_exclusive": "0xA0650140"
+    },
+    {
+      "offset": "0x50",
+      "pointer": "0x00000000",
+      "length": "0x0",
+      "end_exclusive": null
+    },
+    {
+      "offset": "0x58",
+      "pointer": "0x00000000",
+      "length": "0x0",
+      "end_exclusive": null
+    }
+  ],
+  "object_words": [
+    "0xA06550C0",
+    "0x00000010",
+    "0x0000000F",
+    "0x00000000",
+    "0x00000000",
+    "0x00000000",
+    "0x00000000",
+    "0x00000000",
+    "0x0000000F",
+    "0x00000000",
+    "0x00000000",
+    "0x00000000",
+    "0x00000000",
+    "0x00000000",
+    "0x00000000",
+    "0x00000000"
+  ]
+}

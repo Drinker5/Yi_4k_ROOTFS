@@ -1,0 +1,28 @@
+control.bin: Opening for creation
+control.bin: Entry  0 checksum D6E85886
+control.bin: Entry  1 checksum 2CBFF048
+control.bin: Entry  2 checksum 5E12DB41
+control.bin: Entry  3 empty
+control.bin: Entry  4 checksum F6E8641E
+control.bin: Entry  5 checksum 1435ADC7
+control.bin: Entry  6 checksum 262076F3
+control.bin: Entry  7 checksum 8B1FE21D
+control.bin: Entry  8 checksum ADFA23C3
+control.bin: Entry  9 empty
+control.bin: Entry 10 empty
+control.bin: Entry 11 empty
+control.bin: Entry 12 empty
+control.bin: Entry 13 empty
+control.bin: Entry 14 empty
+control.bin: Entry 15 empty
+control.bin: Recomputing checksums
+control.bin: Entry  0 cumulativ checksum A6CCBDD8
+control.bin: Entry  1 cumulativ checksum 854294D1
+control.bin: Entry  2 cumulativ checksum CE6DD138
+control.bin: Entry  4 cumulativ checksum BAFAA9F8
+control.bin: Entry  5 cumulativ checksum B72AB799
+control.bin: Entry  6 cumulativ checksum C9806EEA
+control.bin: Entry  7 cumulativ checksum 19273F7A
+control.bin: Entry  8 cumulativ checksum 477D71AA
+control.bin: Total cummulative checksum B8828E55
+control.bin: Total checksum 131C785C

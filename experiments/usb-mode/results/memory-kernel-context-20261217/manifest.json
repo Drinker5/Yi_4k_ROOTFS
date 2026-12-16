@@ -1,0 +1,50 @@
+{
+  "goal_status": "active",
+  "files": [
+    {
+      "path": "experiments/usb-mode/check_mmu_runtime.py",
+      "size": 18318,
+      "sha256": "3bb238a8c3c53a67dbe3fde0b41710b0cc4ca7c8426ee7679e9ab3488791235c"
+    },
+    {
+      "path": "experiments/usb-mode/check_queue.py",
+      "size": 3415,
+      "sha256": "4965681fa762f08ac94f2b5c7ba0cf77045b3a772fcf6c0f6cb05fbb5a4174bd"
+    },
+    {
+      "path": "experiments/usb-mode/extract_kernel_config.py",
+      "size": 1770,
+      "sha256": "793a4b5edca4fcf0594a6cf7e73ac5157a083fd5f89d2f0579e87b1f9e30143c"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-kernel-context-verifier-20261217/exit-code.txt",
+      "size": 1,
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-kernel-context-verifier-20261217/review.md",
+      "size": 1347,
+      "sha256": "7ef789d9023376b83c5d20da34a33772a38dbccbcc20fa0cd46a8b3f5686d455"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-kernel-context-verifier-20261217/stderr.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-kernel-context-verifier-20261217/stdout.log",
+      "size": 6950,
+      "sha256": "bd4343e223cc102bf5ff7963154455983c5d4366a12145c0d6d8e9a830d8d137"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-kernel-config-20261217/kernel.config",
+      "size": 52364,
+      "sha256": "d8c73bf01d5dc96ad676338f9a529ec59a31687e40ee957382c1b60fe6bb629a"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-kernel-config-20261217/metadata.json",
+      "size": 1259,
+      "sha256": "7f40dc83ae506048b7b9d9f66fb713df395fc093256d1c73eb0f87a380e99596"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"address\": \"002c7aa0\",\n  \"length\": 160,\n  \"hex\": \"1f 70 03 eb 88 60 95 e5 18 00 8d e5 06 00 a0 e1 ce c7 04 fa 00 10 a0 e1 06 00 a0 e1 19 43 03 eb 04 00 94 e5 14 10 8d e2 0c 20 a0 e3 71 08 00 eb af ff ff ea 38 04 0d e3 98 14 0d e3 60 10 4a e3 04 20 a0 e1 60 00 4a e3 7f 7d fb eb d6 ff ff ea 00 04 0d e3 98 14 0d e3 60 10 4a e3 60 00 4a e3 79 7d fb eb cb ff ff ea d4 03 0d e3 60 00 4a e3 75 7d fb eb bf ff ff ea 9c 03 0d e3 60 00 4a e3 71 7d fb eb a3 ff ff ea 7c 0e 06 e3 c0 14 0d e3 5a 00 4a e3 60 10 4a e3 b0 52 05 e3 6a 7d fb eb\",\n  \"ascii\": \".p...`.......................C........... ..q.......8.......`.J.. ..`.J..}..............`.J.`.J.y}..........`.J.u}..........`.J.q}......|.......Z.J.`.J..R..j}..\",\n  \"gaps\": []\n}"
+    }
+  ],
+  "structuredContent": {
+    "address": "002c7aa0",
+    "length": 160,
+    "hex": "1f 70 03 eb 88 60 95 e5 18 00 8d e5 06 00 a0 e1 ce c7 04 fa 00 10 a0 e1 06 00 a0 e1 19 43 03 eb 04 00 94 e5 14 10 8d e2 0c 20 a0 e3 71 08 00 eb af ff ff ea 38 04 0d e3 98 14 0d e3 60 10 4a e3 04 20 a0 e1 60 00 4a e3 7f 7d fb eb d6 ff ff ea 00 04 0d e3 98 14 0d e3 60 10 4a e3 60 00 4a e3 79 7d fb eb cb ff ff ea d4 03 0d e3 60 00 4a e3 75 7d fb eb bf ff ff ea 9c 03 0d e3 60 00 4a e3 71 7d fb eb a3 ff ff ea 7c 0e 06 e3 c0 14 0d e3 5a 00 4a e3 60 10 4a e3 b0 52 05 e3 6a 7d fb eb",
+    "ascii": ".p...`.......................C........... ..q.......8.......`.J.. ..`.J..}..............`.J.`.J.y}..........`.J.u}..........`.J.q}......|.......Z.J.`.J..R..j}..",
+    "gaps": []
+  },
+  "isError": false
+}

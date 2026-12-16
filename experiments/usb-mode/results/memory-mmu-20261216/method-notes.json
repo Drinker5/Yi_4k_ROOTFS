@@ -1,0 +1,10 @@
+{
+  "initial_backup_fixture_failure": {
+    "physical_write": "0x6001c050",
+    "pc": "0xa03d0330",
+    "cause": "mapped E001C000 as physical instead of translated 6001C000",
+    "correction": "only fixture physical MMIO map; firmware unchanged"
+  },
+  "Cortex_A9_RAO_source": "https://documentation-service.arm.com/static/5e7e23ffb471823cb9de5920",
+  "goal_status": "active"
+}

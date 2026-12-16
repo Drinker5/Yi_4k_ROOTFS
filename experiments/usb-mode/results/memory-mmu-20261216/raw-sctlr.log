@@ -1,0 +1,1 @@
+{"stage": "primary-MMU-activation-failure", "cp15": {"sctlr": "0x7805", "ttbr0": "0xa0b9c000", "dacr": "0x1", "ttbr1": "0x0", "ttbcr": "0x0"}, "pc": "0xa04a1f64", "corrections": []}

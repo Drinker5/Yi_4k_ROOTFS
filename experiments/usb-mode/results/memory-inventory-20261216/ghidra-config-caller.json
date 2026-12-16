@@ -1,0 +1,36 @@
+{
+  "status": "fulfilled",
+  "value": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"function\": {\n    \"name\": \"FUN_00195b38\",\n    \"address\": \"00195b38\"\n  },\n  \"callers\": {\n    \"items\": [\n      {\n        \"call_site\": \"003a1dec\",\n        \"caller\": {\n          \"name\": \"FUN_003a1dbc\",\n          \"address\": \"003a1dbc\"\n        },\n        \"ref_type\": \"UNCONDITIONAL_CALL\",\n        \"direct\": true\n      }\n    ],\n    \"offset\": 0,\n    \"limit\": 30,\n    \"total\": 1,\n    \"has_more\": false\n  },\n  \"callees\": null\n}"
+      }
+    ],
+    "structuredContent": {
+      "function": {
+        "name": "FUN_00195b38",
+        "address": "00195b38"
+      },
+      "callers": {
+        "items": [
+          {
+            "call_site": "003a1dec",
+            "caller": {
+              "name": "FUN_003a1dbc",
+              "address": "003a1dbc"
+            },
+            "ref_type": "UNCONDITIONAL_CALL",
+            "direct": true
+          }
+        ],
+        "offset": 0,
+        "limit": 30,
+        "total": 1,
+        "has_more": false
+      },
+      "callees": null
+    },
+    "isError": false
+  }
+}

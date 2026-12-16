@@ -1,0 +1,186 @@
+{
+  "head": "fe90977a30299e757860c24e09f0bd87d7193973",
+  "python": "3.12.3 (tags/v3.12.3:f6650f9, Apr  9 2024, 14:05:25) [MSC v.1938 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "dependencies": {
+    "unicorn": "2.1.4",
+    "capstone": "5.0.7",
+    "keystone": "0.9.2"
+  },
+  "artifacts": {
+    "E:/Devices/yi-camera/YI-4K-Z16-v1.10.52-psolyca.bin": {
+      "size": 59188220,
+      "sha256": "d24ce6c53fa2811fe42a11290c23cffbf8f3a1e9b66789a3a04d30db19549c5b"
+    },
+    "F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s": {
+      "size": 7491432,
+      "sha256": "c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141"
+    },
+    "F:/TEMP/opencode/yi-rtos-523634af.experimental.a9s": {
+      "size": 7491432,
+      "sha256": "523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7"
+    },
+    "F:/TEMP/opencode/YI-4K-Z16V13L-1.10.52-webcam-429728b6.experimental.bin": {
+      "size": 59188220,
+      "sha256": "429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b"
+    },
+    "F:/TEMP/opencode/YI-4K-Z16V13L-1.10.52-webcam-8d6cb0f0.experimental.bin": {
+      "size": 59188220,
+      "sha256": "8d6cb0f02977cbdeb758548e62c0d72635381d68c58a46e3c925a72e345a3541"
+    }
+  },
+  "source_sha256": {
+    "experiments\\usb-mode\\auto_rollback.py": "c2f01b469794117b490e2a86bf0622f029e7938ce221a5fe76c3a134f941966f",
+    "experiments\\usb-mode\\build_rtos_image.sh": "c6c3a6925f5aacd62cf3a5349472acb863d7a2b8376b056c31465f6718f6920e",
+    "experiments\\usb-mode\\channel_pool.py": "5638eca4bb2a4a99c6a8f079857354a54cc4238cd3f941ca124835f867744acd",
+    "experiments\\usb-mode\\check.py": "e46cf7b38e590e986d000fd12657f523799a2f481ad3946d7c62f70d60d71936",
+    "experiments\\usb-mode\\check_boot_image.py": "1a75b32c7cb7f286953778617d1dff6d7d4b08a426442bd5cc4afefddefb5ff7",
+    "experiments\\usb-mode\\check_ghidra_callers.py": "0b820794ec2e839ee765dbaac0883f026b7e94d24d405d49260497cb7a647bae",
+    "experiments\\usb-mode\\check_image_container.py": "603f6a52e3ef635bce49f77eefbe48a4400c4807b9cc23c92edfbe048c30dba6",
+    "experiments\\usb-mode\\check_integrated.py": "34d662a5b62f47edef5de139307adcbe95b81865944a77d99d2c292966aa9e3d",
+    "experiments\\usb-mode\\check_late_stop.py": "c34296ecd5d6a3b75eb0ca9ddce177bd870e6cd64a82ba8dfd902385770f3682",
+    "experiments\\usb-mode\\check_layout.py": "300c280df53060b37ec1fbac75b4eda3c89dee973a248700816a67089f6e8474",
+    "experiments\\usb-mode\\check_manager.py": "9bb46ccab14ec89cf4fdfdcca0d65a7c1996e729800b9a03674d0ac7afa4b901",
+    "experiments\\usb-mode\\check_native_list.py": "b7f4b85265d483247cf81cc8ef969ff59d56e3674656065c588085ea0fc4c7c6",
+    "experiments\\usb-mode\\check_queue.py": "4965681fa762f08ac94f2b5c7ba0cf77045b3a772fcf6c0f6cb05fbb5a4174bd",
+    "experiments\\usb-mode\\check_reconfigure.py": "159afc9a10125bffacee2e77c2b7f871dabed5798027b16879ad40364e21d767",
+    "experiments\\usb-mode\\check_release_callers.py": "a26a67b4b2391c1cf3d89f90f2ee6e86f04e9c141ad3104f706a34834c30ab62",
+    "experiments\\usb-mode\\check_shell_uvc.py": "cd9f658519ec1769726b4c1dea714589f620b29f2444830854295e2f2bf70246",
+    "experiments\\usb-mode\\check_start_wait.py": "4cb87e71515c2046f831c2362c30c818cb3f10cded818485ca531de547e59d9d",
+    "experiments\\usb-mode\\check_stop_lifetime.py": "55c64e494412660150bc385d8aaf56e34837fe70c1f6d35439ef6d7ee54944b1",
+    "experiments\\usb-mode\\check_stop_sender.py": "67da9a6029e57fb63e81edbd88ce774ab0ec6c9f6bff83c9d41b5bf2981702fc",
+    "experiments\\usb-mode\\check_stop_wait.py": "47401588e4b80f578d5a995ec8125fadd7fc8a00766b4cdf32238735690e9cc3",
+    "experiments\\usb-mode\\check_uvc_path.py": "0e3c450f305d2c5de53555518de72dda5e9414aad698edcc1b218d96d0393725",
+    "experiments\\usb-mode\\native_retry.py": "526e8c46ad73e5037e7e0aa944975015c7d9cc08e11c761235c7703642b95417",
+    "experiments\\usb-mode\\package.py": "5f88d12ae5e00d876ce58956208c38553d23748239bccfdbfd9877337cbf4025",
+    "experiments\\usb-mode\\pipe_unlock.py": "83233b8687d4e7ab01e7c7fb6d78dcdca2b5dfe1bd155be8f72c63e869957947",
+    "experiments\\usb-mode\\pool_transaction.py": "398e523885d3788c478e74f0b9712a113ad68f01720d99fcb557d8fc2cb690a6",
+    "experiments\\usb-mode\\probe_dshow.py": "22391e7f6b5b76cab2ecf532b933841d18deb690091cf250d7c9fc999522b5f5",
+    "experiments\\usb-mode\\queue_guard.py": "6542c9f2f63a87322c9aa758b391a10556eee503c6aa255eb5cdefc3b99ca73b",
+    "experiments\\usb-mode\\reconfigure_guard.py": "49a33f40c4d7a1ce08c0f2cb16c207f9be56634a88696df80bd4346a172a22a7",
+    "experiments\\usb-mode\\release_callers.py": "668e6e34ee1c6dbde2225caf13fc7036f72942894661ad66d7d15ef0879f39fd",
+    "experiments\\usb-mode\\rtos_link.py": "a236eab5d9ab3ef70c29fb54372a3fef3e4cd9e6d62844de9d8b05d39c7c6e9a",
+    "experiments\\usb-mode\\stop_ack.py": "faf59b0afce1866f7aaf8e7823c227cc0e89bab197b68a4e62018e161a338e61"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Coding\\Yi_4k_ROOTFS\\experiments\\usb-mode\\check_integrated.py",
+        "F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s"
+      ],
+      "exit_code": 0,
+      "log": "experiments\\usb-mode\\results\\20261216-225608\\final\\check_integrated.py.log",
+      "sha256": "9a5f7dd4f12979ce2d0f113ce2e19f4bba9541cfd763cfe3b4ab975f760c0ac9"
+    },
+    {
+      "command": [
+        "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Coding\\Yi_4k_ROOTFS\\experiments\\usb-mode\\check_stop_lifetime.py",
+        "F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s"
+      ],
+      "exit_code": 0,
+      "log": "experiments\\usb-mode\\results\\20261216-225608\\final\\check_stop_lifetime.py.log",
+      "sha256": "4d4005843f1c3c193d41747126362db9a8eef9c9e8723908d7ee3963ddcd4e0d"
+    },
+    {
+      "command": [
+        "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Coding\\Yi_4k_ROOTFS\\experiments\\usb-mode\\check_late_stop.py",
+        "F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s"
+      ],
+      "exit_code": 0,
+      "log": "experiments\\usb-mode\\results\\20261216-225608\\final\\check_late_stop.py.log",
+      "sha256": "4e45f82128d2e8569ca93be149fcf9913f06f3ce68141ea936e8dc4b463de4dd"
+    },
+    {
+      "command": [
+        "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Coding\\Yi_4k_ROOTFS\\experiments\\usb-mode\\check_reconfigure.py",
+        "F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s"
+      ],
+      "exit_code": 0,
+      "log": "experiments\\usb-mode\\results\\20261216-225608\\final\\check_reconfigure.py.log",
+      "sha256": "ff15bb0e1c41df9194352220e14fe91d0db316b08063772ccaf4b49211917e82"
+    },
+    {
+      "command": [
+        "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Coding\\Yi_4k_ROOTFS\\experiments\\usb-mode\\check_release_callers.py",
+        "F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s"
+      ],
+      "exit_code": 0,
+      "log": "experiments\\usb-mode\\results\\20261216-225608\\final\\check_release_callers.py.log",
+      "sha256": "e21751e65e9287f5eba31b6fd55a5aa96f322893e975512bbaa3154dfee4bc1f"
+    },
+    {
+      "command": [
+        "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Coding\\Yi_4k_ROOTFS\\experiments\\usb-mode\\check_native_list.py",
+        "F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s"
+      ],
+      "exit_code": 0,
+      "log": "experiments\\usb-mode\\results\\20261216-225608\\final\\check_native_list.py.log",
+      "sha256": "14403559998251789df991a8ddbb64db60c691127df3f17734ac0ca4b2f55b50"
+    },
+    {
+      "command": [
+        "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Coding\\Yi_4k_ROOTFS\\experiments\\usb-mode\\check_stop_sender.py",
+        "F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s",
+        "F:/TEMP/opencode/YI-4K-Z16V13L-1.10.52-webcam-8d6cb0f0.experimental.bin"
+      ],
+      "exit_code": 0,
+      "log": "experiments\\usb-mode\\results\\20261216-225608\\final\\check_stop_sender.py.log",
+      "sha256": "175bd547fd0b88d4b4024500fd35734c1e47ba4828fa07f8088aaac292d81ae9"
+    },
+    {
+      "command": [
+        "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Coding\\Yi_4k_ROOTFS\\experiments\\usb-mode\\check_manager.py",
+        "F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s",
+        "--ack",
+        "--linked"
+      ],
+      "exit_code": 0,
+      "log": "experiments\\usb-mode\\results\\20261216-225608\\final\\check_manager.py.log",
+      "sha256": "fbb2c186923ab94fd1e1df825d6068cab16133804ee6e53050b6c8963a8fab98"
+    },
+    {
+      "command": [
+        "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Coding\\Yi_4k_ROOTFS\\experiments\\usb-mode\\check_image_container.py",
+        "E:/Devices/yi-camera/YI-4K-Z16-v1.10.52-psolyca.bin",
+        "F:/TEMP/opencode/YI-4K-Z16V13L-1.10.52-webcam-429728b6.experimental.bin",
+        "F:/TEMP/opencode/yi-rtos-523634af.experimental.a9s"
+      ],
+      "exit_code": 0,
+      "log": "experiments\\usb-mode\\results\\20261216-225608\\final\\check_image_container.py.log",
+      "sha256": "a7bedd910b66f5e3cfa3ed2c84e3d35f7d9b21c0703b4b322a655f93d7887fbc"
+    },
+    {
+      "command": [
+        "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Coding\\Yi_4k_ROOTFS\\experiments\\usb-mode\\check_boot_image.py",
+        "F:/TEMP/opencode/YI-4K-Z16V13L-1.10.52-webcam-429728b6.experimental.bin",
+        "--stock-rtos",
+        "F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s",
+        "--sha256",
+        "429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b"
+      ],
+      "exit_code": 0,
+      "log": "experiments\\usb-mode\\results\\20261216-225608\\final\\check_boot_image.py.log",
+      "sha256": "23a9c7127989036d002cce86ac0d046064dd63950a393f240a932d76b3dd0257"
+    }
+  ]
+}

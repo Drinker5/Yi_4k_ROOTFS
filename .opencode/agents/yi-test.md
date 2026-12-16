@@ -1,7 +1,7 @@
 ---
 description: Создаёт и запускает изолированные стенды YI 4K, проверяет сборки, отказы и восстановление без камеры.
 mode: subagent
-model: openai/gpt-6-luna#high
+model: openai/gpt-6-luna#low
 permissions:
   - action: subagent
     resource: "*"

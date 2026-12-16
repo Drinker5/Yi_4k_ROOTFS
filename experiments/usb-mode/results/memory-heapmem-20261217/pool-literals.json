@@ -1,0 +1,16 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"address\": \"00087de8\",\n  \"length\": 16,\n  \"hex\": \"3f 00 10 a3 ff ff ff db 1c b7 55 a0 48 01 07 e3\",\n  \"ascii\": \"?.........U.H...\",\n  \"gaps\": []\n}"
+    }
+  ],
+  "structuredContent": {
+    "address": "00087de8",
+    "length": 16,
+    "hex": "3f 00 10 a3 ff ff ff db 1c b7 55 a0 48 01 07 e3",
+    "ascii": "?.........U.H...",
+    "gaps": []
+  },
+  "isError": false
+}

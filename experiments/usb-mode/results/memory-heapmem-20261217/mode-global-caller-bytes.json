@@ -1,0 +1,16 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"address\": \"0008768c\",\n  \"length\": 80,\n  \"hex\": \"0b 06 0c eb 06 10 a0 e1 05 00 a0 e1 15 7c 01 eb 0c c0 9d e5 00 10 99 e5 00 00 9a e5 00 20 9c e5 10 c0 8d e5 17 7c 01 eb 56 ff ff eb 04 00 a0 e1 8f fb ff eb a4 05 05 e3 bc e0 0b e3 5c 20 01 e3 98 1f 0a e3 a3 01 4a e3 78 e0 4a e3 a3 21 4a e3\",\n  \"ascii\": \".............|............... .......|..V...................\\\\ ........J.x.J..!J.\",\n  \"gaps\": []\n}"
+    }
+  ],
+  "structuredContent": {
+    "address": "0008768c",
+    "length": 80,
+    "hex": "0b 06 0c eb 06 10 a0 e1 05 00 a0 e1 15 7c 01 eb 0c c0 9d e5 00 10 99 e5 00 00 9a e5 00 20 9c e5 10 c0 8d e5 17 7c 01 eb 56 ff ff eb 04 00 a0 e1 8f fb ff eb a4 05 05 e3 bc e0 0b e3 5c 20 01 e3 98 1f 0a e3 a3 01 4a e3 78 e0 4a e3 a3 21 4a e3",
+    "ascii": ".............|............... .......|..V...................\\ ........J.x.J..!J.",
+    "gaps": []
+  },
+  "isError": false
+}

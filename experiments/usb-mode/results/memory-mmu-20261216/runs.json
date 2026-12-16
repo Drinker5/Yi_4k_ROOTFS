@@ -1,0 +1,25 @@
+[
+  {
+    "command": [
+      "py",
+      "-3",
+      "-B",
+      "experiments/usb-mode/check_mmu_runtime.py",
+      "F:/TEMP/opencode/yi-rtos-523634af.experimental.a9s"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0
+  },
+  {
+    "command": [
+      "py",
+      "-3",
+      "-B",
+      "experiments/usb-mode/check_mmu_runtime.py",
+      "F:/TEMP/opencode/yi-rtos-523634af.experimental.a9s",
+      "--raw-sctlr"
+    ],
+    "exit_code": 1,
+    "expected_exit": 1
+  }
+]

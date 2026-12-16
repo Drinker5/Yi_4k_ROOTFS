@@ -1,0 +1,18 @@
+OBSERVED stock wait persists refused 0xffffffff
+OBSERVED stock wait persists send_error 0xb
+OBSERVED stock wait persists never_ready 0x0
+PASS stock success ready
+PASS stock success late_ready
+OBSERVED stock wait persists last_ready 0x0
+OBSERVED stock wait persists after_last_sample 0x0
+OBSERVED stock wait persists mutex_error 0x0
+OBSERVED stock wait persists unlock_error 0x0
+PASS refused polls 0 result 0xffffffff ABI restored
+PASS send_error polls 0 result 0xb ABI restored
+PASS never_ready polls 500 result 0xffffffff ABI restored
+PASS ready polls 1 result 0x0 ABI restored
+PASS late_ready polls 3 result 0x0 ABI restored
+PASS last_ready polls 500 result 0x0 ABI restored
+PASS after_last_sample polls 500 result 0xffffffff ABI restored
+PASS mutex_error polls 1 result 0xd ABI restored
+PASS unlock_error polls 1 result 0xd ABI restored

@@ -1,0 +1,32 @@
+PASS native release error 0xa0174a60 0xffffffff ABI/resources preserved
+PASS native release error 0xa0174a60 0xd ABI/resources preserved
+PASS native release success continuation 0xa0174a64
+PASS native release error 0xa0174bf8 0xffffffff ABI/resources preserved
+PASS native release error 0xa0174bf8 0xd ABI/resources preserved
+PASS native release success continuation 0xa0174bfc
+PASS native release error 0xa0174f04 0xffffffff ABI/resources preserved
+PASS native release error 0xa0174f04 0xd ABI/resources preserved
+PASS native release success continuation 0xa0174f08
+PASS native release error 0xa0174f6c 0xffffffff ABI/resources preserved
+PASS native release error 0xa0174f6c 0xd ABI/resources preserved
+PASS native release success continuation 0xa0174f70
+PASS native release error 0xa0175044 0xffffffff ABI/resources preserved
+PASS native release error 0xa0175044 0xd ABI/resources preserved
+PASS native release success continuation 0xa0175048
+PASS native release error 0xa01a2400 0xffffffff ABI/resources preserved
+PASS native release error 0xa01a2400 0xd ABI/resources preserved
+PASS native release success continuation 0xa01a2404
+PASS native release error 0xa01a3734 0xffffffff ABI/resources preserved
+PASS native release error 0xa01a3734 0xd ABI/resources preserved
+PASS native release success continuation 0xa01a3738
+PASS native release error 0xa01a37cc 0xffffffff ABI/resources preserved
+PASS native release error 0xa01a37cc 0xd ABI/resources preserved
+PASS native release success continuation 0xa01a37d0
+PASS native release error 0xa01b0f00 0xffffffff ABI/resources preserved
+PASS native release error 0xa01b0f00 0xd ABI/resources preserved
+PASS native release success continuation 0xa01b0f04
+PASS actual switch case 10 reaches 0xa0174a60 and propagates refusal
+PASS actual switch case 1 reaches 0xa0174bf8 and propagates refusal
+PASS actual switch case 8 reaches 0xa0174f04 and propagates refusal
+PASS actual switch case 3 reaches 0xa0174f6c and propagates refusal
+PASS actual switch case 9 reaches 0xa0175044 and propagates refusal

@@ -1,0 +1,200 @@
+stock c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+PASS timeout polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS send_error polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS manager waits on channel mutex before first sleep, outer held
+PASS null_handle nested False outer count 1 REC flags 0x100000
+PASS invalid_pipe nested False outer count 1 REC flags 0x100000
+PASS unsupported_mode nested False outer count 0 REC flags 0x100000
+PASS full queue blocks before polling, depth 1
+PASS recursive polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS negative filter skips REC dispatch
+PASS sample500 polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS null_handle nested True outer count 2 REC flags 0x100000
+PASS invalid_pipe nested True outer count 2 REC flags 0x100000
+PASS unsupported_mode nested True outer count 1 REC flags 0x100000
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "experiments/usb-mode/check_manager.py", line 1100, in <module>
+    trial(name, fixed=True, guarded=True, propagate=True, bounded=True, stop_patch=True, ack=True)
+  File "experiments/usb-mode/check_manager.py", line 1023, in trial
+PASS worker_ok zero streams, state 1, unlocked
+PASS worker_error zero streams, state 1, unlocked
+PASS nested worker wait, state D differs from REC-05
+unlock c0c230a0b038c49024b833c9bab64975c8b096c2aecb27b5c9ea7300fe8dce89
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+PASS timeout polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS send_error polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS manager waits on channel mutex before first sleep, outer held
+PASS null_handle nested False outer count 0 REC flags 0x100000
+PASS invalid_pipe nested False outer count 0 REC flags 0x100000
+PASS unsupported_mode nested False outer count 0 REC flags 0x100000
+PASS full queue blocks before polling, depth 1
+PASS recursive polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS negative filter skips REC dispatch
+PASS sample500 polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS null_handle nested True outer count 1 REC flags 0x100000
+PASS invalid_pipe nested True outer count 1 REC flags 0x100000
+PASS unsupported_mode nested True outer count 1 REC flags 0x100000
+PASS worker_ok zero streams, state 1, unlocked
+PASS worker_error zero streams, state 1, unlocked
+PASS nested worker wait, state D differs from REC-05
+guard 621794cd8ad25bcd6f065bdb87dd35929477876e2e888e7e5991efe6ac5407f4
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+PASS timeout polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS send_error polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS manager waits on channel mutex before first sleep, outer held
+PASS null_handle nested False outer count 0 REC flags 0x0
+PASS invalid_pipe nested False outer count 0 REC flags 0x0
+PASS unsupported_mode nested False outer count 0 REC flags 0x0
+PASS full queue blocks before polling, depth 1
+PASS recursive polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS negative filter skips REC dispatch
+PASS sample500 polls 500 method 0xffffffff callback before unlock, REC flag set
+PASS null_handle nested True outer count 1 REC flags 0x0
+PASS invalid_pipe nested True outer count 1 REC flags 0x0
+PASS unsupported_mode nested True outer count 1 REC flags 0x0
+PASS worker_ok zero streams, state 1, unlocked
+PASS worker_error zero streams, state 1, unlocked
+PASS nested worker wait, state D differs from REC-05
+propagate b7e1d1957ed9a49eb37bc9e213ecce364c87fae27755838a55e85ccc27a70754
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+PASS timeout method error propagated, no callback or REC flag
+PASS send_error method error propagated, no callback or REC flag
+PASS manager waits on channel mutex before first sleep, outer held
+PASS null_handle nested False outer count 0 REC flags 0x0
+PASS invalid_pipe nested False outer count 0 REC flags 0x0
+PASS unsupported_mode nested False outer count 0 REC flags 0x0
+PASS full queue blocks before polling, depth 1
+PASS recursive method error propagated, no callback or REC flag
+PASS negative filter skips REC dispatch
+PASS sample500 method error propagated, no callback or REC flag
+PASS null_handle nested True outer count 1 REC flags 0x0
+PASS invalid_pipe nested True outer count 1 REC flags 0x0
+PASS unsupported_mode nested True outer count 1 REC flags 0x0
+PASS worker_ok zero streams, state 1, unlocked
+PASS worker_error zero streams, state 1, unlocked
+PASS nested worker wait, state D differs from REC-05
+bounded df194d75cbac244a79a59ce916ceb4159bfa25f94d3f726660d6b07aa7eb1530
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+PASS timeout method error propagated, no callback or REC flag
+PASS send_error rejected before polling
+PASS busy channel preserved worker lock, manager returned
+PASS null_handle nested False outer count 0 REC flags 0x0
+PASS invalid_pipe nested False outer count 0 REC flags 0x0
+PASS unsupported_mode nested False outer count 0 REC flags 0x0
+PASS full rejected before polling
+PASS recursive method error propagated, no callback or REC flag
+PASS negative filter skips REC dispatch
+PASS sample500 polls 500 method 0x0 callback before unlock, REC flag set
+PASS null_handle nested True outer count 1 REC flags 0x0
+PASS invalid_pipe nested True outer count 1 REC flags 0x0
+PASS unsupported_mode nested True outer count 1 REC flags 0x0
+PASS worker_ok zero streams, state 1, unlocked
+PASS worker_error zero streams, state 1, unlocked
+PASS nested worker wait, state D differs from REC-05
+PASS last_ready polls 500 method 0x0 callback before unlock, REC flag set
+Observed late stock stop reaches fatal path before posting
+Observed stale ready accepted on direct pipe retry without teardown
+PASS late method error propagated, no callback or REC flag
+Observed after_return stock stop reaches fatal path before posting
+Observed stale ready accepted on direct pipe retry without teardown
+PASS after_return method error propagated, no callback or REC flag
+Observed partial stock stop reaches fatal path before posting
+PASS partial launch reproduced: first still ready, second rejected
+PASS async_ok no polling
+PASS async_error no polling
+Observed partial_clean stock stop reaches fatal path before posting
+Observed channel stop 0x0 hardware stub 0x0
+PASS partial_clean only first channel received stop
+Observed partial_dsp_error stock stop reaches fatal path before posting
+Observed channel stop 0x0 hardware stub 0xffffffff
+PASS partial_dsp_error only first channel received stop
+Observed channel stop 0x0 hardware stub 0x0
+PASS late_clean retry without new worker progress timed out
+Observed channel stop 0x0 hardware stub 0x0
+PASS fresh_ready retry saw new transition after cleanup
+PASS pending_zero reproduced premature stop success before dispatch
+stop ae4f4a04904d0a2d86f286071709ce7cd68397218b3c4f99b92126828a0bbcad
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+PASS timeout method error propagated, no callback or REC flag
+PASS send_error rejected before polling
+PASS busy channel preserved worker lock, manager returned
+PASS null_handle nested False outer count 0 REC flags 0x0
+PASS invalid_pipe nested False outer count 0 REC flags 0x0
+PASS unsupported_mode nested False outer count 0 REC flags 0x0
+PASS full rejected before polling
+PASS recursive method error propagated, no callback or REC flag
+PASS negative filter skips REC dispatch
+PASS sample500 polls 500 method 0x0 callback before unlock, REC flag set
+PASS null_handle nested True outer count 1 REC flags 0x0
+PASS invalid_pipe nested True outer count 1 REC flags 0x0
+PASS unsupported_mode nested True outer count 1 REC flags 0x0
+PASS worker_ok zero streams, state 1, unlocked
+PASS worker_error zero streams, state 1, unlocked
+PASS nested worker wait, state D differs from REC-05
+PASS last_ready polls 500 method 0x0 callback before unlock, REC flag set
+Observed late stock stop reaches fatal path before posting
+Observed stale ready accepted on direct pipe retry without teardown
+PASS late method error propagated, no callback or REC flag
+    channel_stop()
+Observed after_return stock stop reaches fatal path before posting
+Observed stale ready accepted on direct pipe retry without teardown
+PASS after_return method error propagated, no callback or REC flag
+Observed partial stock stop reaches fatal path before posting
+PASS partial launch reproduced: first still ready, second rejected
+PASS async_ok no polling
+PASS async_error no polling
+Observed partial_clean stock stop reaches fatal path before posting
+Observed channel stop 0x0 hardware stub 0x0
+PASS partial_clean only first channel received stop
+Observed partial_dsp_error stock stop reaches fatal path before posting
+Observed channel stop 0xffffffff hardware stub 0xffffffff
+PASS partial_dsp_error only first channel received stop
+Observed channel stop 0x0 hardware stub 0x0
+PASS late_clean retry without new worker progress timed out
+Observed channel stop 0x0 hardware stub 0x0
+PASS fresh_ready retry saw new transition after cleanup
+PASS pending_zero reproduced premature stop success before dispatch
+Observed partial_stop_busy stock stop reaches fatal path before posting
+PASS partial_stop_busy only first channel received stop
+Observed partial_stop_full stock stop reaches fatal path before posting
+PASS partial_stop_full only first channel received stop
+Integrated RTOS 523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+PASS timeout method error propagated, no callback or REC flag
+PASS send_error rejected before polling
+PASS busy channel preserved worker lock, manager returned
+PASS null_handle nested False outer count 0 REC flags 0x0
+PASS invalid_pipe nested False outer count 0 REC flags 0x0
+PASS unsupported_mode nested False outer count 0 REC flags 0x0
+PASS full rejected before polling
+PASS recursive method error propagated, no callback or REC flag
+PASS negative filter skips REC dispatch
+PASS sample500 polls 500 method 0x0 callback before unlock, REC flag set
+Stop ticket regression variants
+PASS pending_zero unconfirmed stop quarantined
+  File "experiments/usb-mode/check_manager.py", line 593, in channel_stop
+PASS stale_ack unconfirmed stop quarantined
+PASS wrong_channel unconfirmed stop quarantined
+PASS refused ticket wrap
+PASS late_ack unconfirmed stop quarantined
+Observed partial_clean stock stop reaches fatal path before posting
+Observed channel stop 0x0 hardware stub 0x0
+PASS partial_clean only first channel received stop
+Observed partial_dsp_error stock stop reaches fatal path before posting
+Observed channel stop 0xffffffff hardware stub 0xffffffff
+PASS partial_dsp_error only first channel received stop
+case late_clean
+ack True
+failed False
+SLOT 2688372672
+saved_sp 2717908992
+r0 sp 0xffffffff 0xa2000000
+state 010000000100000001000000c09e9ca100000000000000000000000000000000000000000000000000000000000000000000000001000000
+    assert get(SP)==saved_sp and get(R0)==(0xffffffff if failed else 0)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

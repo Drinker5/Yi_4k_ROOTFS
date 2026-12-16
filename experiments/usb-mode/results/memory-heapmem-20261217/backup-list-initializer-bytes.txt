@@ -1,0 +1,67 @@
+a03c6578 push {r4, r5, r6, r7, r8, lr}
+a03c657c movw r5, #0x6f64
+a03c6580 movt r5, #0xa179
+a03c6584 movw r3, #0x40b
+a03c6588 ldr r2, [r5, #4]
+a03c658c cmp r2, r3
+a03c6590 bhi #0xa03c65b8
+a03c6594 movw r0, #0xaba8
+a03c6598 movw r1, #0xce64
+a03c659c movt r1, #0xa060
+a03c65a0 movw r2, #0x728
+a03c65a4 movt r0, #0xa053
+a03c65a8 bl #0xa02a70ec
+a03c65ac bl #0xa02a7524
+a03c65b0 cpsid if
+a03c65b4 b #0xa03c65b4
+a03c65b8 bl #0xa04a3bd4
+a03c65bc ldr r1, [r5]
+a03c65c0 mov r4, r0
+a03c65c4 movw r2, #0xaaab
+a03c65c8 movw r0, #0x1110
+a03c65cc movt r2, #0xaaaa
+a03c65d0 movt r0, #0x1953
+a03c65d4 str r1, [r4]
+a03c65d8 mov ip, #0
+a03c65dc ldr r3, [r5, #4]
+a03c65e0 str r0, [r1, #0x3f0]
+a03c65e4 ldr r1, [r4]
+a03c65e8 sub r3, r3, #0x400
+a03c65ec ldr r0, [r5]
+a03c65f0 umull r2, r3, r3, r2
+a03c65f4 add r0, r0, #0x400
+a03c65f8 lsr r3, r3, #3
+a03c65fc str r3, [r1, #0x3f4]
+a03c6600 ldr r3, [r4]
+a03c6604 str ip, [r3, #0x3f8]
+a03c6608 ldr r6, [r4]
+a03c660c bl #0xa04a3b24
+a03c6610 str r0, [r6, #0x3fc]
+a03c6614 movw r0, #0x1b20
+a03c6618 movt r0, #0xa03d
+a03c661c ldr r8, [r4]
+a03c6620 bl #0xa04a3b24
+a03c6624 mov r7, r0
+a03c6628 movw r0, #0x2160
+a03c662c movt r0, #0xa03d
+a03c6630 bl #0xa04a3b24
+a03c6634 mov r6, r0
+a03c6638 movw r0, #0x1ee0
+a03c663c movt r0, #0xa03d
+a03c6640 bl #0xa04a3b24
+a03c6644 mov r2, r6
+a03c6648 mov r3, r0
+a03c664c mov r1, r7
+a03c6650 mov r0, r8
+a03c6654 bl #0xa03d1b00
+a03c6658 ldr r1, [r5, #4]
+a03c665c ldr r0, [r4]
+a03c6660 bl #0xa0498728
+a03c6664 ldr r0, [r4]
+a03c6668 bl #0xa04a3b24
+a03c666c mov r1, #0x20
+a03c6670 str r0, [r4]
+a03c6674 mov r0, r4
+a03c6678 bl #0xa0498728
+a03c667c pop {r4, r5, r6, r7, r8, lr}
+a03c6680 b #0xa03c5798

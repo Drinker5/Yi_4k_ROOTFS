@@ -1,0 +1,169 @@
+caller-00087180.json
+a0187180 mov r1, #1
+a0187184 bl #0xa0483a10
+a0187188 cmp r0, #0
+a018718c bne #0xa0187274
+a0187190 mov r3, #0
+a0187194 mov r1, #2
+a0187198 add r2, sp, #0x18
+a018719c add ip, sp, #0x1c
+a01871a0 add r0, sp, #0x20
+a01871a4 str r4, [sp, #0x78]
+a01871a8 strb r3, [sp, #0x28]
+a01871ac movw r4, #0x6667
+a01871b0 strh r3, [sp, #0x72]
+a01871b4 movt r4, #0x6666
+a01871b8 str r1, [sp, #0x2c]
+a01871bc strh r1, [sp, #0x70]
+a01871c0 str r2, [sp, #0x74]
+a01871c4 str r2, [sp, #0x30]
+a01871c8 str ip, [sp, #0x34]
+a01871cc bl #0xa0308b88
+a01871d0 lsl r3, r0, #2
+a01871d4 rsb r0, r3, r0, lsl #4
+a01871d8 smull r4, r5, r0, r4
+a01871dc asr r3, r0, #0x1f
+a01871e0 rsb r3, r3, r5, asr #2
+a01871e4 cmp r3, #0
+a01871e8 str r3, [sp, #0x6c]
+a01871ec bne #0xa0187228
+a01871f0 mov r3, #2
+a01871f4 mov ip, #6
+a01871f8 mov r1, #9
+a01871fc mov r2, #0xb
+a0187200 add r0, sp, #0x58
+a0187204 str ip, [sp, #0x8c]
+a0187208 str r3, [sp, #0x90]
+a018720c str r3, [sp, #0x88]
+a0187210 str r3, [sp, #0x98]
+a0187214 str r1, [sp, #0x84]
+a0187218 str r2, [sp, #0x94]
+a018721c bl #0xa0471570
+caller-0035a0d0.json
+a045a0d0 ldr r2, [r4, #0x34]
+a045a0d4 uxtb ip, r0
+a045a0d8 ldr r3, [r4, #0x38]
+a045a0dc movw r0, #0xfd64
+a045a0e0 movw r1, #0xeeac
+a045a0e4 str ip, [sp]
+a045a0e8 movt r1, #0xa061
+a045a0ec movt r0, #0xa061
+a045a0f0 bl #0xa02a70ec
+a045a0f4 str r4, [r6]
+a045a0f8 movw r0, #0xfdac
+a045a0fc ldrb ip, [r4, #8]
+a045a100 movw r1, #0xeeac
+a045a104 ldr r2, [r4, #0xb8]
+a045a108 movt r0, #0xa061
+a045a10c ldr r3, [r4, #0xbc]
+a045a110 movt r1, #0xa061
+a045a114 str r4, [sp, #4]
+a045a118 str ip, [sp]
+a045a11c bl #0xa02a70ec
+a045a120 ldr r0, [r5, #0x64]
+a045a124 cmp r0, #0
+a045a128 beq #0xa045a158
+a045a12c ldr r1, [r5, #0x68]
+a045a130 bl #0xa0471abc
+a045a134 subs r2, r0, #0
+a045a138 bne #0xa045a22c
+a045a13c movw r0, #0xfdd4
+caller-0035b220.json
+a045b220 str r3, [r4, #0x58]
+a045b224 ldr r3, [r5, #0xc]
+a045b228 ldr lr, [r5, #8]
+a045b22c sub r3, r3, #1
+a045b230 add r3, lr, r3
+a045b234 str r3, [r4, #0x5c]
+a045b238 ldr r3, [r5, #8]
+a045b23c str r3, [r4, #0x64]
+a045b240 ldr r3, [r5, #8]
+a045b244 stm r4, {r4, ip}
+a045b248 strb r2, [r4, #9]
+a045b24c str r3, [r4, #0x60]
+a045b250 str r2, [r4, #0x68]
+a045b254 strb r2, [r4, #0xb8]
+a045b258 str r4, [r6]
+a045b25c ldrb ip, [r4, #8]
+a045b260 ldr r3, [r4, #0x5c]
+a045b264 ldr r2, [r4, #0x58]
+a045b268 str ip, [sp]
+a045b26c str r4, [sp, #4]
+a045b270 bl #0xa02a70ec
+a045b274 ldr r0, [r5, #0x10]
+a045b278 cmp r0, #0
+a045b27c beq #0xa045b2ac
+a045b280 ldr r1, [r5, #0x14]
+a045b284 bl #0xa0471abc
+a045b288 subs r2, r0, #0
+a045b28c bne #0xa045b35c
+a045b290 movw r0, #0x6e8
+a045b294 movw r1, #0x13c
+a045b298 movt r0, #0xa062
+a045b29c movt r1, #0xa062
+caller-0036d570.json
+a046d570 ldr r1, [sp, #0x44]
+a046d574 bfi r3, r2, #0, #1
+a046d578 ldr r2, [sp, #0x4c]
+a046d57c bfi r3, sb, #1, #1
+a046d580 bfi r3, r2, #2, #1
+a046d584 ldr r2, [sp, #0x3c]
+a046d588 bfi r3, r2, #3, #1
+a046d58c ldr r2, [sp, #0x40]
+a046d590 bfi r3, r2, #5, #1
+a046d594 ldr r2, [sp, #0x78]
+a046d598 strb r3, [sp, #0xb8]
+a046d59c ldrh r3, [r2]
+a046d5a0 bfi r3, r1, #6, #4
+a046d5a4 strh r3, [r2]
+a046d5a8 ldrb r3, [sp, #0xb8]
+a046d5ac ands r0, r3, #1
+a046d5b0 bne #0xa046ddbc
+a046d5b4 bl #0xa0471af0
+a046d5b8 ldr r1, [r4, #0x50]
+a046d5bc ldr r0, [r4, #0x4c]
+a046d5c0 cmp r1, #0
+a046d5c4 bne #0xa046d5d0
+a046d5c8 cmp r0, #0
+a046d5cc beq #0xa046d5d4
+a046d5d0 bl #0xa0471abc
+a046d5d4 ldr r3, [sp, #0x80]
+a046d5d8 add ip, sp, #0x90
+a046d5dc ldrh r1, [ip, #-2]
+a046d5e0 movw r0, #0x3888
+a046d5e4 ldrh r2, [ip], #-2
+a046d5e8 movt r0, #0xa062
+a046d5ec eor r5, r3, #0x40000000
+caller-0036e1b8.json
+a046e1b8 add r3, r8, #0xbe0000
+a046e1bc ldr r2, [sp, #0x5c]
+a046e1c0 add r3, r3, #0x5000
+a046e1c4 str r3, [r5, #0x780]
+a046e1c8 movw r3, #0x78e
+a046e1cc mov r0, ip
+a046e1d0 movw ip, #0x78c
+a046e1d4 str r2, [r5, #0x77c]
+a046e1d8 mov r2, #0xf00
+a046e1dc strh r2, [r5, ip]
+a046e1e0 mov ip, #0x870
+a046e1e4 str r2, [r5, #0x784]
+a046e1e8 sub r1, r7, #0x14
+a046e1ec strh ip, [r5, r3]
+a046e1f0 add r5, r8, #0x13c0000
+a046e1f4 bl #0xa02c49ec
+a046e1f8 cmp r0, #0
+a046e1fc add r5, r5, #0xe000
+a046e200 bne #0xa046d568
+a046e204 ldr r3, [sp, #0x58]
+a046e208 mov r0, r5
+a046e20c add r7, r8, r3
+a046e210 rsb r7, r5, r7
+a046e214 mov r1, r7
+a046e218 bl #0xa0471abc
+a046e21c movw r0, #0x3858
+a046e220 mov r2, r7
+a046e224 mov r1, r5
+a046e228 movt r0, #0xa062
+a046e22c bl #0xa02a70ec
+a046e230 b #0xa046d568
+a046e234 mov r0, #0

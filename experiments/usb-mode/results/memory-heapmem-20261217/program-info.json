@@ -1,0 +1,46 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"_part_lrtos.a9s\",\n  \"project_path\": \"/_part_lrtos.a9s\",\n  \"executable_path\": \"/F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s\",\n  \"executable_format\": \"Raw Binary\",\n  \"language_id\": \"ARM:LE:32:v7\",\n  \"compiler_spec\": \"default\",\n  \"processor\": \"ARM\",\n  \"endian\": \"little\",\n  \"pointer_size\": 4,\n  \"image_base\": \"00000000\",\n  \"min_address\": \"00000000\",\n  \"max_address\": \"00724f67\",\n  \"memory_size\": 7491432,\n  \"function_count\": 9758,\n  \"external_function_count\": 4,\n  \"entry_points\": [\n    \"00000000\",\n    \"00000004\",\n    \"00000008\",\n    \"0000000c\",\n    \"00000010\",\n    \"00000014\",\n    \"00000018\",\n    \"0000001c\",\n    \"ffff0000\",\n    \"ffff0004\",\n    \"ffff0008\",\n    \"ffff000c\",\n    \"ffff0010\",\n    \"ffff0014\",\n    \"ffff0018\",\n    \"ffff001c\"\n  ],\n  \"md5\": \"c1aef07bcfad69acc2ff8f2e74d71803\",\n  \"sha256\": \"c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "name": "_part_lrtos.a9s",
+    "project_path": "/_part_lrtos.a9s",
+    "executable_path": "/F:/TEMP/opencode/yi-handoff-19b-libs/_part_lrtos.a9s",
+    "executable_format": "Raw Binary",
+    "language_id": "ARM:LE:32:v7",
+    "compiler_spec": "default",
+    "processor": "ARM",
+    "endian": "little",
+    "pointer_size": 4,
+    "image_base": "00000000",
+    "min_address": "00000000",
+    "max_address": "00724f67",
+    "memory_size": 7491432,
+    "function_count": 9758,
+    "external_function_count": 4,
+    "entry_points": [
+      "00000000",
+      "00000004",
+      "00000008",
+      "0000000c",
+      "00000010",
+      "00000014",
+      "00000018",
+      "0000001c",
+      "ffff0000",
+      "ffff0004",
+      "ffff0008",
+      "ffff000c",
+      "ffff0010",
+      "ffff0014",
+      "ffff0018",
+      "ffff001c"
+    ],
+    "md5": "c1aef07bcfad69acc2ff8f2e74d71803",
+    "sha256": "c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141"
+  },
+  "isError": false
+}

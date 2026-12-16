@@ -1,0 +1,17 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"function\": {\n    \"name\": \"FUN_001c6578\",\n    \"address\": \"001c6578\"\n  },\n  \"code\": \"\\r\\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\r\\n\\r\\nundefined4 FUN_001c6578(undefined1 *param_1)\\r\\n\\r\\n{\\r\\n  int iVar1;\\r\\n  undefined4 uVar2;\\r\\n  int aiStack_1c [4];\\r\\n  \\r\\n  aiStack_1c[0] = FUN_002bc49c(0xa145833c);\\r\\n  if (aiStack_1c[0] == 0) {\\r\\n    FUN_002bc4e8(0xa145833c,0x80000);\\r\\n    FUN_002bc4e8(0xa145833c,0x100000);\\r\\n    FUN_001b498c(param_1);\\r\\n    FUN_001c64e0(*param_1);\\r\\n    FUN_002bc4e8(0xa145833c,1);\\r\\n    switchD_002cd204::default\\r\\n              (0xa05c7334,_DAT_a1458330,DAT_a145832c,DAT_a145832d,_DAT_a145832e,_DAT_a1458334,\\r\\n               _DAT_a1458338);\\r\\n    aiStack_1c[1] = 5;\\r\\n    aiStack_1c[2] = aiStack_1c[0];\\r\\n    FUN_001b70ec(0,aiStack_1c);\\r\\n    FUN_001b7270(0,3);\\r\\n    iVar1 = FUN_001cb728();\\r\\n    uVar2 = 0;\\r\\n    if (iVar1 == 1) {\\r\\n      FUN_001bd5d8(0,0,0xa06f3384);\\r\\n      FUN_001bd7e4(0,0,0xa06f33cc);\\r\\n      return 0;\\r\\n    }\\r\\n  }\\r\\n  else {\\r\\n    uVar2 = 0xffffffff;\\r\\n  }\\r\\n  return uVar2;\\r\\n}\\r\\n\\r\\n\",\n  \"truncated\": false\n}"
+    }
+  ],
+  "structuredContent": {
+    "function": {
+      "name": "FUN_001c6578",
+      "address": "001c6578"
+    },
+    "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nundefined4 FUN_001c6578(undefined1 *param_1)\r\n\r\n{\r\n  int iVar1;\r\n  undefined4 uVar2;\r\n  int aiStack_1c [4];\r\n  \r\n  aiStack_1c[0] = FUN_002bc49c(0xa145833c);\r\n  if (aiStack_1c[0] == 0) {\r\n    FUN_002bc4e8(0xa145833c,0x80000);\r\n    FUN_002bc4e8(0xa145833c,0x100000);\r\n    FUN_001b498c(param_1);\r\n    FUN_001c64e0(*param_1);\r\n    FUN_002bc4e8(0xa145833c,1);\r\n    switchD_002cd204::default\r\n              (0xa05c7334,_DAT_a1458330,DAT_a145832c,DAT_a145832d,_DAT_a145832e,_DAT_a1458334,\r\n               _DAT_a1458338);\r\n    aiStack_1c[1] = 5;\r\n    aiStack_1c[2] = aiStack_1c[0];\r\n    FUN_001b70ec(0,aiStack_1c);\r\n    FUN_001b7270(0,3);\r\n    iVar1 = FUN_001cb728();\r\n    uVar2 = 0;\r\n    if (iVar1 == 1) {\r\n      FUN_001bd5d8(0,0,0xa06f3384);\r\n      FUN_001bd7e4(0,0,0xa06f33cc);\r\n      return 0;\r\n    }\r\n  }\r\n  else {\r\n    uVar2 = 0xffffffff;\r\n  }\r\n  return uVar2;\r\n}\r\n\r\n",
+    "truncated": false
+  },
+  "isError": false
+}

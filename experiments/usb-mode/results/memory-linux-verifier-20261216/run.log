@@ -1,0 +1,528 @@
+{
+  "rtos_sha256": "523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7",
+  "text_descriptor": [
+    "0xa0100000",
+    "0x100000",
+    "0x54f000",
+    "0x1060f"
+  ],
+  "descriptors": [
+    [
+      "0xa0000000",
+      "0x0",
+      "0x100000",
+      "0x1060f"
+    ],
+    [
+      "0xa0100000",
+      "0x100000",
+      "0x54f000",
+      "0x1060f"
+    ],
+    [
+      "0xa069b000",
+      "0x69b000",
+      "0x187000",
+      "0x1060f"
+    ],
+    [
+      "0xa064f000",
+      "0x64f000",
+      "0x4c000",
+      "0x11603"
+    ],
+    [
+      "0xa0824f68",
+      "0x824f68",
+      "0x122d098",
+      "0x1060f"
+    ],
+    [
+      "0xa1b00000",
+      "0x1b00000",
+      "0x600000",
+      "0x11601"
+    ],
+    [
+      "0xa3100000",
+      "0x3100000",
+      "0x38f00000",
+      "0x1060d"
+    ],
+    [
+      "0xa2100000",
+      "0x2100000",
+      "0x1000000",
+      "0x11601"
+    ],
+    [
+      "0xffff0000",
+      "0x100000",
+      "0x4000",
+      "0x1060f"
+    ],
+    [
+      "0xdc000000",
+      "0x3c000000",
+      "0x4000000",
+      "0x1160d"
+    ]
+  ],
+  "application_pool_arguments": [
+    {
+      "control": "0xa0fd7114",
+      "start": "0xc1100000",
+      "size": "0x1af00000"
+    },
+    {
+      "control": "0xa0fe7220",
+      "start": "0xa2100000",
+      "size": "0x1000000"
+    }
+  ],
+  "configuration": {
+    "0xc": "0x3600000",
+    "0x1c": "0x3ca00000",
+    "0x78": "0x0",
+    "0x84": "0x40000000"
+  },
+  "linux_window": [
+    {
+      "va": "0x40000000",
+      "l1": "0x3ca01c0e"
+    },
+    {
+      "va": "0x40100000",
+      "l1": "0x3cb01c0e"
+    },
+    {
+      "va": "0x40200000",
+      "l1": "0x3cc01c0e"
+    },
+    {
+      "va": "0x40300000",
+      "l1": "0x3cd01c0e"
+    },
+    {
+      "va": "0x40400000",
+      "l1": "0x3ce01c0e"
+    },
+    {
+      "va": "0x40500000",
+      "l1": "0x3cf01c0e"
+    },
+    {
+      "va": "0x40600000",
+      "l1": "0x3d001c0e"
+    },
+    {
+      "va": "0x40700000",
+      "l1": "0x3d101c0e"
+    },
+    {
+      "va": "0x40800000",
+      "l1": "0x3d201c0e"
+    },
+    {
+      "va": "0x40900000",
+      "l1": "0x3d301c0e"
+    },
+    {
+      "va": "0x40a00000",
+      "l1": "0x3d401c0e"
+    },
+    {
+      "va": "0x40b00000",
+      "l1": "0x3d501c0e"
+    },
+    {
+      "va": "0x40c00000",
+      "l1": "0x3d601c0e"
+    },
+    {
+      "va": "0x40d00000",
+      "l1": "0x3d701c0e"
+    },
+    {
+      "va": "0x40e00000",
+      "l1": "0x3d801c0e"
+    },
+    {
+      "va": "0x40f00000",
+      "l1": "0x3d901c0e"
+    },
+    {
+      "va": "0x41000000",
+      "l1": "0x3da01c0e"
+    },
+    {
+      "va": "0x41100000",
+      "l1": "0x3db01c0e"
+    },
+    {
+      "va": "0x41200000",
+      "l1": "0x3dc01c0e"
+    },
+    {
+      "va": "0x41300000",
+      "l1": "0x3dd01c0e"
+    },
+    {
+      "va": "0x41400000",
+      "l1": "0x3de01c0e"
+    },
+    {
+      "va": "0x41500000",
+      "l1": "0x3df01c0e"
+    },
+    {
+      "va": "0x41600000",
+      "l1": "0x3e001c0e"
+    },
+    {
+      "va": "0x41700000",
+      "l1": "0x3e101c0e"
+    },
+    {
+      "va": "0x41800000",
+      "l1": "0x3e201c0e"
+    },
+    {
+      "va": "0x41900000",
+      "l1": "0x3e301c0e"
+    },
+    {
+      "va": "0x41a00000",
+      "l1": "0x3e401c0e"
+    },
+    {
+      "va": "0x41b00000",
+      "l1": "0x3e501c0e"
+    },
+    {
+      "va": "0x41c00000",
+      "l1": "0x3e601c0e"
+    },
+    {
+      "va": "0x41d00000",
+      "l1": "0x3e701c0e"
+    },
+    {
+      "va": "0x41e00000",
+      "l1": "0x3e801c0e"
+    },
+    {
+      "va": "0x41f00000",
+      "l1": "0x3e901c0e"
+    },
+    {
+      "va": "0x42000000",
+      "l1": "0x3ea01c0e"
+    },
+    {
+      "va": "0x42100000",
+      "l1": "0x3eb01c0e"
+    },
+    {
+      "va": "0x42200000",
+      "l1": "0x3ec01c0e"
+    },
+    {
+      "va": "0x42300000",
+      "l1": "0x3ed01c0e"
+    },
+    {
+      "va": "0x42400000",
+      "l1": "0x3ee01c0e"
+    },
+    {
+      "va": "0x42500000",
+      "l1": "0x3ef01c0e"
+    },
+    {
+      "va": "0x42600000",
+      "l1": "0x3f001c0e"
+    },
+    {
+      "va": "0x42700000",
+      "l1": "0x3f101c0e"
+    },
+    {
+      "va": "0x42800000",
+      "l1": "0x3f201c0e"
+    },
+    {
+      "va": "0x42900000",
+      "l1": "0x3f301c0e"
+    },
+    {
+      "va": "0x42a00000",
+      "l1": "0x3f401c0e"
+    },
+    {
+      "va": "0x42b00000",
+      "l1": "0x3f501c0e"
+    },
+    {
+      "va": "0x42c00000",
+      "l1": "0x3f601c0e"
+    },
+    {
+      "va": "0x42d00000",
+      "l1": "0x3f701c0e"
+    },
+    {
+      "va": "0x42e00000",
+      "l1": "0x3f801c0e"
+    },
+    {
+      "va": "0x42f00000",
+      "l1": "0x3f901c0e"
+    },
+    {
+      "va": "0x43000000",
+      "l1": "0x3fa01c0e"
+    },
+    {
+      "va": "0x43100000",
+      "l1": "0x3fb01c0e"
+    },
+    {
+      "va": "0x43200000",
+      "l1": "0x3fc01c0e"
+    },
+    {
+      "va": "0x43300000",
+      "l1": "0x3fd01c0e"
+    },
+    {
+      "va": "0x43400000",
+      "l1": "0x3fe01c0e"
+    },
+    {
+      "va": "0x43500000",
+      "l1": "0x3ff01c0e"
+    }
+  ],
+  "fdt": {
+    "before": {
+      "/memory": {
+        "device_type": "memory",
+        "start": "0x200000",
+        "size": "0x7e00000",
+        "end": "0x8000000"
+      },
+      "chosen_bootargs": ""
+    },
+    "after": {
+      "/ppm2": {
+        "device_type": "ppm2",
+        "start": "0x100000",
+        "size": "0x3bf00000",
+        "end": "0x3c000000"
+      },
+      "/memory": {
+        "device_type": "memory",
+        "start": "0x3ca00000",
+        "size": "0x3600000",
+        "end": "0x40000000"
+      },
+      "chosen_bootargs": "root=/dev/mtdblock5 rootfstype=squashfs console=ttyS2 nr_cpus=1 maxcpus=0"
+    },
+    "after_sha256": "80eb04448c1b133f31c4098e197f72d404d38cb8edfb0a25f5ddad59bface04d",
+    "input_header_was_not_expanded": true,
+    "note": "ppm2 is a separate non-system-RAM node, not an allocator exclusion proof for its driver"
+  },
+  "phases": [
+    {
+      "phase": "reset-built-tables",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    },
+    {
+      "phase": "application-pool-creation-arguments-only",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    },
+    {
+      "phase": "ambalink-config-initializer",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    },
+    {
+      "phase": "dynamic-linux-window",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    },
+    {
+      "phase": "actual-fdt-bootargs-and-memory-fixups",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    },
+    {
+      "phase": "late-high-vector-aliases",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    },
+    {
+      "phase": "dispatch-and-context-initialization",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    },
+    {
+      "phase": "vector-L1-L2-and-dispatch-restore",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    }
+  ],
+  "observed_patch_overlapping_writes": [],
+  "mapping_negative_controls_rejected": [
+    "XN",
+    "physical-page"
+  ],
+  "limits": "Execute identified stock late vector mappings/restores on pinned patched RTOS.\n\nNo device access. MMU stays disabled: this proves table bytes and write extents\nfor these paths, not hardware translation, arbitrary writers or all firmware paths.\n"
+}

@@ -1,7 +1,7 @@
 ---
 description: Независимо воспроизводит проверки YI 4K и сверяет заявленные результаты с точными файлами и артефактами.
 mode: subagent
-model: openai/gpt-6.1-terra#high
+model: openai/gpt-6.1-terra#low
 permissions:
   - action: subagent
     resource: "*"

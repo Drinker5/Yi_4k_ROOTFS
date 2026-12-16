@@ -1,0 +1,72 @@
++ cp /home/gleb/yi-build-stage2/base.bin base.bin
++ python3 /home/gleb/yi-build-stage2/Xiaomi_Yi_4k_Camera/firmware_unpacker/amba_fwpak_yi.py -vvv -x -f base.bin -d original
++ cp -r original parts
++ python3 /home/gleb/yi-build-stage2/Xiaomi_Yi_4k_Camera/firmware_unpacker/amba_fwpak_yi.py -vvv -p -f control.bin -d parts
++ cmp base.bin control.bin
++ cp /mnt/f/TEMP/opencode/yi-rtos-523634af.experimental.a9s parts/_part_lrtos.a9s
++ python3 /home/gleb/yi-build-stage2/Xiaomi_Yi_4k_Camera/firmware_unpacker/amba_fwpak_yi.py -vvv -p -f webcam.bin -d parts
++ python3 /home/gleb/yi-build-stage2/Xiaomi_Yi_4k_Camera/firmware_unpacker/amba_fwpak_yi.py -vvv -x -f webcam.bin -d verify
++ diff -qr parts verify -x '*.a9h'
++ diff -ru -I '^# Generated' '--exclude=*.a9s' original verify
++ for partition in original/*.a9s
+++ basename original/_part_bld.a9s
++ name=_part_bld.a9s
++ test _part_bld.a9s '!=' _part_lrtos.a9s
++ cmp original/_part_bld.a9s verify/_part_bld.a9s
++ for partition in original/*.a9s
+++ basename original/_part_bst.a9s
++ name=_part_bst.a9s
++ test _part_bst.a9s '!=' _part_lrtos.a9s
++ cmp original/_part_bst.a9s verify/_part_bst.a9s
++ for partition in original/*.a9s
+++ basename original/_part_dsp.a9s
++ name=_part_dsp.a9s
++ test _part_dsp.a9s '!=' _part_lrtos.a9s
++ cmp original/_part_dsp.a9s verify/_part_dsp.a9s
++ for partition in original/*.a9s
+++ basename original/_part_fdt.a9s
++ name=_part_fdt.a9s
++ test _part_fdt.a9s '!=' _part_lrtos.a9s
++ cmp original/_part_fdt.a9s verify/_part_fdt.a9s
++ for partition in original/*.a9s
+++ basename original/_part_fw_up.a9s
++ name=_part_fw_up.a9s
++ test _part_fw_up.a9s '!=' _part_lrtos.a9s
++ cmp original/_part_fw_up.a9s verify/_part_fw_up.a9s
++ for partition in original/*.a9s
+++ basename original/_part_lnx.a9s
++ name=_part_lnx.a9s
++ test _part_lnx.a9s '!=' _part_lrtos.a9s
++ cmp original/_part_lnx.a9s verify/_part_lnx.a9s
++ for partition in original/*.a9s
+++ basename original/_part_lrtos.a9s
++ name=_part_lrtos.a9s
++ test _part_lrtos.a9s '!=' _part_lrtos.a9s
++ for partition in original/*.a9s
+++ basename original/_part_rfs.a9s
++ name=_part_rfs.a9s
++ test _part_rfs.a9s '!=' _part_lrtos.a9s
++ cmp original/_part_rfs.a9s verify/_part_rfs.a9s
++ for partition in original/*.a9s
+++ basename original/_part_romfs.a9s
++ name=_part_romfs.a9s
++ test _part_romfs.a9s '!=' _part_lrtos.a9s
++ cmp original/_part_romfs.a9s verify/_part_romfs.a9s
++ cmp /mnt/f/TEMP/opencode/yi-rtos-523634af.experimental.a9s verify/_part_lrtos.a9s
++ sha256sum base.bin control.bin webcam.bin /home/gleb/yi-build-stage2/Xiaomi_Yi_4k_Camera/firmware_unpacker/amba_fwpak_yi.py verify/_part_bld.a9s verify/_part_bst.a9s verify/_part_dsp.a9s verify/_part_fdt.a9s verify/_part_fw_up.a9s verify/_part_lnx.a9s verify/_part_lrtos.a9s verify/_part_rfs.a9s verify/_part_romfs.a9s
++ cat SHA256SUMS
+d24ce6c53fa2811fe42a11290c23cffbf8f3a1e9b66789a3a04d30db19549c5b  base.bin
+d24ce6c53fa2811fe42a11290c23cffbf8f3a1e9b66789a3a04d30db19549c5b  control.bin
+429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b  webcam.bin
+239d7831d8bfe9dd72a19f977c6e3c6317aafa22bbc99abdf14cff2caafd8fc2  /home/gleb/yi-build-stage2/Xiaomi_Yi_4k_Camera/firmware_unpacker/amba_fwpak_yi.py
+259ed36093252298186c7e39c5f3400ba307f44224aba467ab885da8e1e5cbd7  verify/_part_bld.a9s
+dcb31946b6c7e7ef11be09913e088ace60937bdc93bd5264dd8dd259cda051ab  verify/_part_bst.a9s
+9b56d1d2cf3bfddc3da06d4d0b7e26543f23708369e1bd13c1afac30c8edea73  verify/_part_dsp.a9s
+3c0ecea9d98f0f60051811bbf58a41ab049f73335b53eafb70cedf9a28454e9f  verify/_part_fdt.a9s
+3303a78850d1e2de29b1d95817f64f9145dd4a7788539a4cd1e2673692006c7f  verify/_part_fw_up.a9s
+d2a56ebe33f42866466b37b4a8ac29cf79a5c60c035ea776c431567ddeec1f7f  verify/_part_lnx.a9s
+523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7  verify/_part_lrtos.a9s
+43f69b3148b143bec882c3de4f2601be9f75a7b652f2e4ef07da4289a3efc1f7  verify/_part_rfs.a9s
+1d29bda9567c7f931e8b5d23bdc43f96479f4d5d46a84e4c4156a3b387c576f1  verify/_part_romfs.a9s
++ printf 'PASS control repack, exact RTOS, other partitions and header fields\n'
+PASS control repack, exact RTOS, other partitions and header fields

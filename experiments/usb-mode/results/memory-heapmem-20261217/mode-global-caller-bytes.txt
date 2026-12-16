@@ -1,0 +1,20 @@
+a018768c bl #0xa0488ec0
+a0187690 mov r1, r6
+a0187694 mov r0, r5
+a0187698 bl #0xa01e66f4
+a018769c ldr ip, [sp, #0xc]
+a01876a0 ldr r1, [sb]
+a01876a4 ldr r0, [sl]
+a01876a8 ldr r2, [ip]
+a01876ac str ip, [sp, #0x10]
+a01876b0 bl #0xa01e6714
+a01876b4 bl #0xa0187414
+a01876b8 mov r0, r4
+a01876bc bl #0xa0186500
+a01876c0 movw r0, #0x55a4
+a01876c4 movw lr, #0xb0bc
+a01876c8 movw r2, #0x105c
+a01876cc movw r1, #0xaf98
+a01876d0 movt r0, #0xa1a3
+a01876d4 movt lr, #0xa078
+a01876d8 movt r2, #0xa1a3

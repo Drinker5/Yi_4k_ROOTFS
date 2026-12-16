@@ -1,0 +1,13 @@
+"DTB SUMMARY — actual stock DTB from offline build"
+"path":"\\\\wsl.localhost\\Ubuntu-22.04\\home\\gleb\\yi-build-stage2\\webcam-stop.9wtP94\\original\\_part_fdt.a9s"
+"size":11088
+"sha256":"3c0ecea9d98f0f60051811bbf58a41ab049f73335b53eafb70cedf9a28454e9f"
+"fdt_header_totalsize":11081
+"root address-cells":1
+"root size-cells":1
+"/memory device_type":"memory"
+"/memory reg": {"start":"0x00200000","size":"0x07e00000","end_exclusive":"0x08000000"}
+"/chosen properties":{"linux,stdout-path":"/apb@70000000/uart@70014000"}
+"/chosen bootargs": absent
+"/reserved-memory": absent
+"Conclusion":"default DTB declares Linux RAM [0x00200000,0x08000000), overlapping RTOS patch physical pages 0x003D2000, 0x003D4000, 0x0064E000. This proves no reservation in this DTB; it does not prove which pages Linux actually allocates at runtime. Loader/RTOS FDT fixups remain to be traced."

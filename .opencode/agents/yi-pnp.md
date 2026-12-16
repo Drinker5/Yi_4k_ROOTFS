@@ -1,6 +1,7 @@
 ---
 description: Выполняет пассивные снимки USB Windows для согласованного PnP-OFF YI 4K без SD.
 mode: subagent
+model: openai/gpt-6-luna#low
 permissions:
   - action: "*"
     resource: "*"

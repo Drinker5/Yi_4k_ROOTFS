@@ -1,0 +1,109 @@
+{
+  "base_sha256": "d24ce6c53fa2811fe42a11290c23cffbf8f3a1e9b66789a3a04d30db19549c5b",
+  "image_sha256": "429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b",
+  "image_size": 59188220,
+  "rtos_sha256": "523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7",
+  "rtos_size": 7491432,
+  "partitions": [
+    {
+      "index": 0,
+      "header_offset": 356,
+      "payload_offset": 612,
+      "payload_size": 4096,
+      "entry_size": 4352,
+      "sha256": "4861a85db2b290f9366c1f0fbbe9f0b53200c72a50780de84a68e87158644617"
+    },
+    {
+      "index": 1,
+      "header_offset": 4708,
+      "payload_offset": 4964,
+      "payload_size": 55676,
+      "entry_size": 55932,
+      "sha256": "ef99e4f5f77f109d89184d18e1258769be496933fc212fc70f79f151009b7f77"
+    },
+    {
+      "index": 2,
+      "header_offset": 60640,
+      "payload_offset": 60896,
+      "payload_size": 362272,
+      "entry_size": 362528,
+      "sha256": "ee03ed8bab2198240ecc797738173cb807d72e6e300fe5299ef4abe140db254a"
+    },
+    {
+      "index": 4,
+      "header_offset": 423168,
+      "payload_offset": 423424,
+      "payload_size": 7491432,
+      "entry_size": 7491688,
+      "sha256": "4d8d8599721b0dcae564407645b8510f0e92fe8950ef6abe7ace365941cae9d3"
+    },
+    {
+      "index": 5,
+      "header_offset": 7914856,
+      "payload_offset": 7915112,
+      "payload_size": 4038656,
+      "entry_size": 4038912,
+      "sha256": "0852c4fa316b24d0e10eef5e61b2918e8f8f3c846e91231bb34363bfc0980f8c"
+    },
+    {
+      "index": 6,
+      "header_offset": 11953768,
+      "payload_offset": 11954024,
+      "payload_size": 12943360,
+      "entry_size": 12943616,
+      "sha256": "0f0f9c89f4eb8f5741f317b706577b409f0716928ead2b7441fccfea8b2eb75d"
+    },
+    {
+      "index": 7,
+      "header_offset": 24897384,
+      "payload_offset": 24897640,
+      "payload_size": 5762864,
+      "entry_size": 5774208,
+      "sha256": "71bac570e5ad68ff660c25bee8cbd5681a69e22970af66ade043859aa4f1f597"
+    },
+    {
+      "index": 8,
+      "header_offset": 30671592,
+      "payload_offset": 30671848,
+      "payload_size": 28516352,
+      "entry_size": 28516608,
+      "sha256": "c52bc4820d880c6087db358c7528431615f51e5eeedfb54832a1b1cf7c167c66"
+    }
+  ],
+  "checksum_bytes_changed": 31,
+  "allowed_checksum_ranges": [
+    [
+      32,
+      4
+    ],
+    [
+      423168,
+      4
+    ],
+    [
+      59188216,
+      4
+    ],
+    [
+      72,
+      4
+    ],
+    [
+      80,
+      4
+    ],
+    [
+      88,
+      4
+    ],
+    [
+      96,
+      4
+    ],
+    [
+      104,
+      4
+    ]
+  ],
+  "result": "PASS: all partition/cumulative/final CRCs; only RTOS and CRC fields differ"
+}

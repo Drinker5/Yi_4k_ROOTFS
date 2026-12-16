@@ -1,0 +1,444 @@
+{
+  "file": "\\\\wsl.localhost\\Ubuntu-22.04\\home\\gleb\\yi-build-stage2\\webcam-stop.9wtP94\\original\\_part_lnx.a9s",
+  "size": 5762864,
+  "sha256": "d2a56ebe33f42866466b37b4a8ac29cf79a5c60c035ea776c431567ddeec1f7f",
+  "load_base": "0x40008000",
+  "targets": {
+    "0x4049e688": "ppm2 string",
+    "0x4049e692": "mapping printk format",
+    "0x405576b8": "table pointer value",
+    "0x40557720": "PPM2 row name",
+    "0x405576d8": "mapping table base"
+  },
+  "movw_movt": [
+    {
+      "low_at": "0x4001d530",
+      "high_at": "0x4001d534",
+      "register": "r2",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d62c",
+      "high_at": "0x4001d630",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d728",
+      "high_at": "0x4001d72c",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d73c",
+      "high_at": "0x4001d740",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d74c",
+      "high_at": "0x4001d750",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d760",
+      "high_at": "0x4001d764",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d770",
+      "high_at": "0x4001d774",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d780",
+      "high_at": "0x4001d784",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d794",
+      "high_at": "0x4001d798",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d7a4",
+      "high_at": "0x4001d7a8",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d7b4",
+      "high_at": "0x4001d7b8",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d7c8",
+      "high_at": "0x4001d7cc",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d7d8",
+      "high_at": "0x4001d7dc",
+      "register": "r3",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4001d85c",
+      "high_at": "0x4001d860",
+      "register": "r2",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4052cc20",
+      "high_at": "0x4052cc30",
+      "register": "r2",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 16
+    },
+    {
+      "low_at": "0x4052cc74",
+      "high_at": "0x4052cc78",
+      "register": "r1",
+      "target": "0x4049e688",
+      "meaning": "ppm2 string",
+      "distance": 4
+    },
+    {
+      "low_at": "0x4052ccc8",
+      "high_at": "0x4052ccd0",
+      "register": "r1",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 8
+    },
+    {
+      "low_at": "0x4052cd10",
+      "high_at": "0x4052cd14",
+      "register": "r4",
+      "target": "0x405576d8",
+      "meaning": "mapping table base",
+      "distance": 4
+    }
+  ],
+  "literal_words": [
+    {
+      "at": "0x405576ac",
+      "value": "0x405576b8",
+      "meaning": "table pointer value"
+    }
+  ],
+  "static_map_rows": [
+    {
+      "index": 0,
+      "file_offset": "0x54f6d8",
+      "va": "0x405576d8",
+      "name": "AHB",
+      "words": [
+        "0x424841",
+        "0x0",
+        "0xe0000000",
+        "0x60000",
+        "0x1000000",
+        "0x0"
+      ],
+      "virtual_start": "0xe0000000",
+      "physical_pfn": "0x60000",
+      "physical_start": "0x60000000",
+      "length_bytes": "0x1000000",
+      "memory_type": 0,
+      "active": true
+    },
+    {
+      "index": 1,
+      "file_offset": "0x54f6f0",
+      "va": "0x405576f0",
+      "name": "APB",
+      "words": [
+        "0x425041",
+        "0x0",
+        "0xe8000000",
+        "0x70000",
+        "0x1000000",
+        "0x0"
+      ],
+      "virtual_start": "0xe8000000",
+      "physical_pfn": "0x70000",
+      "physical_start": "0x70000000",
+      "length_bytes": "0x1000000",
+      "memory_type": 0,
+      "active": true
+    },
+    {
+      "index": 2,
+      "file_offset": "0x54f708",
+      "va": "0x40557708",
+      "name": "PPM",
+      "words": [
+        "0x4d5050",
+        "0x0",
+        "0xdc000000",
+        "0x3c000",
+        "0xa00000",
+        "0x9"
+      ],
+      "virtual_start": "0xdc000000",
+      "physical_pfn": "0x3c000",
+      "physical_start": "0x3c000000",
+      "length_bytes": "0xa00000",
+      "memory_type": 9,
+      "active": true
+    },
+    {
+      "index": 3,
+      "file_offset": "0x54f720",
+      "va": "0x40557720",
+      "name": "PPM2",
+      "words": [
+        "0x324d5050",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x9"
+      ],
+      "virtual_start": "0x0",
+      "physical_pfn": "0x0",
+      "physical_start": "0x0",
+      "length_bytes": "0x0",
+      "memory_type": 9,
+      "active": false
+    },
+    {
+      "index": 4,
+      "file_offset": "0x54f738",
+      "va": "0x40557738",
+      "name": "AXI",
+      "words": [
+        "0x495841",
+        "0x0",
+        "0xf0000000",
+        "0xf0000",
+        "0x100000",
+        "0x0"
+      ],
+      "virtual_start": "0xf0000000",
+      "physical_pfn": "0xf0000",
+      "physical_start": "0xf0000000",
+      "length_bytes": "0x100000",
+      "memory_type": 0,
+      "active": true
+    },
+    {
+      "index": 5,
+      "file_offset": "0x54f750",
+      "va": "0x40557750",
+      "name": "DRAMC",
+      "words": [
+        "0x4d415244",
+        "0x43",
+        "0xef000000",
+        "0xdffe0",
+        "0x20000",
+        "0x0"
+      ],
+      "virtual_start": "0xef000000",
+      "physical_pfn": "0xdffe0",
+      "physical_start": "0xdffe0000",
+      "length_bytes": "0x20000",
+      "memory_type": 0,
+      "active": true
+    },
+    {
+      "index": 6,
+      "file_offset": "0x54f768",
+      "va": "0x40557768",
+      "name": "IAV",
+      "words": [
+        "0x564149",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "virtual_start": "0x0",
+      "physical_pfn": "0x0",
+      "physical_start": "0x0",
+      "length_bytes": "0x0",
+      "memory_type": 0,
+      "active": false
+    }
+  ],
+  "runtime_ppm2_from_fdt": {
+    "file": "experiments\\usb-mode\\results\\memory-inventory-20261216\\fdt-fixed.experimental.dtb",
+    "sha256": "57a2bbd9cb4d8adf3c6569521c02e78a8569696d6866b8ccec37ba93e54760e4",
+    "fdt_node": {
+      "device_type": "ppm2",
+      "start": "0x100000",
+      "size": "0x3bf00000",
+      "end": "0x3c000000"
+    },
+    "linux_memory_node": {
+      "device_type": "memory",
+      "start": "0x3ca00000",
+      "size": "0x3600000",
+      "end": "0x40000000"
+    },
+    "bootargs": "",
+    "parser_result": {
+      "virtual_start": "0xa0100000",
+      "physical_pfn": "0x100",
+      "physical_start": "0x100000",
+      "length_bytes": "0x3bf00000",
+      "length_pages": "0x3bf00",
+      "memory_type": 9,
+      "physical_end": "0x3c000000"
+    }
+  },
+  "ttbcr_ttbr1_writes": [
+    {
+      "mode": "ARM",
+      "offset": "0x1192c",
+      "va": "0x4001992c",
+      "word": "0xee027f30",
+      "register": "r7",
+      "register_value_source": "context + 0x04: value captured by MRC TTBR1 at 0x400198E4 and stored by STM at 0x400198F8",
+      "register_source_window": [
+        "0x4001990c",
+        "0x4001992c"
+      ],
+      "target": "TTBR1",
+      "instruction": "mcr p15, #0, r7, c2, c0, #1"
+    },
+    {
+      "mode": "ARM",
+      "offset": "0x11930",
+      "va": "0x40019930",
+      "word": "0xee02bf50",
+      "register": "r11",
+      "register_value_source": "context + 0x14: value captured by MRC TTBCR at 0x400198E8 and stored by STM at 0x400198F8",
+      "register_source_window": [
+        "0x40019910",
+        "0x40019930"
+      ],
+      "target": "TTBCR",
+      "instruction": "mcr p15, #0, fp, c2, c0, #2"
+    },
+    {
+      "mode": "ARM",
+      "offset": "0x53acdc",
+      "va": "0x40542cdc",
+      "word": "0xee02af50",
+      "register": "r10",
+      "register_value_source": "zero set by MOV at 0x40542CD0",
+      "register_source_window": [
+        "0x40542cbc",
+        "0x40542cdc"
+      ],
+      "target": "TTBCR",
+      "instruction": "mcr p15, #0, sl, c2, c0, #2"
+    },
+    {
+      "mode": "ARM",
+      "offset": "0x53ace8",
+      "va": "0x40542ce8",
+      "word": "0xee028f30",
+      "register": "r8",
+      "register_value_source": "not resolved",
+      "register_source_window": [
+        "0x40542cc8",
+        "0x40542ce8"
+      ],
+      "target": "TTBR1",
+      "instruction": "mcr p15, #0, r8, c2, c0, #1"
+    },
+    {
+      "mode": "Thumb",
+      "offset": "0x1192a",
+      "va": "0x4001992a",
+      "word": "0xee027f30",
+      "register": "r7",
+      "register_value_source": "not determined by this instruction scan",
+      "register_source_window": [
+        "0x4001990a",
+        "0x4001992a"
+      ],
+      "target": "TTBR1",
+      "instruction": "mcr p15, #0, r7, c2, c0, #1"
+    },
+    {
+      "mode": "Thumb",
+      "offset": "0x1192e",
+      "va": "0x4001992e",
+      "word": "0xee02bf50",
+      "register": "r11",
+      "register_value_source": "not determined by this instruction scan",
+      "register_source_window": [
+        "0x4001990e",
+        "0x4001992e"
+      ],
+      "target": "TTBCR",
+      "instruction": "mcr p15, #0, fp, c2, c0, #2"
+    },
+    {
+      "mode": "Thumb",
+      "offset": "0x11932",
+      "va": "0x40019932",
+      "word": "0xee024f30",
+      "register": "r4",
+      "register_value_source": "not determined by this instruction scan",
+      "register_source_window": [
+        "0x40019912",
+        "0x40019932"
+      ],
+      "target": "TTBR1",
+      "instruction": "mcr p15, #0, r4, c2, c0, #1"
+    }
+  ],
+  "ttbcr_context_save_restore": {
+    "save_mrc": "0x400198e8",
+    "save_stm": "0x400198f8",
+    "restore_ldm": "0x4001991c",
+    "restore_mcr": "0x40019930",
+    "context_pointer_register": "r0",
+    "context_offset": "0x14",
+    "save_source": "MRC TTBCR -> r11/fp; STM {r6,r7,r8,r9,r10,r11} stores r11 at context + 0x14",
+    "restore_source": "LDM {r6,r7,r8,r9,r10,r11} loads r11 from same context + 0x14; MCR writes TTBCR"
+  }
+}

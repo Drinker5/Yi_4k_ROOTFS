@@ -2,7 +2,7 @@
 description: Разбирает обезличенный отчёт Build о карте YI 4K. Не имеет доступа к устройству.
 mode: subagent
 steps: 1
-model: openai/gpt-6.1-terra#medium
+model: openai/gpt-6.1-terra#low
 permissions:
   - action: "*"
     resource: "*"

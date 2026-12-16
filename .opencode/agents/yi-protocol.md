@@ -1,7 +1,7 @@
 ---
 description: Проектирует и реализует протоколы RTOS ↔ Linux, RPMsg и автоматы согласования USB YI 4K.
 mode: subagent
-model: openai/gpt-6-luna#high
+model: openai/gpt-6-luna#low
 permissions:
   - action: subagent
     resource: "*"

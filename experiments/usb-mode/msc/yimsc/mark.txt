@@ -1,0 +1,1 @@
+AmbaShell reached the success branch after usb_mode msc. Persistence and USB state unknown.

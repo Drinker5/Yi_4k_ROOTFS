@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-17",
+  "scope": "independent final memory-placement verifier",
+  "rtos": "F:/TEMP/opencode/yi-rtos-523634af.experimental.a9s",
+  "rtos_sha256": "523634AF1198D5929CD7E5542FDE6E5E95C16016D26789C72FD21FF56ACAE4C7",
+  "kernel": "\\\\wsl.localhost\\Ubuntu-22.04\\home\\gleb\\yi-build-stage2\\webcam-stop.9wtP94\\original\\_part_lnx.a9s",
+  "kernel_sha256": "D2A56EBE33F42866466B37B4A8AC29CF79A5C60C035EA776C431567DDEEC1F7F",
+  "command": "py -3 -B experiments/usb-mode/check_mmu_runtime.py F:/TEMP/opencode/yi-rtos-523634af.experimental.a9s --kernel <kernel path>",
+  "source": "experiments/usb-mode/check_mmu_runtime.py",
+  "source_sha256": "DF7D79D776EFD55831917B576168C6821359BB6001641C9619E243BA9945A277",
+  "exit_code": 0,
+  "stdout_sha256": "CDA06882BA5A92C81AE17B4D9F299E2054224DAB80F6135CD46EA519AAFB70F1",
+  "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "checked": {
+    "backup_record_base": "0x3c440400",
+    "capacity": 5376,
+    "count": 4,
+    "restored_bytes": 24608,
+    "restored_targets": 4,
+    "context_roundtrip_patch_state_preserved": true,
+    "kernel_TTBCR_TTBR1_saved_restored": true
+  },
+  "verdict": "sufficient to leave placement for exact stock configuration"
+}

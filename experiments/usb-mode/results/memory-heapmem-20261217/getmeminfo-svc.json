@@ -1,0 +1,17 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"function\": {\n    \"name\": \"FUN_00147a20\",\n    \"address\": \"00147a20\"\n  },\n  \"code\": \"\\r\\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\r\\n\\r\\nvoid FUN_00147a20(undefined4 param_1,undefined4 *param_2)\\r\\n\\r\\n{\\r\\n  undefined4 uVar1;\\r\\n  undefined4 uVar2;\\r\\n  undefined4 uVar3;\\r\\n  undefined4 *puVar4;\\r\\n  undefined1 auStack_b8 [159];\\r\\n  undefined1 uStack_19;\\r\\n  \\r\\n  FUN_003f93c4(auStack_b8,0xa0,0xa062fe78,0xa3);\\r\\n  uStack_19 = 0;\\r\\n  switchD_002cd204::default(0xa05a8060,_DAT_a06f3084,0xa05a8070,0xa05a80b4,auStack_b8);\\r\\n  puVar4 = (undefined4 *)param_2[1];\\r\\n  if (DAT_a1443d18 == '\\\\0') {\\r\\n    FUN_003f8dec(puVar4,0,0x18);\\r\\n  }\\r\\n  else {\\r\\n    *puVar4 = _DAT_a1443d44;\\r\\n    uVar2 = FUN_003a3b24();\\r\\n    uVar1 = _DAT_a1443d3c;\\r\\n    uVar3 = _DAT_a1443d38;\\r\\n    puVar4[1] = uVar2;\\r\\n    puVar4[2] = uVar1;\\r\\n    puVar4[3] = uVar3;\\r\\n    uVar3 = FUN_003a3b24(uVar3);\\r\\n    puVar4[4] = uVar3;\\r\\n    puVar4[5] = _DAT_a1443d48;\\r\\n    switchD_002cd204::default(0xa05a80c4,*puVar4);\\r\\n    switchD_002cd204::default(0xa05a80e4,puVar4[1]);\\r\\n    switchD_002cd204::default(0xa05a8104,puVar4[3]);\\r\\n    switchD_002cd204::default(0xa05a8124,puVar4[4]);\\r\\n  }\\r\\n  *param_2 = 0x18;\\r\\n  param_2[3] = 0;\\r\\n  param_2[2] = 0;\\r\\n  FUN_003f93c4(auStack_b8,0xa0,0xa062fe78,0xba);\\r\\n  uStack_19 = 0;\\r\\n  switchD_002cd204::default(0xa05a8060,_DAT_a06f3084,0xa05a8070,0xa05a80b4,auStack_b8);\\r\\n  return;\\r\\n}\\r\\n\\r\\n\",\n  \"truncated\": false\n}"
+    }
+  ],
+  "structuredContent": {
+    "function": {
+      "name": "FUN_00147a20",
+      "address": "00147a20"
+    },
+    "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nvoid FUN_00147a20(undefined4 param_1,undefined4 *param_2)\r\n\r\n{\r\n  undefined4 uVar1;\r\n  undefined4 uVar2;\r\n  undefined4 uVar3;\r\n  undefined4 *puVar4;\r\n  undefined1 auStack_b8 [159];\r\n  undefined1 uStack_19;\r\n  \r\n  FUN_003f93c4(auStack_b8,0xa0,0xa062fe78,0xa3);\r\n  uStack_19 = 0;\r\n  switchD_002cd204::default(0xa05a8060,_DAT_a06f3084,0xa05a8070,0xa05a80b4,auStack_b8);\r\n  puVar4 = (undefined4 *)param_2[1];\r\n  if (DAT_a1443d18 == '\\0') {\r\n    FUN_003f8dec(puVar4,0,0x18);\r\n  }\r\n  else {\r\n    *puVar4 = _DAT_a1443d44;\r\n    uVar2 = FUN_003a3b24();\r\n    uVar1 = _DAT_a1443d3c;\r\n    uVar3 = _DAT_a1443d38;\r\n    puVar4[1] = uVar2;\r\n    puVar4[2] = uVar1;\r\n    puVar4[3] = uVar3;\r\n    uVar3 = FUN_003a3b24(uVar3);\r\n    puVar4[4] = uVar3;\r\n    puVar4[5] = _DAT_a1443d48;\r\n    switchD_002cd204::default(0xa05a80c4,*puVar4);\r\n    switchD_002cd204::default(0xa05a80e4,puVar4[1]);\r\n    switchD_002cd204::default(0xa05a8104,puVar4[3]);\r\n    switchD_002cd204::default(0xa05a8124,puVar4[4]);\r\n  }\r\n  *param_2 = 0x18;\r\n  param_2[3] = 0;\r\n  param_2[2] = 0;\r\n  FUN_003f93c4(auStack_b8,0xa0,0xa062fe78,0xba);\r\n  uStack_19 = 0;\r\n  switchD_002cd204::default(0xa05a8060,_DAT_a06f3084,0xa05a8070,0xa05a80b4,auStack_b8);\r\n  return;\r\n}\r\n\r\n",
+    "truncated": false
+  },
+  "isError": false
+}

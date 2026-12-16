@@ -1,7 +1,7 @@
 ---
 description: Исследует rootfs YI 4K, Linux 3.10.71, AmbaLink, USB PHY, UDC, gadget и совместимость модулей.
 mode: subagent
-model: openai/gpt-6.1-terra#medium
+model: openai/gpt-6.1-terra#low
 permissions:
   - action: subagent
     resource: "*"

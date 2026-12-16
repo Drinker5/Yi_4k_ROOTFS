@@ -1,7 +1,7 @@
 ---
 description: Независимо проверяет аппаратные пробы YI 4K, включая пассивный PnP, и оценивает замечания P1/P2/P3.
 mode: subagent
-model: openai/gpt-6.2-sol#high
+model: openai/gpt-6.2-sol#low
 permissions:
   - action: subagent
     resource: "*"

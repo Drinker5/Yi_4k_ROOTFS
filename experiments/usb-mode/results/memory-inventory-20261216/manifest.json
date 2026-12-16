@@ -1,0 +1,50 @@
+{
+  "goal_status": "active",
+  "files": [
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/cp15.json",
+      "size": 44695,
+      "sha256": "8ce8b326d2e13385333892b10889ba1a2579da4ab2916688246c277a6f87c69e"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/fdt-bootargs-fixup.json",
+      "size": 1448,
+      "sha256": "ba53c3fdf7effb99b98f9f8a3954884aa99c0e2bc4f4d92e8fbaf1dd3d3f4e22"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/fdt-memory-callers.json",
+      "size": 1074,
+      "sha256": "c9fda28d06708f76b46a1f766685d354688808fab346d80de257de8b9cfea1d5"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/fdt-reserve-map.json",
+      "size": 65,
+      "sha256": "87bd1a56e883c002f7d29c8da86b52e9bcf67562c8c2da16f01732e255e95a56"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-0.json",
+      "size": 14974,
+      "sha256": "f764ce8b54a59829086a50a7e34cd2d8c6c6d7251ce362ac8b685ee134a68526"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/ghidra-1.json",
+      "size": 3610,
+      "sha256": "a68e9b0c8b302dfcb962f6c9b4af60d3572793d475253d494298eafbc114e446"
+    },
+    {
+      "path": "experiments/usb-mode/results/memory-inventory-20261216/late-maps.json",
+      "size": 3666,
+      "sha256": "c5ad1512d833a1f06407e8ccb12c350f2d50953ad7ad04e7dd7066d3cc0e95e5"
+    },
+    {
+      "path": "experiments/usb-mode/inventory_memory.py",
+      "size": 4557,
+      "sha256": "1d0ec6c4e40d8315105a44080dc004883d981d699dec0abcc6469cc12233b654"
+    },
+    {
+      "path": "experiments/usb-mode/check_memory_maps.py",
+      "size": 6287,
+      "sha256": "6e19ca1ae658e6b995a344064061a71bef9ecb74cb6764826ac6eb89da67309a"
+    }
+  ]
+}

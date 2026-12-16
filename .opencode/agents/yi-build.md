@@ -1,7 +1,7 @@
 ---
 description: Собирает YI 4K в WSL, проверяет GCC/Zig, зависимости, состав и хеши артефактов.
 mode: subagent
-model: openai/gpt-6-luna#medium
+model: openai/gpt-6-luna#low
 permissions:
   - action: subagent
     resource: "*"

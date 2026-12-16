@@ -1,0 +1,21 @@
+{
+  "file": "\\\\wsl.localhost\\Ubuntu-22.04\\home\\gleb\\yi-build-stage2\\webcam-stop.9wtP94\\original\\_part_lnx.a9s",
+  "size": 5762864,
+  "sha256": "d2a56ebe33f42866466b37b4a8ac29cf79a5c60c035ea776c431567ddeec1f7f",
+  "base": "0x40008000",
+  "strings": [
+    {
+      "offset": "0x496688",
+      "va": "0x4049e688",
+      "text": "ppm2"
+    },
+    {
+      "offset": "0x496692",
+      "va": "0x4049e692",
+      "text": "Ambarella: %8s = 0x%08x[0x%08x],0x%08x %d\n"
+    }
+  ],
+  "aligned_literal_xrefs": [],
+  "PPM2_table_offset": "0x54f720",
+  "PPM2_table_hex": "50504d3200000000000000000000000000000000090000004158490000000000000000f000000f000000100000000000"
+}

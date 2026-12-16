@@ -1,7 +1,7 @@
 ---
 description: Независимо проверяет изменения YI 4K на ошибки, гонки, регрессии и нарушения контрактов.
 mode: subagent
-model: openai/gpt-6.2-sol#high
+model: openai/gpt-6.2-sol#low
 permissions:
   - action: subagent
     resource: "*"

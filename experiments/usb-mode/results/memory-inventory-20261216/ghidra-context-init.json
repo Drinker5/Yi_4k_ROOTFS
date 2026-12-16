@@ -1,0 +1,17 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"function\": {\n    \"name\": \"FUN_002cef4c\",\n    \"address\": \"002cef4c\"\n  },\n  \"code\": \"\\r\\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\r\\n\\r\\nundefined4 FUN_002cef4c(void)\\r\\n\\r\\n{\\r\\n  undefined4 uVar1;\\r\\n  int *piVar2;\\r\\n  int iVar3;\\r\\n  \\r\\n  piVar2 = (int *)FUN_002cfbc0();\\r\\n  if (_DAT_a14452bc == 0) {\\r\\n    switchD_002cd204::default(0xa060f578,0xa060f3e4);\\r\\n    return 0xffffffff;\\r\\n  }\\r\\n  switchD_002cd204::default(0xa060f5a4,0xa060f3e4);\\r\\n  iVar3 = FUN_002cfbc0();\\r\\n  *(undefined4 *)(iVar3 + 0x48) = 1;\\r\\n  iVar3 = _DAT_a1445310;\\r\\n  FUN_0019c680(_DAT_a1445310,*piVar2,0xd8);\\r\\n  uVar1 = _DAT_a14452b8;\\r\\n  *(undefined4 *)(iVar3 + 0xb8) = 0xa00000;\\r\\n  *(undefined4 *)(iVar3 + 0xb4) = uVar1;\\r\\n  *(undefined4 *)(iVar3 + 0x60) = _DAT_e0003010;\\r\\n  *(undefined4 *)(iVar3 + 100) = uRame0010010;\\r\\n  uVar1 = _DAT_e001c010;\\r\\n  *(undefined4 *)(iVar3 + 0x5c) = 1;\\r\\n  *(undefined4 *)(iVar3 + 0x68) = uVar1;\\r\\n  FUN_002cfbb0(iVar3);\\r\\n  *piVar2 = iVar3;\\r\\n  FUN_002d0b78();\\r\\n  FUN_002d0bb8();\\r\\n  return 0;\\r\\n}\\r\\n\\r\\n\",\n  \"truncated\": false\n}"
+    }
+  ],
+  "structuredContent": {
+    "function": {
+      "name": "FUN_002cef4c",
+      "address": "002cef4c"
+    },
+    "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nundefined4 FUN_002cef4c(void)\r\n\r\n{\r\n  undefined4 uVar1;\r\n  int *piVar2;\r\n  int iVar3;\r\n  \r\n  piVar2 = (int *)FUN_002cfbc0();\r\n  if (_DAT_a14452bc == 0) {\r\n    switchD_002cd204::default(0xa060f578,0xa060f3e4);\r\n    return 0xffffffff;\r\n  }\r\n  switchD_002cd204::default(0xa060f5a4,0xa060f3e4);\r\n  iVar3 = FUN_002cfbc0();\r\n  *(undefined4 *)(iVar3 + 0x48) = 1;\r\n  iVar3 = _DAT_a1445310;\r\n  FUN_0019c680(_DAT_a1445310,*piVar2,0xd8);\r\n  uVar1 = _DAT_a14452b8;\r\n  *(undefined4 *)(iVar3 + 0xb8) = 0xa00000;\r\n  *(undefined4 *)(iVar3 + 0xb4) = uVar1;\r\n  *(undefined4 *)(iVar3 + 0x60) = _DAT_e0003010;\r\n  *(undefined4 *)(iVar3 + 100) = uRame0010010;\r\n  uVar1 = _DAT_e001c010;\r\n  *(undefined4 *)(iVar3 + 0x5c) = 1;\r\n  *(undefined4 *)(iVar3 + 0x68) = uVar1;\r\n  FUN_002cfbb0(iVar3);\r\n  *piVar2 = iVar3;\r\n  FUN_002d0b78();\r\n  FUN_002d0bb8();\r\n  return 0;\r\n}\r\n\r\n",
+    "truncated": false
+  },
+  "isError": false
+}

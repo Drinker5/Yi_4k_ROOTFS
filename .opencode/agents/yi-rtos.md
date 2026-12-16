@@ -1,7 +1,7 @@
 ---
 description: Исследует RTOS YI 4K, обработчики ARM, AmbaShell, VBUS и порядок событий в Unicorn.
 mode: subagent
-model: openai/gpt-6.1-terra#high
+model: openai/gpt-6.1-terra#low
 permissions:
   - action: subagent
     resource: "*"

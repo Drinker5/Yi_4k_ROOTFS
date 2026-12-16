@@ -1,0 +1,98 @@
+4027f2cc push {r4, r5, r6, r7, lr}
+4027f2d0 movw r4, #0x26b4
+4027f2d4 movt r4, #0x405a
+4027f2d8 sub sp, sp, #0xc
+4027f2dc mov r7, r0
+4027f2e0 mov r5, r1
+4027f2e4 ldr r0, [pc, #0xc0]
+4027f2e8 bl #0x403ff7d8
+4027f2ec add r3, r4, #4
+4027f2f0 add r2, r4, #8
+4027f2f4 add r1, r4, #0xc
+4027f2f8 mov r0, #0
+4027f2fc bl #0x4002049c
+4027f300 cmp r0, #0
+4027f304 blt #0x4027f364
+4027f308 ldm r5, {r1, r6}
+4027f30c ldr r3, [r4, #4]
+4027f310 rsb r6, r1, r6
+4027f314 cmp r6, r3
+4027f318 bne #0x4027f390
+4027f31c ldr r3, [r7, #0x1c]
+4027f320 ldr r7, [r4, #8]
+4027f324 ldr r4, [r5, #0x24]
+4027f328 tst r3, #0x1000
+4027f32c bne #0x4027f378
+4027f330 lsr r2, r7, #0xc
+4027f334 str r4, [r5, #0x24]
+4027f338 mov r3, r6
+4027f33c str r4, [sp]
+4027f340 mov r0, r5
+4027f344 str r2, [r5, #0x4c]
+4027f348 bl #0x400b11f8
+4027f34c and r4, r0, r0, asr #31
+4027f350 ldr r0, [pc, #0x54]
+4027f354 bl #0x403ff67c
+4027f358 mov r0, r4
+4027f35c add sp, sp, #0xc
+4027f360 pop {r4, r5, r6, r7, pc}
+4027f364 movw r0, #0xaea0
+4027f368 mvn r4, #0x15
+4027f36c movt r0, #0x404c
+4027f370 bl #0x403fcad4
+4027f374 b #0x4027f350
+4027f378 movw r0, #0xaec8
+4027f37c bic r4, r4, #0x3c
+4027f380 movt r0, #0x404c
+4027f384 bl #0x403fcad4
+4027f388 ldr r1, [r5]
+4027f38c b #0x4027f330
+4027f390 movw r0, #0xaef0
+4027f394 mov r2, r6
+4027f398 ldr r1, [pc, #0x10]
+4027f39c movt r0, #0x404c
+4027f3a0 mvn r4, #0x15
+4027f3a4 bl #0x403fcad4
+4027f3a8 b #0x4027f350
+4027f3ac subsmi sp, r6, ip, lsr lr
+4027f3b0 submi r3, r2, r4, asr #21
+4027f3b4 push {r4, r5, lr}
+4027f3b8 sub sp, sp, #0x14
+4027f3bc ldr r0, [pc, #0x150]
+4027f3c0 mov r4, r1
+4027f3c4 mov r5, r2
+4027f3c8 bl #0x403ff7d8
+4027f3cc movw r3, #0x9902
+4027f3d0 movt r3, #0x8004
+4027f3d4 cmp r4, r3
+4027f3d8 beq #0x4027f47c
+4027f3dc movw r0, #0x9901
+4027f3e0 movt r0, #0x800c
+4027f3e4 cmp r4, r0
+4027f3e8 bne #0x4027f450
+4027f3ec movw r4, #0x26b4
+4027f3f0 mov r0, #0
+4027f3f4 movt r4, #0x405a
+4027f3f8 add r3, r4, #4
+4027f3fc add r2, r4, #8
+4027f400 add r1, r4, #0xc
+4027f404 bl #0x4002049c
+4027f408 cmp r0, #0
+4027f40c blt #0x4027f500
+4027f410 mov r1, sp
+4027f414 ldr r0, [r4, #0xc]
+4027f418 bic r2, r1, #0x1fc0
+4027f41c ldr r1, [r4, #8]
+4027f420 bic ip, r2, #0x3f
+4027f424 ldr r3, [r4, #4]
+4027f428 ldr lr, [ip, #8]
+4027f42c stmib sp, {r0, r1}
+4027f430 adds r1, r5, #0xc
+4027f434 sbcslo r1, r1, lr
+4027f438 movlo lr, #0
+4027f43c cmp lr, #0
+4027f440 str r3, [sp, #0xc]
+4027f444 beq #0x4027f4e0
+4027f448 mvn r4, #0xd
+4027f44c b #0x4027f468
+4027f450 mov r2, r4

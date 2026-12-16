@@ -1,0 +1,186 @@
+{
+  "kernel": {
+    "path": "\\\\wsl.localhost\\Ubuntu-22.04\\home\\gleb\\yi-build-stage2\\webcam-stop.9wtP94\\original\\_part_lnx.a9s",
+    "size": 5762864,
+    "sha256": "d2a56ebe33f42866466b37b4a8ac29cf79a5c60c035ea776c431567ddeec1f7f",
+    "base": "0x40008000"
+  },
+  "fdt": {
+    "path": "experiments\\usb-mode\\results\\memory-inventory-20261216\\fdt-fixed.experimental.dtb",
+    "size": 11088,
+    "sha256": "57a2bbd9cb4d8adf3c6569521c02e78a8569696d6866b8ccec37ba93e54760e4",
+    "ppm2": {
+      "device_type": "ppm2",
+      "start": "0x100000",
+      "size": "0x3bf00000",
+      "end": "0x3c000000"
+    },
+    "linux_memory": {
+      "device_type": "memory",
+      "start": "0x3ca00000",
+      "size": "0x3600000",
+      "end": "0x40000000"
+    },
+    "bootargs": ""
+  },
+  "parser": {
+    "function": "0x4052cc50",
+    "flat_property_calls": [
+      {
+        "property": "device_type",
+        "returned": "0x43e00000",
+        "len_out": "0x0"
+      },
+      {
+        "property": "reg",
+        "returned": "0x43e00100",
+        "len_out": "0x41ffffec"
+      }
+    ],
+    "strcmp_executed_at": "0x402000e4",
+    "return_value": 1,
+    "row_va": "0x40557720",
+    "row_words": [
+      "0x324d5050",
+      "0x0",
+      "0xa0100000",
+      "0x100",
+      "0x3bf00000",
+      "0x9"
+    ],
+    "row_fields": {
+      "virtual_start": "0xa0100000",
+      "physical_pfn": "0x100",
+      "physical_start": "0x100000",
+      "length_bytes": "0x3bf00000",
+      "memory_type": 9
+    }
+  },
+  "walker": {
+    "function": "0x4052cd0c",
+    "loop_entry_count": 6,
+    "submitted_rows": [
+      {
+        "row_va": "0x405576d8",
+        "name": "AHB",
+        "count": 1,
+        "virtual_start": "0xe0000000",
+        "physical_pfn": "0x60000",
+        "physical_start": "0x60000000",
+        "length_bytes": "0x1000000",
+        "memory_type": 0
+      },
+      {
+        "row_va": "0x405576f0",
+        "name": "APB",
+        "count": 1,
+        "virtual_start": "0xe8000000",
+        "physical_pfn": "0x70000",
+        "physical_start": "0x70000000",
+        "length_bytes": "0x1000000",
+        "memory_type": 0
+      },
+      {
+        "row_va": "0x40557708",
+        "name": "PPM",
+        "count": 1,
+        "virtual_start": "0xdc000000",
+        "physical_pfn": "0x3c000",
+        "physical_start": "0x3c000000",
+        "length_bytes": "0xa00000",
+        "memory_type": 9
+      },
+      {
+        "row_va": "0x40557720",
+        "name": "PPM2",
+        "count": 1,
+        "virtual_start": "0xa0100000",
+        "physical_pfn": "0x100",
+        "physical_start": "0x100000",
+        "length_bytes": "0x3bf00000",
+        "memory_type": 9
+      },
+      {
+        "row_va": "0x40557738",
+        "name": "AXI",
+        "count": 1,
+        "virtual_start": "0xf0000000",
+        "physical_pfn": "0xf0000",
+        "physical_start": "0xf0000000",
+        "length_bytes": "0x100000",
+        "memory_type": 0
+      },
+      {
+        "row_va": "0x40557750",
+        "name": "DRAMC",
+        "count": 1,
+        "virtual_start": "0xef000000",
+        "physical_pfn": "0xdffe0",
+        "physical_start": "0xdffe0000",
+        "length_bytes": "0x20000",
+        "memory_type": 0
+      }
+    ],
+    "printk_calls": 6,
+    "ppm2_submission": {
+      "row_va": "0x40557720",
+      "name": "PPM2",
+      "count": 1,
+      "virtual_start": "0xa0100000",
+      "physical_pfn": "0x100",
+      "physical_start": "0x100000",
+      "length_bytes": "0x3bf00000",
+      "memory_type": 9
+    }
+  },
+  "early_linux_memory_filter": {
+    "memory_scans": [
+      {
+        "function": "0x4053c754",
+        "node": "/ppm2",
+        "device_type": "ppm2",
+        "return_value": 0,
+        "properties_queried": [
+          "device_type"
+        ],
+        "allocator_add_calls": []
+      },
+      {
+        "function": "0x4053c754",
+        "node": "/memory",
+        "device_type": "memory",
+        "return_value": 0,
+        "properties_queried": [
+          "device_type",
+          "linux,usable-memory",
+          "reg"
+        ],
+        "allocator_add_calls": [
+          {
+            "base": "0x3ca00000",
+            "size": "0x3600000"
+          }
+        ]
+      }
+    ],
+    "interpretation": "device_type=ppm2 returns 0 and does not reach add_memory; device_type=memory decodes reg and reaches add_memory with its base and size"
+  },
+  "patch_pages": [
+    {
+      "physical": "0x3d2000",
+      "kernel_va": "0xa03d2000",
+      "inside_ppm2": true
+    },
+    {
+      "physical": "0x3d4000",
+      "kernel_va": "0xa03d4000",
+      "inside_ppm2": true
+    },
+    {
+      "physical": "0x64e000",
+      "kernel_va": "0xa064e000",
+      "inside_ppm2": true
+    }
+  ],
+  "limits": "ARM PPM2 parser, map walker, and early memory filter execute; flat-FDT property reads, map descriptor insertion, printk, and add_memory side effects are stubbed. This proves exclusion by the exact device_type branch, without executing memblock internals."
+}

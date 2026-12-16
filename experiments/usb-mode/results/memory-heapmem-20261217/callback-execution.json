@@ -1,0 +1,120 @@
+{
+  "sha256": "c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141",
+  "fixtures": [
+    "VA-to-PA subtract A0000000",
+    "print returns without side effects",
+    "reachable writer values from late-setters.md; arbitrary corrupt memory excluded"
+  ],
+  "rows": [
+    {
+      "kind": 0,
+      "reserve_base": "0x0",
+      "reserve_size": "0x0",
+      "va": "0xa3100000",
+      "pa": "0x3100000",
+      "length": "0x20000000",
+      "end": "0x23100000",
+      "overlap": []
+    },
+    {
+      "kind": 0,
+      "reserve_base": "0xa3100000",
+      "reserve_size": "0x100000",
+      "va": "0xa3200000",
+      "pa": "0x3200000",
+      "length": "0x20000000",
+      "end": "0x23200000",
+      "overlap": []
+    },
+    {
+      "kind": 0,
+      "reserve_base": "0xa3100000",
+      "reserve_size": "0x1e000000",
+      "va": "0xc1100000",
+      "pa": "0x21100000",
+      "length": "0x1af01000",
+      "end": "0x3c001000",
+      "overlap": []
+    },
+    {
+      "kind": 1,
+      "reserve_base": "0x0",
+      "reserve_size": "0x0",
+      "va": "0xa064f000",
+      "pa": "0x64f000",
+      "length": "0x4c000",
+      "end": "0x69b000",
+      "overlap": []
+    },
+    {
+      "kind": 0,
+      "reserve_base": "0x0",
+      "reserve_size": "0x1e000000",
+      "va": "0xa3100000",
+      "pa": "0x3100000",
+      "length": "0x20000000",
+      "end": "0x23100000",
+      "overlap": []
+    },
+    {
+      "kind": 0,
+      "reserve_base": "0x0",
+      "reserve_size": "0x1cc32000",
+      "va": "0xa3100000",
+      "pa": "0x3100000",
+      "length": "0x20000000",
+      "end": "0x23100000",
+      "overlap": []
+    },
+    {
+      "kind": 0,
+      "reserve_base": "0xa3100000",
+      "reserve_size": "0x0",
+      "va": "0xa3100000",
+      "pa": "0x3100000",
+      "length": "0x20000000",
+      "end": "0x23100000",
+      "overlap": []
+    },
+    {
+      "kind": 0,
+      "reserve_base": "0xa3100000",
+      "reserve_size": "0x1cc32000",
+      "va": "0xbfd32000",
+      "pa": "0x1fd32000",
+      "length": "0x1c2cf000",
+      "end": "0x3c001000",
+      "overlap": []
+    },
+    {
+      "kind": 0,
+      "reserve_base": "0xa44ce000",
+      "reserve_size": "0x0",
+      "va": "0xa3100000",
+      "pa": "0x3100000",
+      "length": "0x20000000",
+      "end": "0x23100000",
+      "overlap": []
+    },
+    {
+      "kind": 0,
+      "reserve_base": "0xa44ce000",
+      "reserve_size": "0x1e000000",
+      "va": "0xa3100000",
+      "pa": "0x3100000",
+      "length": "0x20000000",
+      "end": "0x23100000",
+      "overlap": []
+    },
+    {
+      "kind": 0,
+      "reserve_base": "0xa44ce000",
+      "reserve_size": "0x1cc32000",
+      "va": "0xa3100000",
+      "pa": "0x3100000",
+      "length": "0x20000000",
+      "end": "0x23100000",
+      "overlap": []
+    }
+  ]
+}

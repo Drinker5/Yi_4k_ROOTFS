@@ -1,0 +1,33 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"function\": {\n    \"name\": \"FUN_002cdfd8\",\n    \"address\": \"002cdfd8\"\n  },\n  \"callers\": {\n    \"items\": [\n      {\n        \"call_site\": \"002cd72c\",\n        \"caller\": {\n          \"name\": \"FUN_002cd548\",\n          \"address\": \"002cd548\"\n        },\n        \"ref_type\": \"UNCONDITIONAL_CALL\",\n        \"direct\": true\n      }\n    ],\n    \"offset\": 0,\n    \"limit\": 30,\n    \"total\": 1,\n    \"has_more\": false\n  },\n  \"callees\": null\n}"
+    }
+  ],
+  "structuredContent": {
+    "function": {
+      "name": "FUN_002cdfd8",
+      "address": "002cdfd8"
+    },
+    "callers": {
+      "items": [
+        {
+          "call_site": "002cd72c",
+          "caller": {
+            "name": "FUN_002cd548",
+            "address": "002cd548"
+          },
+          "ref_type": "UNCONDITIONAL_CALL",
+          "direct": true
+        }
+      ],
+      "offset": 0,
+      "limit": 30,
+      "total": 1,
+      "has_more": false
+    },
+    "callees": null
+  },
+  "isError": false
+}

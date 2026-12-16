@@ -1,0 +1,171 @@
+{
+  "rtos_sha256": "523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7",
+  "text_descriptor": [
+    "0xa0100000",
+    "0x100000",
+    "0x54f000",
+    "0x1060f"
+  ],
+  "descriptors": [
+    [
+      "0xa0000000",
+      "0x0",
+      "0x100000",
+      "0x1060f"
+    ],
+    [
+      "0xa0100000",
+      "0x100000",
+      "0x54f000",
+      "0x1060f"
+    ],
+    [
+      "0xa069b000",
+      "0x69b000",
+      "0x187000",
+      "0x1060f"
+    ],
+    [
+      "0xa064f000",
+      "0x64f000",
+      "0x4c000",
+      "0x11603"
+    ],
+    [
+      "0xa0824f68",
+      "0x824f68",
+      "0x122d098",
+      "0x1060f"
+    ],
+    [
+      "0xa1b00000",
+      "0x1b00000",
+      "0x600000",
+      "0x11601"
+    ],
+    [
+      "0xa3100000",
+      "0x3100000",
+      "0x38f00000",
+      "0x1060d"
+    ],
+    [
+      "0xa2100000",
+      "0x2100000",
+      "0x1000000",
+      "0x11601"
+    ],
+    [
+      "0xffff0000",
+      "0x100000",
+      "0x4000",
+      "0x1060f"
+    ],
+    [
+      "0xdc000000",
+      "0x3c000000",
+      "0x4000000",
+      "0x1160d"
+    ]
+  ],
+  "phases": [
+    {
+      "phase": "reset-built-tables",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    },
+    {
+      "phase": "late-high-vector-aliases",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    },
+    {
+      "phase": "dispatch-and-context-initialization",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    },
+    {
+      "phase": "vector-L1-L2-and-dispatch-restore",
+      "mappings": [
+        {
+          "va": "0xa03d2000",
+          "l1": "0xe20c01",
+          "pte": "0x3d243e",
+          "pte_at": "0xa0e20f48"
+        },
+        {
+          "va": "0xa03d4000",
+          "l1": "0xe20c01",
+          "pte": "0x3d443e",
+          "pte_at": "0xa0e20f50"
+        },
+        {
+          "va": "0xa064e000",
+          "l1": "0xe21801",
+          "pte": "0x64e43e",
+          "pte_at": "0xa0e21938"
+        }
+      ]
+    }
+  ],
+  "observed_patch_overlapping_writes": [],
+  "mapping_negative_controls_rejected": [
+    "XN",
+    "physical-page"
+  ],
+  "limits": "Execute identified stock late vector mappings/restores on pinned patched RTOS.\n\nNo device access. MMU stays disabled: this proves table bytes and write extents\nfor these paths, not hardware translation, arbitrary writers or all firmware paths.\n"
+}

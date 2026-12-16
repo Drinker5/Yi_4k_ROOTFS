@@ -1,0 +1,367 @@
+Exact Linux raw inspection
+File: \\wsl.localhost\Ubuntu-22.04\home\gleb\yi-build-stage2\webcam-stop.9wtP94\original\_part_lnx.a9s
+Size: 5762864
+SHA-256: d2a56ebe33f42866466b37b4a8ac29cf79a5c60c035ea776c431567ddeec1f7f
+Load VA: 0x40008000
+
+MOVW/MOVT candidates:
+0x4001d530 MOVW -> 0x4001d534 MOVT r2 = 0x405576d8 (mapping table base)
+0x4001d62c MOVW -> 0x4001d630 MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d728 MOVW -> 0x4001d72c MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d73c MOVW -> 0x4001d740 MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d74c MOVW -> 0x4001d750 MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d760 MOVW -> 0x4001d764 MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d770 MOVW -> 0x4001d774 MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d780 MOVW -> 0x4001d784 MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d794 MOVW -> 0x4001d798 MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d7a4 MOVW -> 0x4001d7a8 MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d7b4 MOVW -> 0x4001d7b8 MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d7c8 MOVW -> 0x4001d7cc MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d7d8 MOVW -> 0x4001d7dc MOVT r3 = 0x405576d8 (mapping table base)
+0x4001d85c MOVW -> 0x4001d860 MOVT r2 = 0x405576d8 (mapping table base)
+0x4052cc20 MOVW -> 0x4052cc30 MOVT r2 = 0x405576d8 (mapping table base)
+0x4052cc74 MOVW -> 0x4052cc78 MOVT r1 = 0x4049e688 (ppm2 string)
+0x4052ccc8 MOVW -> 0x4052ccd0 MOVT r1 = 0x405576d8 (mapping table base)
+0x4052cd10 MOVW -> 0x4052cd14 MOVT r4 = 0x405576d8 (mapping table base)
+
+Direct aligned literal words:
+0x405576ac: 0x405576b8 (table pointer value)
+
+Seven static mapping records (stride 0x18):
+index 0 AHB: va=0xe0000000 phys=0x60000000 length=0x1000000 type=0 active=True
+index 1 APB: va=0xe8000000 phys=0x70000000 length=0x1000000 type=0 active=True
+index 2 PPM: va=0xdc000000 phys=0x3c000000 length=0xa00000 type=9 active=True
+index 3 PPM2: va=0x0 phys=0x0 length=0x0 type=9 active=False
+index 4 AXI: va=0xf0000000 phys=0xf0000000 length=0x100000 type=0 active=True
+index 5 DRAMC: va=0xef000000 phys=0xdffe0000 length=0x20000 type=0 active=True
+index 6 IAV: va=0x0 phys=0x0 length=0x0 type=0 active=False
+
+PPM2 record reconstructed from the saved RTOS-fixed FDT:
+{
+  "file": "experiments\\usb-mode\\results\\memory-inventory-20261216\\fdt-fixed.experimental.dtb",
+  "sha256": "57a2bbd9cb4d8adf3c6569521c02e78a8569696d6866b8ccec37ba93e54760e4",
+  "fdt_node": {
+    "device_type": "ppm2",
+    "start": "0x100000",
+    "size": "0x3bf00000",
+    "end": "0x3c000000"
+  },
+  "linux_memory_node": {
+    "device_type": "memory",
+    "start": "0x3ca00000",
+    "size": "0x3600000",
+    "end": "0x40000000"
+  },
+  "bootargs": "",
+  "parser_result": {
+    "virtual_start": "0xa0100000",
+    "physical_pfn": "0x100",
+    "physical_start": "0x100000",
+    "length_bytes": "0x3bf00000",
+    "length_pages": "0x3bf00",
+    "memory_type": 9,
+    "physical_end": "0x3c000000"
+  }
+}
+
+TTBCR / TTBR1 write candidates:
+ARM 0x4001992c mcr p15, #0, r7, c2, c0, #1 => TTBR1, source r7 value unresolved; inspect ['0x4001990c', '0x4001992c']
+  4001990c: mcr      p15, #0, ip, c13, c0, #1
+  40019910: ldm      r0!, {r4, r5}
+  40019914: mcr      p15, #0, r4, c13, c0, #0
+  40019918: mcr      p15, #0, r5, c13, c0, #3
+  4001991c: ldm      r0, {r6, r7, r8, sb, sl, fp}
+  40019920: mcr      p15, #0, r6, c3, c0, #0
+  40019924: orr      r1, r1, #0x59
+  40019928: mcr      p15, #0, r1, c2, c0, #0
+  4001992c: mcr      p15, #0, r7, c2, c0, #1
+  40019930: mcr      p15, #0, fp, c2, c0, #2
+ARM 0x40019930 mcr p15, #0, fp, c2, c0, #2 => TTBCR, source r11 value unresolved; inspect ['0x40019910', '0x40019930']
+  40019910: ldm      r0!, {r4, r5}
+  40019914: mcr      p15, #0, r4, c13, c0, #0
+  40019918: mcr      p15, #0, r5, c13, c0, #3
+  4001991c: ldm      r0, {r6, r7, r8, sb, sl, fp}
+  40019920: mcr      p15, #0, r6, c3, c0, #0
+  40019924: orr      r1, r1, #0x59
+  40019928: mcr      p15, #0, r1, c2, c0, #0
+  4001992c: mcr      p15, #0, r7, c2, c0, #1
+  40019930: mcr      p15, #0, fp, c2, c0, #2
+  40019934: mrc      p15, #0, r4, c1, c0, #1
+ARM 0x40542cdc mcr p15, #0, sl, c2, c0, #2 => TTBCR, source r10 value unresolved; inspect ['0x40542cbc', '0x40542cdc']
+  40542cbc: bne      #0x40542cd0
+  40542cc0: mrc      p15, #0, sl, c1, c0, #1
+  40542cc4: orr      sl, sl, #4
+  40542cc8: orr      sl, sl, #2
+  40542ccc: mcr      p15, #0, sl, c1, c0, #1
+  40542cd0: mov      sl, #0
+  40542cd4: mcr      p15, #0, sl, c7, c5, #0
+  40542cd8: mcr      p15, #0, sl, c8, c7, #0
+  40542cdc: mcr      p15, #0, sl, c2, c0, #2
+  40542ce0: orr      r4, r4, #0x59
+ARM 0x40542ce8 mcr p15, #0, r8, c2, c0, #1 => TTBR1, source r8 value unresolved; inspect ['0x40542cc8', '0x40542ce8']
+  40542cc8: orr      sl, sl, #2
+  40542ccc: mcr      p15, #0, sl, c1, c0, #1
+  40542cd0: mov      sl, #0
+  40542cd4: mcr      p15, #0, sl, c7, c5, #0
+  40542cd8: mcr      p15, #0, sl, c8, c7, #0
+  40542cdc: mcr      p15, #0, sl, c2, c0, #2
+  40542ce0: orr      r4, r4, #0x59
+  40542ce4: orr      r8, r8, #0x59
+  40542ce8: mcr      p15, #0, r8, c2, c0, #1
+  40542cec: ldr      r5, [pc, #0x58]
+Thumb 0x4001992a mcr p15, #0, r7, c2, c0, #1 => TTBR1, source r7 value unresolved; inspect ['0x4001990a', '0x4001992a']
+  4001990a: svcgt    #0x30ee07
+  4001990e: eorseq   lr, r0, sp, lsl #28
+  40019912: svcmi    #0x10e8b0
+  40019916: svcpl    #0x70ee0d
+  4001991a: svceq    #0xc0ee0d
+  4001991e: svcvs    #0x10e890
+  40019922: subsne   lr, sb, r3, lsl #28
+  40019926: svcne    #0x10e381
+  4001992a: svcvc    #0x30ee02
+  4001992e: svclt    #0x50ee02
+Thumb 0x4001992e mcr p15, #0, fp, c2, c0, #2 => TTBCR, source r11 value unresolved; inspect ['0x4001990e', '0x4001992e']
+  4001990e: eorseq   lr, r0, sp, lsl #28
+  40019912: svcmi    #0x10e8b0
+  40019916: svcpl    #0x70ee0d
+  4001991a: svceq    #0xc0ee0d
+  4001991e: svcvs    #0x10e890
+  40019922: subsne   lr, sb, r3, lsl #28
+  40019926: svcne    #0x10e381
+  4001992a: svcvc    #0x30ee02
+  4001992e: svclt    #0x50ee02
+  40019932: svcmi    #0x30ee02
+Thumb 0x40019932 mcr p15, #0, r4, c2, c0, #1 => TTBR1, source r4 value unresolved; inspect ['0x40019912', '0x40019932']
+  40019912: svcmi    #0x10e8b0
+  40019916: svcpl    #0x70ee0d
+  4001991a: svceq    #0xc0ee0d
+  4001991e: svcvs    #0x10e890
+  40019922: subsne   lr, sb, r3, lsl #28
+  40019926: svcne    #0x10e381
+  4001992a: svcvc    #0x30ee02
+  4001992e: svclt    #0x50ee02
+  40019932: svcmi    #0x30ee02
+  40019936: andeq    lr, sb, r1, lsl lr
+
+Disassembly PPM2 property parser / table field writes VA 0x4052cc50..0x4052cd10:
+4052cc50: movw     r1, #0xe604
+4052cc54: push     {r4, r5, lr}
+4052cc58: mov      r2, #0
+4052cc5c: sub      sp, sp, #0xc
+4052cc60: movt     r1, #0x4049
+4052cc64: mov      r5, r0
+4052cc68: bl       #0x4053c4d4
+4052cc6c: subs     r4, r0, #0
+4052cc70: beq      #0x4052cd00
+4052cc74: movw     r1, #0xe688
+4052cc78: movt     r1, #0x4049
+4052cc7c: bl       #0x402000e4
+4052cc80: subs     r4, r0, #0
+4052cc84: movne    r4, #0
+4052cc88: bne      #0x4052cd00
+4052cc8c: movw     r1, #0xca54
+4052cc90: mov      r0, r5
+4052cc94: movt     r1, #0x4049
+4052cc98: add      r2, sp, #4
+4052cc9c: bl       #0x4053c4d4
+4052cca0: cmp      r0, #0
+4052cca4: beq      #0x4052ccb4
+4052cca8: ldr      r3, [sp, #4]
+4052ccac: cmp      r3, #8
+4052ccb0: beq      #0x4052ccc8
+4052ccb4: movw     r0, #0xe618
+4052ccb8: movw     r1, #0x11d
+4052ccbc: movt     r0, #0x4049
+4052ccc0: bl       #0x400240d8
+4052ccc4: b        #0x4052cd00
+4052ccc8: movw     r1, #0x76d8
+4052cccc: ldr      r2, [r0]
+4052ccd0: movt     r1, #0x4055
+4052ccd4: mov      r4, #1
+4052ccd8: rev      ip, r2
+4052ccdc: add      lr, ip, #0xa0000000
+4052cce0: str      lr, [r1, #0x50]
+4052cce4: ldr      r5, [r0]
+4052cce8: rev      r3, r5
+4052ccec: lsr      r2, r3, #0xc
+4052ccf0: str      r2, [r1, #0x54]
+4052ccf4: ldr      r0, [r0, #4]
+4052ccf8: rev      ip, r0
+4052ccfc: str      ip, [r1, #0x58]
+4052cd00: mov      r0, r4
+4052cd04: add      sp, sp, #0xc
+4052cd08: pop      {r4, r5, pc}
+4052cd0c: push     {r4, r5, r6, r7, r8, lr}
+
+Disassembly static mapping table iteration and printk VA 0x4052cd0c..0x4052cd70:
+4052cd0c: push     {r4, r5, r6, r7, r8, lr}
+4052cd10: movw     r4, #0x76d8
+4052cd14: movt     r4, #0x4055
+4052cd18: sub      sp, sp, #8
+4052cd1c: add      r6, r4, #0x90
+4052cd20: ldr      r5, [r4, #0x10]
+4052cd24: ldr      r7, [r4, #0xc]
+4052cd28: ldr      r8, [r4, #8]
+4052cd2c: cmp      r5, #0
+4052cd30: beq      #0x4052cd64
+4052cd34: mov      r1, #1
+4052cd38: add      r0, r4, #8
+4052cd3c: bl       #0x4052b734
+4052cd40: ldr      r1, [r4, #0x14]
+4052cd44: movw     r0, #0xe690
+4052cd48: str      r5, [sp]
+4052cd4c: mov      r3, r8
+4052cd50: lsl      r2, r7, #0xc
+4052cd54: movt     r0, #0x4049
+4052cd58: str      r1, [sp, #4]
+4052cd5c: mov      r1, r4
+4052cd60: bl       #0x403fcad4
+4052cd64: add      r4, r4, #0x18
+4052cd68: cmp      r4, r6
+4052cd6c: bne      #0x4052cd20
+
+Disassembly mapping descriptor construction VA 0x4052b734..0x4052b7e0:
+4052b734: push     {r4, r5, r6, r7, r8, lr}
+4052b738: subs     r5, r1, #0
+4052b73c: popeq    {r4, r5, r6, r7, r8, pc}
+4052b740: mov      r3, r0
+4052b744: mov      r0, #0x28
+4052b748: mov      r1, #4
+4052b74c: mul      r0, r0, r5
+4052b750: movw     r7, #0xb734
+4052b754: add      r4, r3, #0x10
+4052b758: movt     r7, #0x4052
+4052b75c: bl       #0x4052b648
+4052b760: mov      r6, #0x40000001
+4052b764: mov      r2, r0
+4052b768: ldr      r1, [r4, #-0x10]
+4052b76c: mov      r0, r2
+4052b770: add      r8, r2, #0x28
+4052b774: add      r4, r4, #0x10
+4052b778: bic      ip, r1, #0xff0
+4052b77c: bic      lr, ip, #0xf
+4052b780: str      lr, [r2, #4]
+4052b784: ldr      r3, [r4, #-0x18]
+4052b788: ldr      r1, [r4, #-0x20]
+4052b78c: add      ip, r3, #0xff0
+4052b790: add      lr, ip, #0xf
+4052b794: ubfx     r3, r1, #0, #0xc
+4052b798: add      r1, lr, r3
+4052b79c: bic      ip, r1, #0xff0
+4052b7a0: bic      lr, ip, #0xf
+4052b7a4: str      lr, [r2, #8]
+4052b7a8: ldr      r3, [r4, #-0x1c]
+4052b7ac: str      r6, [r2, #0xc]
+4052b7b0: lsl      r1, r3, #0xc
+4052b7b4: str      r1, [r2, #0x18]
+4052b7b8: ldr      ip, [r4, #-0x14]
+4052b7bc: str      r7, [r2, #0x1c]
+4052b7c0: lsl      lr, ip, #0x14
+4052b7c4: orr      r3, lr, #0x40000001
+4052b7c8: str      r3, [r2, #0xc]
+4052b7cc: bl       #0x4052b480
+4052b7d0: subs     r5, r5, #1
+4052b7d4: mov      r2, r8
+4052b7d8: bne      #0x4052b768
+4052b7dc: pop      {r4, r5, r6, r7, r8, pc}
+
+Disassembly VA-to-physical translation checks including PPM2 row VA 0x4001d62c..0x4001d720:
+4001d62c: movw     r3, #0x76d8
+4001d630: movt     r3, #0x4055
+4001d634: ldr      r2, [r3, #8]
+4001d638: ldr      r1, [r3, #0xc]
+4001d63c: ldr      ip, [r3, #0x10]
+4001d640: cmp      r0, r2
+4001d644: blo      #0x4001d654
+4001d648: add      ip, r2, ip
+4001d64c: cmp      r0, ip
+4001d650: blo      #0x4001d71c
+4001d654: ldr      r2, [r3, #0x20]
+4001d658: ldr      r1, [r3, #0x24]
+4001d65c: ldr      ip, [r3, #0x28]
+4001d660: cmp      r0, r2
+4001d664: blo      #0x4001d674
+4001d668: add      ip, r2, ip
+4001d66c: cmp      r0, ip
+4001d670: blo      #0x4001d71c
+4001d674: ldr      r2, [r3, #0x38]
+4001d678: ldr      r1, [r3, #0x3c]
+4001d67c: ldr      ip, [r3, #0x40]
+4001d680: cmp      r0, r2
+4001d684: blo      #0x4001d694
+4001d688: add      ip, r2, ip
+4001d68c: cmp      r0, ip
+4001d690: blo      #0x4001d71c
+4001d694: ldr      r2, [r3, #0x50]
+4001d698: ldr      r1, [r3, #0x54]
+4001d69c: ldr      ip, [r3, #0x58]
+4001d6a0: cmp      r0, r2
+4001d6a4: blo      #0x4001d6b4
+4001d6a8: add      ip, r2, ip
+4001d6ac: cmp      r0, ip
+4001d6b0: blo      #0x4001d71c
+4001d6b4: ldr      r2, [r3, #0x68]
+4001d6b8: ldr      r1, [r3, #0x6c]
+4001d6bc: ldr      ip, [r3, #0x70]
+4001d6c0: cmp      r0, r2
+4001d6c4: blo      #0x4001d6d4
+4001d6c8: add      ip, r2, ip
+4001d6cc: cmp      r0, ip
+4001d6d0: blo      #0x4001d71c
+4001d6d4: ldr      r2, [r3, #0x80]
+4001d6d8: ldr      r1, [r3, #0x84]
+4001d6dc: ldr      ip, [r3, #0x88]
+4001d6e0: cmp      r0, r2
+4001d6e4: blo      #0x4001d6f4
+4001d6e8: add      ip, r2, ip
+4001d6ec: cmp      r0, ip
+4001d6f0: blo      #0x4001d71c
+4001d6f4: ldr      r2, [r3, #0x98]
+4001d6f8: ldr      r1, [r3, #0x9c]
+4001d6fc: ldr      r3, [r3, #0xa0]
+4001d700: cmp      r2, r0
+4001d704: bhi      #0x4001d714
+4001d708: add      ip, r2, r3
+4001d70c: cmp      r0, ip
+4001d710: blo      #0x4001d71c
+4001d714: sub      r0, r0, #0x3600000
+4001d718: bx       lr
+4001d71c: rsb      r2, r2, r1, lsl #12
+
+Disassembly TTBR1 / TTBCR context save and restore pair VA 0x400198d0..0x40019960:
+400198d0: push     {r4, r5, r6, r7, r8, sb, sl, lr}
+400198d4: mrc      p15, #0, r4, c13, c0, #0
+400198d8: mrc      p15, #0, r5, c13, c0, #3
+400198dc: stm      r0!, {r4, r5}
+400198e0: mrc      p15, #0, r6, c3, c0, #0
+400198e4: mrc      p15, #0, r7, c2, c0, #1
+400198e8: mrc      p15, #0, fp, c2, c0, #2
+400198ec: mrc      p15, #0, r8, c1, c0, #0
+400198f0: mrc      p15, #0, sb, c1, c0, #1
+400198f4: mrc      p15, #0, sl, c1, c0, #2
+400198f8: stm      r0, {r6, r7, r8, sb, sl, fp}
+400198fc: pop      {r4, r5, r6, r7, r8, sb, sl, pc}
+40019900: mov      ip, #0
+40019904: mcr      p15, #0, ip, c8, c7, #0
+40019908: mcr      p15, #0, ip, c7, c5, #0
+4001990c: mcr      p15, #0, ip, c13, c0, #1
+40019910: ldm      r0!, {r4, r5}
+40019914: mcr      p15, #0, r4, c13, c0, #0
+40019918: mcr      p15, #0, r5, c13, c0, #3
+4001991c: ldm      r0, {r6, r7, r8, sb, sl, fp}
+40019920: mcr      p15, #0, r6, c3, c0, #0
+40019924: orr      r1, r1, #0x59
+40019928: mcr      p15, #0, r1, c2, c0, #0
+4001992c: mcr      p15, #0, r7, c2, c0, #1
+40019930: mcr      p15, #0, fp, c2, c0, #2
+40019934: mrc      p15, #0, r4, c1, c0, #1
+40019938: teq      r4, sb
+4001993c: mcrne    p15, #0, sb, c1, c0, #1
+40019940: mcr      p15, #0, sl, c1, c0, #2
+40019944: ldr      r4, [pc, #0x18]
+40019948: ldr      r5, [pc, #0x18]
+4001994c: mcr      p15, #0, r4, c10, c2, #0
+40019950: mcr      p15, #0, r5, c10, c2, #1
+40019954: isb      sy
+40019958: dsb      sy
+4001995c: mov      r0, r8

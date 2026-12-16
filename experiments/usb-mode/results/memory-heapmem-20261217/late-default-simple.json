@@ -1,0 +1,17 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"function\": {\n    \"name\": \"FUN_0035b0ec\",\n    \"address\": \"0035b0ec\"\n  },\n  \"code\": \"\\r\\nundefined4 FUN_0035b0ec(undefined1 *param_1)\\r\\n\\r\\n{\\r\\n  *(undefined4 *)(param_1 + 4) = 0;\\r\\n  *(undefined4 *)(param_1 + 0xc) = 0xa00000;\\r\\n  *(undefined4 *)(param_1 + 8) = 0;\\r\\n  *param_1 = 0;\\r\\n  param_1[1] = 0;\\r\\n  param_1[2] = 0;\\r\\n  *(undefined4 *)(param_1 + 0x10) = 0;\\r\\n  *(undefined4 *)(param_1 + 0x14) = 0;\\r\\n  return 0;\\r\\n}\\r\\n\\r\\n\",\n  \"truncated\": false\n}"
+    }
+  ],
+  "structuredContent": {
+    "function": {
+      "name": "FUN_0035b0ec",
+      "address": "0035b0ec"
+    },
+    "code": "\r\nundefined4 FUN_0035b0ec(undefined1 *param_1)\r\n\r\n{\r\n  *(undefined4 *)(param_1 + 4) = 0;\r\n  *(undefined4 *)(param_1 + 0xc) = 0xa00000;\r\n  *(undefined4 *)(param_1 + 8) = 0;\r\n  *param_1 = 0;\r\n  param_1[1] = 0;\r\n  param_1[2] = 0;\r\n  *(undefined4 *)(param_1 + 0x10) = 0;\r\n  *(undefined4 *)(param_1 + 0x14) = 0;\r\n  return 0;\r\n}\r\n\r\n",
+    "truncated": false
+  },
+  "isError": false
+}

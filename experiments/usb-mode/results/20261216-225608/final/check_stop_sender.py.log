@@ -1,0 +1,4 @@
+PASS aligned references 0xa046e48c branches ['0xa04708ac'] pointers ['0xa078a830']
+PASS aligned references 0xa046eaa4 branches ['0xa0470a3c'] pointers ['0xa078a82c']
+RACE queued-only ref permits free before sender dereferences slot
+PASS modeled sender ref blocks free until actual sender return
