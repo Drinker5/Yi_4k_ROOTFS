@@ -10,18 +10,19 @@ from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE
 from unicorn.arm_const import (UC_ARM_REG_FPEXC, UC_ARM_REG_R0 as R0, UC_ARM_REG_R1 as R1,
     UC_ARM_REG_R10 as SL, UC_ARM_REG_R2 as R2, UC_ARM_REG_LR as LR, UC_ARM_REG_PC as PC, UC_ARM_REG_SP as SP)
 
-raw = Path(sys.argv[1]).read_bytes()
-assert hashlib.sha256(raw).hexdigest() == 'c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141'
+if __name__ == '__main__':
+    raw = Path(sys.argv[1]).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == 'c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141'
 manager, worker = 0xa13a20ec, 0xa19c9da8
 pipe, channel = 0xa1700000, 0xa19c9ec0
 outer, inner = 0xa19c6f48, channel + 0x10
 flags, end = 0xa069b3c8, 0xa2000100
 
 
-def trial(case, fixed=False, nested=False, guarded=False, propagate=False, bounded=False, stop_patch=False, ack=False, recovery=False):
+def trial(case, fixed=False, nested=False, guarded=False, propagate=False, bounded=False, stop_patch=False, ack=False, recovery=False, image=None):
     u = Uc(UC_ARCH_ARM, UC_MODE_ARM)
     u.mem_map(0xa0100000, 0x2000000)
-    u.mem_write(0xa0100000, raw)
+    u.mem_write(0xa0100000, raw if image is None else image)
     automatic=case.startswith('partial_free_auto')
     if ack:
         from stop_ack import install, SLOT
@@ -114,6 +115,12 @@ def trial(case, fixed=False, nested=False, guarded=False, propagate=False, bound
         nonlocal releasing,stopping
         a,b = get(R0),get(R1)
         result = 0
+        if image is not None and pc in (0xa03bc46c,0xa03bc498) and (
+            a in (0xa1800014,0xa1800048,0xa1810014) or
+            (0xa3000000 <= a < 0xa3000000 + 36*248 and (a-0xa3000000)%248 in (20,72))):
+            setreg(R0,0)  # synthetic FIFO slot, uncontended locks
+            setreg(PC,get(LR))
+            return
         if pc in (0xa021e218,0xa021e658,0xa021d998):
             lifecycle.append(pc)
             if automatic and pc==0xa021d998:
@@ -211,6 +218,8 @@ def trial(case, fixed=False, nested=False, guarded=False, propagate=False, bound
                 raise AssertionError('unexpected start while stopping')
             assert a==1
             stop_delays.append(a)
+        elif pc == 0xa03bc320 and image is not None and get(LR)==0xa0124a64:
+            pass  # modeled delay before REC starts the configured pipe
         elif pc == 0xa03bc320:
             assert a==10 and read(outer+12)==manager
             sleeps.append(a)
@@ -331,6 +340,8 @@ def trial(case, fixed=False, nested=False, guarded=False, propagate=False, bound
         assert not messages and not callbacks and read(outer+12)==0
         print('PASS negative filter skips REC dispatch')
         return
+    if image is not None:
+        dispatch_context = u.context_save()
     run(0xa019da24,0xa0113808)
     assert get(LR)==0xa019f8e0
     assert (get(R0),get(R1),get(R2))==app[0][0][:3]
@@ -1074,6 +1085,13 @@ def trial(case, fixed=False, nested=False, guarded=False, propagate=False, bound
     assert read(outer+12)==(manager if case=='recursive' else 0)
     assert read(outer+8)==int(case=='recursive') and read(flags)==0x100000
     print('PASS',case,'polls',len(sleeps),'method',hex(returns[0]),'callback before unlock, REC flag set')
+    if image is not None:
+        u.context_restore(dispatch_context)
+        app.pop(0)
+        u.ctl_flush_tb()
+        run(0xa019da24,0xa0113808)
+        assert (get(R0),get(R1),get(R2)) == app[0][0][:3]
+        return u
 
 
 if __name__ == '__main__':

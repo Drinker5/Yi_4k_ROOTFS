@@ -1,0 +1,8 @@
+{
+  "destination": "J:/firmware.bin",
+  "bytes": 59188220,
+  "sha256": "429728B662E8EF4B4C3B00FDD1E41BD705D28A5991EA394C827CAB75E723B37B",
+  "flush": true,
+  "identityStable": true,
+  "autoexecPresent": false
+}

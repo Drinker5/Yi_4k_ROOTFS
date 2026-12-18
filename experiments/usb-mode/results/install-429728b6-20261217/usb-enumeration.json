@@ -1,0 +1,19 @@
+{
+  "owner_report": "всё работает штатно в камере",
+  "usb_connected_by_owner": true,
+  "devices": [
+    {
+      "vid_pid": "4255:00BF",
+      "class": "USB",
+      "status": "OK"
+    },
+    {
+      "vid_pid_mi": "4255:00BF:00",
+      "name": "Amba Video Class MJPG+H264",
+      "class": "Camera",
+      "status": "OK"
+    }
+  ],
+  "stream_test_performed": false,
+  "obs_running": true
+}

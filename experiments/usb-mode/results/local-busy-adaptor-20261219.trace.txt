@@ -1,0 +1,8 @@
+success returns 0x0 0x0 guard 0x0 0x0 writes [] create ['first', 'retry'] events [('first', '0xa2002000'), ('first', '0xa2002018'), ('first', '0xa03d4c40'), ('first', '0xa03d4d44'), ('retry', '0xa2002000'), ('retry', '0xa2002018'), ('retry', '0xa03d4c40'), ('retry', '0xa03d4d44')]
+busy returns 0xffffffff 0x0 guard 0x0 0x0 writes [] create ['retry'] events [('first', '0xa2002000'), ('first', '0xa2002050'), ('retry', '0xa2002000'), ('retry', '0xa2002018'), ('retry', '0xa03d4c40'), ('retry', '0xa03d4d44')]
+strex returns 0xffffffff 0x0 guard 0x0 0x0 writes [] create ['retry'] events [('first', '0xa2002000'), ('modeled-strex-failure', '0xa2002018'), ('first', '0xa2002050'), ('retry', '0xa2002000'), ('retry', '0xa2002018'), ('retry', '0xa03d4c40'), ('retry', '0xa03d4d44')]
+late returns 0xffffffff 0xffffffff guard 0xffffffff 0xffffffff writes [('first', '0xa03d4d44', '0xffffffff')] create [] events [('first', '0xa2002000'), ('first', '0xa2002018'), ('first', '0xa03d4c40'), ('stub-delete-failure', 'first'), ('first', '0xa03d4d44')]
+busy returns 0xffffffff 0xffffffff guard 0xffffffff 0xffffffff writes [('first', '0xa03d4d44', '0xffffffff')] create [] events [('first', '0xa03d4d44')]
+busy returns 0xffffffff 0x0 guard 0x0 0x0 writes [] create ['retry'] events [('first', '0xa2002000'), ('first', '0xa2002050'), ('retry', '0xa2002000'), ('retry', '0xa2002018'), ('retry', '0xa03d4c40'), ('retry', '0xa03d4d44')]
+PASS busy original vs local at epilogue: r0-r12 SP LR CPSR identical; guard intentionally differs
+PASS local Unicorn prototype only; STREX failure modeled, no deployed raw

@@ -183,3 +183,21 @@
 ## [079. Linux: PPM2 и восстановление TTBCR](experiments/079-linux-ppm2-и-ttbcr.md)
 
 ## [080. Итог проверки размещения и сохранности памяти](experiments/080-итог-проверки-памяти.md)
+
+### [081. Независимое ревью образа 429728b6](experiments/081-независимое-ревью-образа-429728b6.md)
+
+### [084. Где прерывается видео UVC](experiments/084-video-path.md)
+
+### [083. H.264 и очередь событий](experiments/083-h264-queue.md)
+
+### [082. Первая установка 429728b6](experiments/082-первая-установка-429728b6.md)
+
+### [085. Сверка RTOS — вывод исправлен в 087](experiments/085-ghidra-rtos-container-binding.md)
+
+### [086. Ghidra-импорт stock — атрибуция исправлена в 087](experiments/086-ghidra-installed-lrtos.md)
+
+### [087. Исправление привязки RTOS контейнера 429728b6](experiments/087-rtos-binding-correction.md)
+
+### [088. Experimental UVC: callback, producer и FIFO](experiments/088-experimental-uvc-producer.md)
+
+### [089. Build 2749r: установка и STOP единственной H.264-пробы](experiments/089-install-2749r.md)

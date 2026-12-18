@@ -1,0 +1,5 @@
+exit=4294967291 packets=0 decoded=0 unique=0
+[in#0 @ 000002818394efc0] Could not run graph (sometimes caused by a device already in use by other application)
+[in#0 @ 000002818394ed80] Error opening input: I/O error
+Error opening input file video=Amba Video Class MJPG+H264.
+Error opening input files: I/O error

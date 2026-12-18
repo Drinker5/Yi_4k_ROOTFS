@@ -1,0 +1,23 @@
+{
+  "command": [
+    "py",
+    "-3",
+    "-B",
+    "experiments/usb-mode/probe_dshow.py",
+    "F:/TEMP/yi-ffmpeg-probe/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe",
+    "--live"
+  ],
+  "probe_exit": 1,
+  "result": "exit=timeout packets=0 decoded=0 unique=0",
+  "attempts": 1,
+  "format": "MJPEG 848x480 30fps",
+  "owner_confirmed_obs_closed": true,
+  "image_sha256": "429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b",
+  "sha256": {
+    "experiments\\usb-mode\\probe_dshow.py": "22391e7f6b5b76cab2ecf532b933841d18deb690091cf250d7c9fc999522b5f5",
+    "F:\\TEMP\\yi-ffmpeg-probe\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe": "3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec",
+    "experiments\\usb-mode\\results\\install-429728b6-20261217\\live-mjpeg.exit-code.txt": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "experiments\\usb-mode\\results\\install-429728b6-20261217\\live-mjpeg.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "experiments\\usb-mode\\results\\install-429728b6-20261217\\live-mjpeg.stdout.log": "524b18beb6f8de3244bb5b2d9410f0cfaeca0f0218facbf94c592c8254c77e82"
+  }
+}

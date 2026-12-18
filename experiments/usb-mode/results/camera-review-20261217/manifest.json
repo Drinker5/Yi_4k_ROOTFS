@@ -1,0 +1,111 @@
+{
+  "python": "3.12.3",
+  "commands": {
+    "container": {
+      "argv": [
+        "py",
+        "-3",
+        "-B",
+        "F:\\TEMP\\yi-review-20261217\\usb-mode\\check_image_container.py",
+        "F:\\TEMP\\yi-review-20261217\\YI-4K-Z16-v1.10.52-psolyca.bin",
+        "F:\\TEMP\\yi-review-20261217\\YI-4K-Z16V13L-1.10.52-webcam-429728b6.experimental.bin",
+        "F:\\TEMP\\yi-review-20261217\\yi-rtos-523634af.experimental.a9s"
+      ],
+      "exit": 0
+    },
+    "boot": {
+      "argv": [
+        "py",
+        "-3",
+        "-B",
+        "F:\\TEMP\\yi-review-20261217\\usb-mode\\check_boot_image.py",
+        "F:\\TEMP\\yi-review-20261217\\YI-4K-Z16V13L-1.10.52-webcam-429728b6.experimental.bin",
+        "--stock-rtos",
+        "F:\\TEMP\\yi-review-20261217\\_part_lrtos.a9s",
+        "--sha256",
+        "429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b"
+      ],
+      "exit": 0
+    },
+    "mmu": {
+      "argv": [
+        "py",
+        "-3",
+        "-B",
+        "F:\\TEMP\\yi-review-20261217\\usb-mode\\check_mmu_runtime.py",
+        "F:\\TEMP\\yi-review-20261217\\yi-rtos-523634af.experimental.a9s",
+        "--kernel",
+        "\\\\wsl.localhost\\Ubuntu-22.04\\home\\gleb\\yi-build-stage2\\webcam-stop.9wtP94\\original\\_part_lnx.a9s"
+      ],
+      "exit": 0
+    }
+  },
+  "artifacts": {
+    "F:\\TEMP\\yi-review-20261217\\YI-4K-Z16-v1.10.52-psolyca.bin": {
+      "sha256": "d24ce6c53fa2811fe42a11290c23cffbf8f3a1e9b66789a3a04d30db19549c5b",
+      "bytes": 59188220
+    },
+    "F:\\TEMP\\yi-review-20261217\\YI-4K-Z16V13L-1.10.52-webcam-429728b6.experimental.bin": {
+      "sha256": "429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b",
+      "bytes": 59188220
+    },
+    "F:\\TEMP\\yi-review-20261217\\yi-rtos-523634af.experimental.a9s": {
+      "sha256": "523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7",
+      "bytes": 7491432
+    },
+    "F:\\TEMP\\yi-review-20261217\\_part_lrtos.a9s": {
+      "sha256": "c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141",
+      "bytes": 7491432
+    },
+    "F:\\TEMP\\yi-review-20261217\\usb-mode\\check_image_container.py": {
+      "sha256": "603f6a52e3ef635bce49f77eefbe48a4400c4807b9cc23c92edfbe048c30dba6",
+      "bytes": 3980
+    },
+    "F:\\TEMP\\yi-review-20261217\\usb-mode\\check_boot_image.py": {
+      "sha256": "1a75b32c7cb7f286953778617d1dff6d7d4b08a426442bd5cc4afefddefb5ff7",
+      "bytes": 6674
+    },
+    "F:\\TEMP\\yi-review-20261217\\usb-mode\\check_mmu_runtime.py": {
+      "sha256": "df7d79d776efd55831917b576168c6821359bb6001641c9619e243ba9945a277",
+      "bytes": 20170
+    }
+  },
+  "logs": {
+    "F:\\TEMP\\yi-review-20261217\\review-logs\\container.stdout.log": {
+      "sha256": "a7bedd910b66f5e3cfa3ed2c84e3d35f7d9b21c0703b4b322a655f93d7887fbc",
+      "bytes": 2746
+    },
+    "F:\\TEMP\\yi-review-20261217\\review-logs\\container.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "F:\\TEMP\\yi-review-20261217\\review-logs\\container.exit-code.txt": {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "bytes": 3
+    },
+    "F:\\TEMP\\yi-review-20261217\\review-logs\\boot.stdout.log": {
+      "sha256": "23a9c7127989036d002cce86ac0d046064dd63950a393f240a932d76b3dd0257",
+      "bytes": 627
+    },
+    "F:\\TEMP\\yi-review-20261217\\review-logs\\boot.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "F:\\TEMP\\yi-review-20261217\\review-logs\\boot.exit-code.txt": {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "bytes": 3
+    },
+    "F:\\TEMP\\yi-review-20261217\\review-logs\\mmu.stdout.log": {
+      "sha256": "cda06882ba5a92c81ae17b4d9f299e2054224dab80f6135cd46ea519aafb70f1",
+      "bytes": 7434
+    },
+    "F:\\TEMP\\yi-review-20261217\\review-logs\\mmu.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "F:\\TEMP\\yi-review-20261217\\review-logs\\mmu.exit-code.txt": {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "bytes": 3
+    }
+  }
+}

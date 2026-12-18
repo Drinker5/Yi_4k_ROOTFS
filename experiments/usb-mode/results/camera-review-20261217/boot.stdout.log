@@ -1,0 +1,9 @@
+PASS image and RTOS identity, CRC32 429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b 523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7
+Image writes during reset [(2692268281, 1)] 1
+Initial mapping 0xa03d2000 0xe20c01 0x3d243e
+Initial mapping 0xa03d4000 0xe20c01 0x3d443e
+PASS reset through table creation, isolated dispatch and vector restore
+PASS two queued starts, full queue unwinds rejected send
+PASS delayed FIFO completion, busy state and direct free
+PASS teardown wins, concurrent start rejected, stale slot rejected
+PASS reused slot, worker returns before sender, final teardown

@@ -1,0 +1,13 @@
+format=mjpeg index=1 frames=3 offset=0x5e5ac8
+frame=1 848x480 default=333333 intervals=[333333, 400000, 500000, 666666, 1000000, 2000000]
+frame=2 1280x720 default=333333 intervals=[333333, 400000, 500000, 666666, 1000000, 2000000]
+frame=3 1920x1080 default=333333 intervals=[333333, 400000, 500000, 666666, 1000000, 2000000]
+format=h264 index=2 frames=3 offset=0x5e5b69
+frame=1 848x480 default=333333 intervals=[333333, 400000, 500000, 666666, 1000000, 2000000]
+frame=2 1280x720 default=333333 intervals=[333333, 400000, 500000, 666666, 1000000, 2000000]
+frame=3 1920x1080 default=333333 intervals=[333333, 400000, 500000, 666666, 1000000, 2000000]
+PASS embedded mjpeg 848x480 interval=333333 (nominal 30fps)
+PASS embedded h264 1280x720 interval=333333 (nominal 30fps)
+live-mjpeg-manifest.json command=['py', '-3', '-B', 'experiments/usb-mode/probe_dshow.py', 'F:/TEMP/yi-ffmpeg-probe/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe', '--live']
+h264-attempt.json command=['C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', '-B', 'experiments/usb-mode/probe_dshow.py', 'F:/TEMP/yi-ffmpeg-probe/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe', '--h264', '--live']
+LIMIT: image table is not a captured descriptor or negotiated PROBE/COMMIT.

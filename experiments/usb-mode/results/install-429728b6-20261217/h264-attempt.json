@@ -1,0 +1,13 @@
+{
+  "start": "2026-12-17T02:06:40.030822",
+  "command": [
+    "C:\\Users\\mytho\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+    "-B",
+    "experiments/usb-mode/probe_dshow.py",
+    "F:/TEMP/yi-ffmpeg-probe/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe",
+    "--h264",
+    "--live"
+  ],
+  "review": "review_h264_new",
+  "offline": "PASS"
+}

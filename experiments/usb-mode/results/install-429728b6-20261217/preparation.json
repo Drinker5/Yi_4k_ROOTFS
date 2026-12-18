@@ -1,0 +1,11 @@
+{
+  "image": "F:\\TEMP\\opencode\\YI-4K-Z16V13L-1.10.52-webcam-429728b6.experimental.bin",
+  "installation_name": "firmware.bin",
+  "sha256": "429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b",
+  "bytes": 59188220,
+  "owner_consent": "делаем, даю согласие",
+  "build_selected": true,
+  "recovery_check_waived_by_owner": true,
+  "device_write_performed": false,
+  "activation": "separate step after firmware installation: existing one-shot t ants usb_mode uvc"
+}

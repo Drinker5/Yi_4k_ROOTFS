@@ -22,6 +22,9 @@ permissions:
     resource: "*"
     effect: allow
   - action: shell
+    resource: "*"
+    effect: ask
+  - action: shell
     resource: "git *"
     effect: allow
   - action: shell
@@ -42,10 +45,28 @@ permissions:
   - action: shell
     resource: "Select-Object *"
     effect: allow
+  - action: shell
+    resource: "ConvertFrom-Json *"
+    effect: allow
+  - action: shell
+    resource: "ConvertTo-Json *"
+    effect: allow
+  - action: shell
+    resource: "Write-Output *"
+    effect: allow
+  - action: external_directory
+    resource: "Z:/opencode/*"
+    effect: allow
 ---
 
 Подготовь коммит текущей ветки. Сверь индекс с согласованными путями и версиями;
-при посторонних изменениях, секретах или артефактах сообщи причину и остановись.
+при секретах, артефактах или несогласованных изменениях внутри выбранного
+состава сообщи точную причину и остановись. Посторонние изменения вне
+согласованного whitelist оставь нетронутыми и не включай в индекс:
+само их наличие не блокирует выборочную публикацию.
+Хеши содержимого проверяй через Get-FileHash -Algorithm SHA256;
+git hash-object не является SHA-256 содержимого файла. Проверку можно
+выполнять отдельной простой командой на каждый путь, без сложных обёрток.
 Вызывай каждую команду `git` отдельно через `shell` с `workdir` репозитория.
 Для `status`, `diff`, `add`, `commit`, `push` и `ls-remote` не используй
 обёртки PowerShell, переменные, конвейеры или составные команды.

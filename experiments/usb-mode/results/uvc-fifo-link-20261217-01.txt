@@ -1,0 +1,29 @@
+COMMAND: py -3 -B experiments/usb-mode/check_uvc_fifo_link.py F:/TEMP/opencode/yi-rtos-523634af.experimental.a9s
+SCRIPT_SHA256: 7CB6926750D4259DA66716C909685E59883FF40BD49FCA7176E6276BA9606862
+IMAGE_SHA256: 523634AF1198D5929CD7E5542FDE6E5E95C16016D26789C72FD21FF56ACAE4C7
+STUBS: explicit mutex success A19C62FC, local TX queue acceptance A19662BC; firmware publish/dispatch not hooked
+--- OUTPUT ---
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+init base=14 virtual=22 free= 22 pool bytes= 4989984
+producer handle= 0xa3000000 remaining= 0
+usb=0x20 pool=boot selectors=[5, 6, 18] paths=['0xa02207e8'] register=[('0xa19c9ec0', '0xa0233434')] FB50=1 FB60=0xa3000d90 active=1 bytes=262144 rc=['0x0']
+PASS requests= [327744, 262208] virtual free= 21 remaining= 0
+TRACE type=1 registered=True pc=0xa03bc598 lr=0xa0452874 r0=0xa19662bc r1=0xa1feffb0 exc=NameError: name 'UC_ARM_REG_R2' is not defined tail=['0xa044e88c', '0xa044e890', '0xa044e894', '0xa044e898', '0xa044e89c', '0xa044e8a0', '0xa044e8a4', '0xa044e8a8', '0xa044e8ac', '0xa044e8b0', '0xa044e8b4', '0xa044e8b8', '0xa044e7a4', '0xa044e7a8', '0xa044e7ac', '0xa0452838', '0xa045283c', '0xa0452840', '0xa03bc46c', '0xa0452844', '0xa0452848', '0xa045284c', '0xa03bc46c', '0xa0452850', '0xa0452854', '0xa0452858', '0xa045285c', '0xa0452860', '0xa0452864', '0xa0452868', '0xa045286c', '0xa0452870']
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+init base=14 virtual=22 free= 22 pool bytes= 4989984
+producer handle= 0xa3000000 remaining= 0
+usb=0x20 pool=boot selectors=[5, 6, 18] paths=['0xa02207e8'] register=[('0xa19c9ec0', '0xa0233434')] FB50=1 FB60=0xa3000d90 active=1 bytes=262144 rc=['0x0']
+PASS requests= [327744, 262208] virtual free= 21 remaining= 0
+TRACE type=1 registered=False pc=0xa03bc598 lr=0xa0452874 r0=0xa19662bc r1=0xa1feffb0 exc=NameError: name 'UC_ARM_REG_R2' is not defined tail=['0xa044e88c', '0xa044e890', '0xa044e894', '0xa044e898', '0xa044e89c', '0xa044e8a0', '0xa044e8a4', '0xa044e8a8', '0xa044e8ac', '0xa044e8b0', '0xa044e8b4', '0xa044e8b8', '0xa044e7a4', '0xa044e7a8', '0xa044e7ac', '0xa0452838', '0xa045283c', '0xa0452840', '0xa03bc46c', '0xa0452844', '0xa0452848', '0xa045284c', '0xa03bc46c', '0xa0452850', '0xa0452854', '0xa0452858', '0xa045285c', '0xa0452860', '0xa0452864', '0xa0452868', '0xa045286c', '0xa0452870']
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+init base=14 virtual=22 free= 22 pool bytes= 4989984
+producer handle= 0xa3000000 remaining= 0
+usb=0x20 pool=boot selectors=[5, 6, 18] paths=['0xa02207e8'] register=[('0xa19c9ec0', '0xa0233434')] FB50=1 FB60=0xa3000d90 active=1 bytes=262144 rc=['0x0']
+PASS requests= [327744, 262208] virtual free= 21 remaining= 0
+TRACE type=8 registered=True pc=0xa03bc598 lr=0xa0452874 r0=0xa19662bc r1=0xa1feffb0 exc=NameError: name 'UC_ARM_REG_R2' is not defined tail=['0xa044e88c', '0xa044e890', '0xa044e894', '0xa044e898', '0xa044e89c', '0xa044e8a0', '0xa044e8a4', '0xa044e8a8', '0xa044e8ac', '0xa044e8b0', '0xa044e8b4', '0xa044e8b8', '0xa044e7a4', '0xa044e7a8', '0xa044e7ac', '0xa0452838', '0xa045283c', '0xa0452840', '0xa03bc46c', '0xa0452844', '0xa0452848', '0xa045284c', '0xa03bc46c', '0xa0452850', '0xa0452854', '0xa0452858', '0xa045285c', '0xa0452860', '0xa0452864', '0xa0452868', '0xa045286c', '0xa0452870']
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+init base=14 virtual=22 free= 22 pool bytes= 4989984
+producer handle= 0xa3000000 remaining= 0
+usb=0x20 pool=boot selectors=[5, 6, 18] paths=['0xa02207e8'] register=[('0xa19c9ec0', '0xa0233434')] FB50=1 FB60=0xa3000d90 active=1 bytes=262144 rc=['0x0']
+PASS requests= [327744, 262208] virtual free= 21 remaining= 0
+TRACE type=8 registered=False pc=0xa03bc598 lr=0xa0452874 r0=0xa19662bc r1=0xa1feffb0 exc=NameError: name 'UC_ARM_REG_R2' is not defined tail=['0xa044e88c', '0xa044e890', '0xa044e894', '0xa044e898', '0xa044e89c', '0xa044e8a0', '0xa044e8a4', '0xa044e8a8', '0xa044e8ac', '0xa044e8b0', '0xa044e8b4', '0xa044e8b8', '0xa044e7a4', '0xa044e7a8', '0xa044e7ac', '0xa0452838', '0xa045283c', '0xa0452840', '0xa03bc46c', '0xa0452844', '0xa0452848', '0xa045284c', '0xa03bc46c', '0xa0452850', '0xa0452854', '0xa0452858', '0xa045285c', '0xa0452860', '0xa0452864', '0xa0452868', '0xa045286c', '0xa0452870']

@@ -1,0 +1,30 @@
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+Traceback (most recent call last):
+init base=14 virtual=22 free= 22 pool bytes= 4989984
+producer handle= 0xa3000000 remaining= 0
+usb=0x20 pool=boot selectors=[5, 6, 18] paths=['0xa02207e8'] register=[('0xa19c9ec0', '0xa0233434')] FB50=1 FB60=0xa3000d90 active=1 bytes=262144 rc=['0x0']
+PASS requests= [327744, 262208] virtual free= 21 remaining= 0
+FIFO-OBJECT ptr=0xa3000d90 words=['0x1', '0xa3000d90', '0xa19c9ec0', '0x1', '0xa3000000', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xa308dc40', '0x40000', '0x2000', '0x0', '0x0', '0x0', '0x0', '0x0', '0xa308dc30', '0xa0233434', '0x0', '0x0']
+CONTEXT-TRACE context=0xa3000000 pcs=['0xa0452b68', '0xa0452ba4', '0xa0452c80', '0xa0452c84', '0xa0452d30', '0xa0452de0']
+RX-STUB context=0xa3000e5c queue=0xa3000e5c wait=0x1 dest=0xa1fdffac
+  File "E:\Coding\Yi_4k_ROOTFS\experiments\usb-mode\results\consumer-drain-20261219\check_uvc_fifo_link.py", line 269, in run_case
+    raise RuntimeError("consumer failed or queue budget exhausted")
+RuntimeError: consumer failed or queue budget exhausted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "E:\Coding\Yi_4k_ROOTFS\experiments\usb-mode\results\consumer-drain-20261219\check_uvc_fifo_link.py", line 292, in <module>
+    main()
+  File "E:\Coding\Yi_4k_ROOTFS\experiments\usb-mode\results\consumer-drain-20261219\check_uvc_fifo_link.py", line 288, in main
+    run_case(raw, 1, True)
+  File "E:\Coding\Yi_4k_ROOTFS\experiments\usb-mode\results\consumer-drain-20261219\check_uvc_fifo_link.py", line 279, in run_case
+CONTEXT-TRACE context=0xa3000d90 pcs=['0xa0452b68', '0xa0452ba4', '0xa0452c80', '0xa0452c84', '0xa0452ca8', '0xa0452e1c', '0xa0452cb4', '0xa0452cc4', '0xa0452ce4', '0xa0452cec']
+RX-STUB context=0xa3000e5c queue=0xa3000e5c wait=0x1 dest=0xa1fdffac
+CONTEXT-TRACE context=0xa3000d90 pcs=['0xa0452b68', '0xa0452ba4', '0xa0452c80', '0xa0452c84', '0xa0452ca8', '0xa0452e1c', '0xa0452cb4', '0xa0452cc4', '0xa0452ce4', '0xa0452cec']
+RX-STUB context=0xa3000e5c queue=0xa3000e5c wait=0x1 dest=0xa1fdffac
+CONTEXT-TRACE context=0xa3000d90 pcs=['0xa0452b68', '0xa0452ba4', '0xa0452c80', '0xa0452c84', '0xa0452ca8', '0xa0452e1c', '0xa0452cb4', '0xa0452cc4', '0xa0452ce4', '0xa0452cec']
+    raise RuntimeError(f"scenario failed: {exc}") from exc
+type=1 registered=True dispatch=False publish_rc=0x0 consumer_pc=0xa2000000 queue=[('0xa19662bc', '0xa1feffb0', 0, '0x10000000', '00000010000000a30000000000000000'), ('0xa19662bc', '0xa1feffb0', 0, '0x4', '02000004000000a30000000000000000'), ('0xa19662bc', '0xa1fdffb0', 0, '0x978', '04000004900d00a30000000000000000'), ('0xa19662bc', '0xa1fdffb0', 0, '0x978', '04000004900d00a30000000000000000'), ('0xa19662bc', '0xa1fdffb0', 0, '0x978', '04000004900d00a30000000000000000')] dequeue=[] callback=0 sender=[] tail=['0xa044e8a4', '0xa044e8a8', '0xa044e8ac', '0xa044e8b0', '0xa044e8b4', '0xa044e8b8', '0xa044e7a4', '0xa044e7a8', '0xa044e7ac', '0xa0452d24', '0xa0452d28', '0xa0452d2c']
+TRACE type=1 registered=True pc=0xa2000000 lr=0x00000000 r0=0xffffffff r1=0x00000000 exc=RuntimeError: consumer failed or queue budget exhausted tail=['0xa044e854', '0xa044e858', '0xa044e85c', '0xa044e860', '0xa044e864', '0xa044e868', '0xa044e86c', '0xa044e870', '0xa044e874', '0xa044e878', '0xa044e87c', '0xa044e880', '0xa044e884', '0xa044e888', '0xa044e88c', '0xa044e890', '0xa044e894', '0xa044e898', '0xa044e89c', '0xa044e8a0', '0xa044e8a4', '0xa044e8a8', '0xa044e8ac', '0xa044e8b0', '0xa044e8b4', '0xa044e8b8', '0xa044e7a4', '0xa044e7a8', '0xa044e7ac', '0xa0452d24', '0xa0452d28', '0xa0452d2c']
+RuntimeError: scenario failed: consumer failed or queue budget exhausted

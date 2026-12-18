@@ -1,0 +1,14 @@
+PAIR CONTROL: shared boot fixture; allocator executes normally
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+init base=14 virtual=22 free= 22 pool bytes= 4989984
+producer handle= 0xa3000000 remaining= 0
+usb=0x20 pool=boot selectors=[5, 6, 18] paths=['0xa02207e8'] register=[('0xa19c9ec0', '0xa0233434')] FB50=1 FB60=0xa3000d90 active=1 bytes=262144 rc=['0x0']
+PASS requests= [327744, 262208] virtual free= 21 remaining= 0
+PAIR FAILURE: same boot fixture; allocator returns -1 at A029A7D8
+PASS ready polls 1 method 0x0 callback before unlock, REC flag set
+init base=14 virtual=22 free= 22 pool bytes= 4989984
+producer handle= 0xa3000000 remaining= 0
+usb=0x20 pool=boot selectors=[5, 6, 18] paths=['0xa02207e8'] register=[('0xa19c9ec0', '0xa0233434')] FB50=1 FB60=0x0 active=1 bytes=262144 rc=['0xffffffff']
+RETRY_TRACE pcs= ['0xa04509dc', '0xa0451050', '0xa0450c48'] FB60 0xa3000e88 slot0 0x1 slot1 0x1
+PASS retry: occupied failed slot skipped; next free slot subscribed
+PASS requests= [327744, 262208] virtual free= 20 remaining= 0

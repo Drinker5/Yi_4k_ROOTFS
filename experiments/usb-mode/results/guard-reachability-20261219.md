@@ -1,0 +1,13 @@
+# Guard reachability, paired offline test
+
+Command: & Z:\opencode\yi-fifo-check-venv\Scripts\python.exe -B experiments/usb-mode/results/guard-reachability-20261219.py
+Trace: guard-reachability-20261219.trace.txt. The script checks stock SHA c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141 and experimental SHA 523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7, identical budget 10000 instructions per call, A32 LE, Unicorn image mapping raw offset to a0100000+offset. Memory hook observes all CPU writes overlapping a03d4fe4 during the test; no Python write to guard. Initial guard read is zero from image. ARM initialization 13594 runs through writing a0fb3364=a01282e0 and stops before 135ec; it is partial initialization, not an emulated boot. Model manually seeds platform data and preview-state byte to zero. Two E2001005 messages are directly delivered to ARM handler raw 13808, not via OS queue/filter. Same fixture for both images and both outcomes.
+
+The platform calls 1a70ec, 11f798, 11f7c0 and lifecycle 11e218, 11e658, 11d998, 11e1a0 are stubs. In the failure case only, 11e658 returns ffffffff on first attempt and zero on retry; all other stub results zero. This injected return is an assumption, not a demonstration that the real 11e658 returns it under initialized hardware. Nor does retry reproduce asynchronous operations between deliveries.
+
+Measured results:
+- Success control, stock and experimental: first and retry return 0; no guard writes; final guard 0.
+- Injected failure, stock: stub 11e658 returns ffffffff, but stock proceeds to 11d998 and 11e1a0, both mocked successful; first and retry return 0; zero guard writes. This is not proof of correct actual startup.
+- Injected failure, experimental: ARM raw 290fc -> trampoline raw 2d4d44 (runtime a03d4d44) STRNE writes ffffffff to guard, with r0=ffffffff inherited from stub 11e658. First returns -1. On retry handler 13808 -> 15d84 -> 282e0 -> 290a8 -> 2d4e7c returns -1 before reaching 290f8; memory hook records no clearing write, guard remains ffffffff. Lifecycle return would be zero on retry, but its stub is not reached. One observed write in the complete modeled interval. Guard need not be preset to demonstrate the stale error.
+
+Conclusion: stale-error blocking is reachable in this specific model if 11e658 returns nonzero. Retry alone does not clear it in that interval. The test does not establish a real-world source of the nonzero return, demonstrate full boot initialization, cover all firmware writer paths or interleavings, or establish camera failure. Removing the guard is not justified: preserve safety until a validated recovery/reset precondition and the actual failure source are established.

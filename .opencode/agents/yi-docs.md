@@ -21,6 +21,9 @@ permissions:
   - action: edit
     resource: "README.md"
     effect: allow
+  - action: edit
+    resource: "experiments/**/*.md"
+    effect: allow
 ---
 
 Ищи по заголовкам, конкретным опытам и коммитам. Сверяй рабочее дерево с

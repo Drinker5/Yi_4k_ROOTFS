@@ -1,0 +1,4 @@
+success returns 0x0 0x0 guards 0x0 0x0 writes [] create ['first', 'retry'] events [('first', '0xa03d4bf4', '0x0'), ('first', '0xa03d4c04', '0x0'), ('first', '0xa03d4c18', '0x0'), ('retry', '0xa03d4bf4', '0x0'), ('retry', '0xa03d4c04', '0x0'), ('retry', '0xa03d4c18', '0x0')]
+busy returns 0xffffffff 0x0 guards 0x0 0x0 writes [] create ['retry'] events [('first', '0xa03d4bf4', '0x0'), ('first', '0xa03d4c34', '0x0'), ('retry', '0xa03d4bf4', '0x0'), ('retry', '0xa03d4c04', '0x0'), ('retry', '0xa03d4c18', '0x0')]
+late returns 0xffffffff 0xffffffff guards 0xffffffff 0xffffffff writes [('first', '0xa03d4d44', '0xffffffff')] create [] events [('first', '0xa03d4bf4', '0x0'), ('first', '0xa03d4c04', '0x0'), ('first', '0xa03d4c18', '0x0'), ('first', 'delete-helper-injected-error', '0xa045c19c'), ('first', '0xa03d4d44', '0xffffffff'), ('retry', '0xa03d4e7c', '0x49')]
+PASS emulator-only; no all-caller ABI proof and no STREX-failure test

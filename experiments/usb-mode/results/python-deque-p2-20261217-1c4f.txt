@@ -1,0 +1,14 @@
+test_error_and_budget_exhaustion_are_failures (experiments.usb-mode.test_uvc_queue.HarnessBehaviorTests.test_error_and_budget_exhaustion_are_failures) ... ok
+test_foreign_queue_does_not_consume_or_change_depth (experiments.usb-mode.test_uvc_queue.HarnessBehaviorTests.test_foreign_queue_does_not_consume_or_change_depth) ... ok
+test_patch_restored_even_on_exception (experiments.usb-mode.test_uvc_queue.HarnessBehaviorTests.test_patch_restored_even_on_exception) ... ok
+test_pending_consumed_regardless_of_registration (experiments.usb-mode.test_uvc_queue.HarnessBehaviorTests.test_pending_consumed_regardless_of_registration) ... ok
+test_snapshot16_and_fifo_order (experiments.usb-mode.test_uvc_queue.HarnessBehaviorTests.test_snapshot16_and_fifo_order) ... ok
+test_two_scenarios_isolate_fifo_order (experiments.usb-mode.test_uvc_queue.HarnessBehaviorTests.test_two_scenarios_isolate_fifo_order) ... ok
+test_actual_capture_hook_enqueues_scheduler_for_both_registration_states (experiments.usb-mode.test_uvc_run_case_ast.ActualHookTests.test_actual_capture_hook_enqueues_scheduler_for_both_registration_states) ... ok
+test_actual_receive_guard_preserves_buffer_for_foreign_queue (experiments.usb-mode.test_uvc_run_case_ast.ActualHookTests.test_actual_receive_guard_preserves_buffer_for_foreign_queue) ... ok
+test_main_checks_case_failure (experiments.usb-mode.test_uvc_run_case_ast.ActualHookTests.test_main_checks_case_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.016s
+
+OK
