@@ -1,0 +1,266 @@
+{
+  "schema": "candidate-source-provenance/v1",
+  "candidate": {
+    "container_path": "Z:\\opencode\\yi-localbusy-v2-2749r-20261219-r4.experimental.bin",
+    "container_size": 59188220,
+    "container_sha256": "b359b100831e3d888a87cd8afdbc333ab7eacd1404b8fc51a612c8f2c254a716",
+    "marked_raw_path": "Z:\\opencode\\yi-localbusy-v2-2749r-marked.a9s",
+    "marked_raw_size": 7491432,
+    "marked_raw_sha256": "38b88f9d87ba92f4b183f5268c4c61ec721343047c74a34025707e3abd4865c9",
+    "unmarked_raw_path": "Z:\\opencode\\yi-rtos-523634af-localbusy-v2-candidate.a9s",
+    "unmarked_raw_sha256": "6b6bffb49acb49c5c2f34b4f3fe978b94eca5525afa414866fd3c401b7fd76cd"
+  },
+  "repository": {
+    "root": "E:\\Coding\\Yi_4k_ROOTFS",
+    "head": "4af93752c0427d90f1bb39f9eb544befe45ec3b5",
+    "branch": "feature/usb-webcam",
+    "tracked_generator_files_changed_or_staged": [],
+    "unrelated_dirty_tree_items_excluded": true,
+    "note": "The unrelated workspace file named `0` and unrelated dirty/untracked tree entries are outside this source whitelist."
+  },
+  "source_files": [
+    {
+      "path": "experiments/usb-mode/rtos_link.py",
+      "sha256": "a236eab5d9ab3ef70c29fb54372a3fef3e4cd9e6d62844de9d8b05d39c7c6e9a",
+      "git_state": "tracked_clean_matches_HEAD",
+      "role": "52-hook generator and raw section linker used for upstream integrated RTOS provenance"
+    },
+    {
+      "path": "experiments/usb-mode/pipe_unlock.py",
+      "sha256": "83233b8687d4e7ab01e7c7fb6d78dcdca2b5dfe1bd155be8f72c63e869957947",
+      "git_state": "tracked_clean_matches_HEAD",
+      "role": "generator pre-transform; pins exact stock RTOS input identity"
+    },
+    {
+      "path": "experiments/usb-mode/stop_ack.py",
+      "sha256": "faf59b0afce1866f7aaf8e7823c227cc0e89bab197b68a4e62018e161a338e61",
+      "git_state": "tracked_clean_matches_HEAD",
+      "role": "hook definitions consumed by rtos_link.py"
+    },
+    {
+      "path": "experiments/usb-mode/auto_rollback.py",
+      "sha256": "c2f01b469794117b490e2a86bf0622f029e7938ce221a5fe76c3a134f941966f",
+      "git_state": "tracked_clean_matches_HEAD",
+      "role": "automatic rollback hook, dynamically imported by stop_ack"
+    },
+    {
+      "path": "experiments/usb-mode/native_retry.py",
+      "sha256": "526e8c46ad73e5037e7e0aa944975015c7d9cc08e11c761235c7703642b95417",
+      "git_state": "tracked_clean_matches_HEAD",
+      "role": "native retry hook registration dependency"
+    },
+    {
+      "path": "experiments/usb-mode/queue_guard.py",
+      "sha256": "6542c9f2f63a87322c9aa758b391a10556eee503c6aa255eb5cdefc3b99ca73b",
+      "git_state": "tracked_clean_matches_HEAD",
+      "role": "queue hook wrappers/registration dependency"
+    },
+    {
+      "path": "experiments/usb-mode/reconfigure_guard.py",
+      "sha256": "49a33f40c4d7a1ce08c0f2cb16c207f9be56634a88696df80bd4346a172a22a7",
+      "git_state": "tracked_clean_matches_HEAD",
+      "role": "reconfigure hook registration dependency"
+    },
+    {
+      "path": "experiments/usb-mode/release_callers.py",
+      "sha256": "668e6e34ee1c6dbde2225caf13fc7036f72942894661ad66d7d15ef0879f39fd",
+      "git_state": "tracked_clean_matches_HEAD",
+      "role": "release-caller hook registration dependency"
+    },
+    {
+      "path": "experiments/usb-mode/check_image_container.py",
+      "sha256": "603f6a52e3ef635bce49f77eefbe48a4400c4807b9cc23c92edfbe048c30dba6",
+      "git_state": "tracked_clean_matches_HEAD",
+      "role": "independent zlib CRC32/container structure checker imported by final build script"
+    },
+    {
+      "path": "experiments/usb-mode/results/layout-audit-20261219.py",
+      "sha256": "22b99008abd23dd7abba1ad771ce209f20180a57cf6ed2151e2a2d4405792bcc",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "current audit script; edited after saved audit JSON was generated, so current hash is not claimed as execution-time hash"
+    },
+    {
+      "path": "experiments/usb-mode/results/layout-audit-20261219.json",
+      "sha256": "2210886db8d140f4ee993c87b8eb6ec9414795902f464bf369224d837d231963",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "per-body measured layout output"
+    },
+    {
+      "path": "experiments/usb-mode/results/local-busy-adaptor-v2-20261219.py",
+      "sha256": "862e97de92bf830e6d8d60b0f472d91d4d96f03c64c1bc8b4689a7f7ed52cce8",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "Unicorn A32 prototype/harness"
+    },
+    {
+      "path": "experiments/usb-mode/results/local-busy-adaptor-v2-20261219.md",
+      "sha256": "82039022cd250d7f0d13255a78d2949fc34d1378e35847e82822f100f0e6cce8",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "v2 ABI/branch/literal contract and harness procedure"
+    },
+    {
+      "path": "experiments/usb-mode/results/local-busy-adaptor-v2-20261219.trace.txt",
+      "sha256": "861f7dfb6aeba7dcc29a27581d7b7c2b155269e4599f92d343238e8432ed1331",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "scenario trace"
+    },
+    {
+      "path": "experiments/usb-mode/results/local-busy-adaptor-v2-raw-patch-20261219.py",
+      "sha256": "8b615721bee43d3160314deefe1faf27967ea4522844c8bd005176485faee830",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "deterministic unmarked raw candidate patch with full base hash and diff whitelist"
+    },
+    {
+      "path": "experiments/usb-mode/results/mark-localbusy-v2-20261219.py",
+      "sha256": "5ff49224bcca7c908819671613f7200d3a0971814a95440a82774b02b622de88",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "deterministic one-byte 2748r-to-2749r patch"
+    },
+    {
+      "path": "experiments/usb-mode/results/version-marker-inventory-20261219.py",
+      "sha256": "cc6d06f48e72f4e003e8bb7ef8083f90ebfcf318e37512f6d9501e832147ca9e",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "read-only version-marker byte inventory"
+    },
+    {
+      "path": "experiments/usb-mode/results/version-marker-inventory-20261219.json",
+      "sha256": "2f06fcb0ce5c90456f38d66f633582979fe7fe86c5361ccaf7a3ec23bf70c466",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "exact version string offsets and section provenance"
+    },
+    {
+      "path": "experiments/usb-mode/results/build-marked-container-20261219.py",
+      "sha256": "a5a4be1a64ee4639446aeec3fa93409af1f40c472be6ec959af2205a2dc0b23f",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "control repack, canonical pack, CRC validation, extraction and section comparison"
+    },
+    {
+      "path": "experiments/usb-mode/results/marked-container-manifest-20261219.json",
+      "sha256": "e4e2a11088b15bd55db1f4533e2721ef78c8c7325f00962fc41804de26e31ef6",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "full build manifest and extracted section inventory"
+    },
+    {
+      "path": "experiments/usb-mode/results/marked-container-20261219.md",
+      "sha256": "919e27326db2943a8ffa11f40f708621e136c1055b5709d56e5be89a8a87aedd",
+      "git_state": "untracked_new_candidate_evidence",
+      "role": "marked candidate report"
+    },
+    {
+      "path": "experiments/usb-mode/results/camera-review-bf4b00466ae549e1941460cf9144ce89-20261219.md",
+      "sha256": "80df56dfbdd8ba83f5e4447805f82623e7a1f2bc53a5eef3bddda73f40405ee3",
+      "git_state": "untracked_exact_copy_of_independent_review",
+      "role": "camera review record copied byte-identically from Z staging"
+    },
+    {
+      "path": "experiments/usb-mode/results/offline-verifier-manifest-0f88e61092b74fdbafc2d8436ee282a9-20261219.json",
+      "sha256": "7e16d162c859cd8481fc5d3b92a4e9da603dfb6e596f5c5c7d0e0e5528d541ff",
+      "git_state": "untracked_exact_copy_of_independent_verifier_manifest",
+      "role": "verifier report available in source directory; copied byte-identically"
+    }
+  ],
+  "external_tool": {
+    "name": "amba_fwpak_yi.py",
+    "path": "F:\\TEMP\\opencode\\yi-stock-fw-extract-e76327547efd4a2db71210b8a6bc2ed5\\src\\amba_fwpak_yi.py",
+    "sha256": "239d7831d8bfe9dd72a19f977c6e3c6317aafa22bbc99abdf14cff2caafd8fc2",
+    "declared_git_revision": "e47664877c910b7b4039f4f425ae09397b3a3e4d",
+    "git_metadata_available_at_extracted_source_path": false,
+    "revision_provenance": "docs/build.md and docs/experiments/077; exact executable source SHA independently measured"
+  },
+  "inputs_and_outputs": [
+    {
+      "role": "stock lrtos linker input",
+      "path": "F:\\TEMP\\opencode\\yi-handoff-19b-libs\\_part_lrtos.a9s",
+      "size": 7491432,
+      "sha256": "c1cde4bcd290bdfac9f48ad5eb04f20bc3d208dd1e041ac1376b255dcf846141"
+    },
+    {
+      "role": "integrated experimental raw before local-busy patch",
+      "path": "F:\\TEMP\\opencode\\yi-rtos-523634af.experimental.a9s",
+      "size": 7491432,
+      "sha256": "523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7"
+    },
+    {
+      "role": "exact parent container",
+      "path": "F:\\TEMP\\opencode\\YI-4K-Z16V13L-1.10.52-webcam-429728b6.experimental.bin",
+      "size": 59188220,
+      "sha256": "429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b"
+    },
+    {
+      "role": "unmarked local-busy v2 raw",
+      "path": "Z:\\opencode\\yi-rtos-523634af-localbusy-v2-candidate.a9s",
+      "size": 7491432,
+      "sha256": "6b6bffb49acb49c5c2f34b4f3fe978b94eca5525afa414866fd3c401b7fd76cd"
+    },
+    {
+      "role": "marked raw",
+      "path": "Z:\\opencode\\yi-localbusy-v2-2749r-marked.a9s",
+      "size": 7491432,
+      "sha256": "38b88f9d87ba92f4b183f5268c4c61ec721343047c74a34025707e3abd4865c9"
+    },
+    {
+      "role": "final offline container",
+      "path": "Z:\\opencode\\yi-localbusy-v2-2749r-20261219-r4.experimental.bin",
+      "size": 59188220,
+      "sha256": "b359b100831e3d888a87cd8afdbc333ab7eacd1404b8fc51a612c8f2c254a716"
+    }
+  ],
+  "dependencies": {
+    "host": "Windows 10 x64; CPython 3.12.3",
+    "integrated_generator": {
+      "package": "keystone-engine==0.9.2",
+      "import_name": "keystone",
+      "environment": "Z:\\opencode\\yi-layout-audit-venv",
+      "purpose": "rtos_link Section assembly and exact interval audit"
+    },
+    "local_busy_harness": {
+      "package": "unicorn==2.1.4",
+      "environment": "Z:\\opencode\\yi-fifo-check-venv",
+      "purpose": "A32 emulation and behavioral scenarios"
+    },
+    "static_instruction_analysis": {
+      "package": "capstone==5.0.6",
+      "environment": "Z:\\opencode\\yi-fifo-check-venv",
+      "purpose": "supporting A32 byte/disassembly inspection"
+    },
+    "packer_and_container_checker": "Python 3.12.3 standard library only (ctypes, hashlib, mmap, zlib, configparser, getopt, re, os, itertools, pathlib, json, struct)",
+    "ui_consumer_analysis": {
+      "tool": "Ghidra 12.2",
+      "input_sha256": "523634af1198d5929cd7e5542fde6e5e95c16016d26789c72fd21ff56acae4c7",
+      "language": "ARM:LE:32:v7"
+    },
+    "device_or_camera_dependencies": []
+  },
+  "publisher_whitelist": [
+    "experiments/usb-mode/results/layout-audit-20261219.py",
+    "experiments/usb-mode/results/layout-audit-20261219.json",
+    "experiments/usb-mode/results/layout-audit-20261219.md",
+    "experiments/usb-mode/results/layout-audit-20261219.trace.txt",
+    "experiments/usb-mode/results/local-busy-adaptor-v2-20261219.py",
+    "experiments/usb-mode/results/local-busy-adaptor-v2-20261219.md",
+    "experiments/usb-mode/results/local-busy-adaptor-v2-20261219.trace.txt",
+    "experiments/usb-mode/results/local-busy-adaptor-v2-raw-patch-20261219.py",
+    "experiments/usb-mode/results/mark-localbusy-v2-20261219.py",
+    "experiments/usb-mode/results/version-marker-inventory-20261219.py",
+    "experiments/usb-mode/results/version-marker-inventory-20261219.json",
+    "experiments/usb-mode/results/build-marked-container-20261219.py",
+    "experiments/usb-mode/results/marked-container-manifest-20261219.json",
+    "experiments/usb-mode/results/marked-container-20261219.md",
+    "experiments/usb-mode/results/camera-review-bf4b00466ae549e1941460cf9144ce89-20261219.md",
+    "experiments/usb-mode/results/offline-verifier-manifest-0f88e61092b74fdbafc2d8436ee282a9-20261219.json"
+    ,"experiments/usb-mode/results/candidate-source-provenance-20261219.json"
+    ,"experiments/usb-mode/results/candidate-source-provenance-20261219.md"
+  ],
+  "publisher_exclusions": [
+    "all unlisted dirty or untracked workspace files, including unrelated file `0`",
+    "all large binary inputs and outputs on F:\\TEMP and Z:\\opencode",
+    "base image/container, device/SD artifacts, and build staging directories",
+    "unmodified tracked generator dependencies; their current bytes match HEAD"
+  ],
+  "publication_state": {
+    "commit_created": false,
+    "push_attempted": false,
+    "camera_or_sd_accessed": false,
+    "publisher_may_use_only_publisher_whitelist": true,
+    "self_hash": "not embedded: manifest and companion report are verified separately to avoid circular hashes"
+  }
+}

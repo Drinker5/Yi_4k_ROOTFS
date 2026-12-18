@@ -1,0 +1,65 @@
+{
+  "parent": {
+    "path": "F:\\TEMP\\opencode\\YI-4K-Z16V13L-1.10.52-webcam-429728b6.experimental.bin",
+    "size": 59188220,
+    "sha256": "429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b"
+  },
+  "candidate_rtos": {
+    "path": "Z:\\opencode\\yi-rtos-523634af-localbusy-v2-candidate.a9s",
+    "size": 7491432,
+    "sha256": "6b6bffb49acb49c5c2f34b4f3fe978b94eca5525afa414866fd3c401b7fd76cd"
+  },
+  "needle_results": {
+    "ascii_1.10.52_nul": {
+      "per_section": [
+        {
+          "index": 4,
+          "offset_in_section": "0x439ff4",
+          "container_payload_offset": "0x4a15f4"
+        }
+      ],
+      "candidate_rtos_offsets": [
+        "0x439ff4"
+      ]
+    },
+    "utf16le_1.10.52_nul": {
+      "per_section": [],
+      "candidate_rtos_offsets": []
+    },
+    "ascii_2748r_nul": {
+      "per_section": [
+        {
+          "index": 4,
+          "offset_in_section": "0x441adc",
+          "container_payload_offset": "0x4a90dc"
+        }
+      ],
+      "candidate_rtos_offsets": [
+        "0x441adc"
+      ]
+    },
+    "utf16le_2748r_nul": {
+      "per_section": [],
+      "candidate_rtos_offsets": []
+    },
+    "ascii_2749r_nul": {
+      "per_section": [],
+      "candidate_rtos_offsets": []
+    }
+  },
+  "rtos_ui_context": {
+    "format_raw_offset": "0x441acc",
+    "format_runtime_va": "0xa0541acc",
+    "format_bytes": "2020204275696c642020257300",
+    "format_ascii": "   Build  %s\u0000",
+    "marker_raw_offset": "0x441adc",
+    "marker_runtime_va": "0xa0541adc",
+    "marker_bytes": "323734387200",
+    "marker_ascii": "2748r\u0000"
+  },
+  "untouched_logger_context": {
+    "raw_offset": "0x439ff4",
+    "bytes": "312e31302e353200",
+    "ascii": "1.10.52\u0000"
+  }
+}

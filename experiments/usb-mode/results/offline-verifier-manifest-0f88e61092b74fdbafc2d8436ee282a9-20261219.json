@@ -1,0 +1,222 @@
+{
+  "status": "OFFLINE_CONTAINER_BUILT_AND_STRUCTURALLY_VERIFIED",
+  "parent": {
+    "path": "F:\\TEMP\\opencode\\YI-4K-Z16V13L-1.10.52-webcam-429728b6.experimental.bin",
+    "size": 59188220,
+    "sha256": "429728b662e8ef4b4c3b00fdd1e41bd705d28a5991ea394c827cab75e723b37b"
+  },
+  "marked_raw": {
+    "path": "Z:\\opencode\\yi-localbusy-v2-2749r-marked.a9s",
+    "size": 7491432,
+    "sha256": "38b88f9d87ba92f4b183f5268c4c61ec721343047c74a34025707e3abd4865c9"
+  },
+  "owner_approval": "\u00ab\u0434\u0430 \u043c\u0435\u043d\u044f\u0439 \u0446\u0438\u0444\u0440\u0443 \u0438 \u0432\u0441\u0451\u00bb \u2014 same-length one-digit visible-version change authorized",
+  "visible_marker": {
+    "raw_offset": "0x441adc",
+    "runtime_va": "0xa0541adc",
+    "old_ascii": "2748r",
+    "new_ascii": "2749r",
+    "expected_bytes": "323734387200",
+    "replacement_bytes": "323734397200",
+    "changed_byte_offset": "0x441adf",
+    "only_one_changed_byte_vs_verified_unmarked_raw": true,
+    "section_header_256_0_and_build_date_unchanged": true,
+    "unrelated_1_10_52_log_literal_modified": false
+  },
+  "packer": {
+    "path": "F:\\TEMP\\opencode\\yi-stock-fw-extract-e76327547efd4a2db71210b8a6bc2ed5\\src\\amba_fwpak_yi.py",
+    "sha256": "239d7831d8bfe9dd72a19f977c6e3c6317aafa22bbc99abdf14cff2caafd8fc2",
+    "python": "3.12.3 (tags/v3.12.3:f6650f9, Apr  9 2024, 14:05:25) [MSC v.1938 64 bit (AMD64)]"
+  },
+  "control_repack_byte_identical": true,
+  "output": {
+    "path": "Z:\\opencode\\verify-0f88e61092b74fdbafc2d8436ee282a9.bin",
+    "size": 59188220,
+    "sha256": "b359b100831e3d888a87cd8afdbc333ab7eacd1404b8fc51a612c8f2c254a716"
+  },
+  "rtos_entry": {
+    "index": 4,
+    "header_offset": 423168,
+    "payload_offset": 423424,
+    "payload_size": 7491432,
+    "sha256": "38b88f9d87ba92f4b183f5268c4c61ec721343047c74a34025707e3abd4865c9"
+  },
+  "sections": [
+    {
+      "index": 0,
+      "header_offset": 356,
+      "payload_offset": 612,
+      "payload_size": 4096,
+      "entry_size": 4352,
+      "sha256": "4861a85db2b290f9366c1f0fbbe9f0b53200c72a50780de84a68e87158644617"
+    },
+    {
+      "index": 1,
+      "header_offset": 4708,
+      "payload_offset": 4964,
+      "payload_size": 55676,
+      "entry_size": 55932,
+      "sha256": "ef99e4f5f77f109d89184d18e1258769be496933fc212fc70f79f151009b7f77"
+    },
+    {
+      "index": 2,
+      "header_offset": 60640,
+      "payload_offset": 60896,
+      "payload_size": 362272,
+      "entry_size": 362528,
+      "sha256": "ee03ed8bab2198240ecc797738173cb807d72e6e300fe5299ef4abe140db254a"
+    },
+    {
+      "index": 4,
+      "header_offset": 423168,
+      "payload_offset": 423424,
+      "payload_size": 7491432,
+      "entry_size": 7491688,
+      "sha256": "1b2f0e33cbc8c3dbd9a4f400f8f5053ebc55ff3260ad2d4800fc822c50398f7b"
+    },
+    {
+      "index": 5,
+      "header_offset": 7914856,
+      "payload_offset": 7915112,
+      "payload_size": 4038656,
+      "entry_size": 4038912,
+      "sha256": "0852c4fa316b24d0e10eef5e61b2918e8f8f3c846e91231bb34363bfc0980f8c"
+    },
+    {
+      "index": 6,
+      "header_offset": 11953768,
+      "payload_offset": 11954024,
+      "payload_size": 12943360,
+      "entry_size": 12943616,
+      "sha256": "0f0f9c89f4eb8f5741f317b706577b409f0716928ead2b7441fccfea8b2eb75d"
+    },
+    {
+      "index": 7,
+      "header_offset": 24897384,
+      "payload_offset": 24897640,
+      "payload_size": 5762864,
+      "entry_size": 5774208,
+      "sha256": "71bac570e5ad68ff660c25bee8cbd5681a69e22970af66ade043859aa4f1f597"
+    },
+    {
+      "index": 8,
+      "header_offset": 30671592,
+      "payload_offset": 30671848,
+      "payload_size": 28516352,
+      "entry_size": 28516608,
+      "sha256": "c52bc4820d880c6087db358c7528431615f51e5eeedfb54832a1b1cf7c167c66"
+    }
+  ],
+  "non_rtos_sections_byte_identical": true,
+  "unpacked_candidate_sections_byte_compared": {
+    "_part_bld.a9s": {
+      "equal": true,
+      "expected_size": 55676,
+      "extracted_size": 55676,
+      "expected_sha256": "259ed36093252298186c7e39c5f3400ba307f44224aba467ab885da8e1e5cbd7",
+      "extracted_sha256": "259ed36093252298186c7e39c5f3400ba307f44224aba467ab885da8e1e5cbd7"
+    },
+    "_part_bst.a9s": {
+      "equal": true,
+      "expected_size": 4096,
+      "extracted_size": 4096,
+      "expected_sha256": "dcb31946b6c7e7ef11be09913e088ace60937bdc93bd5264dd8dd259cda051ab",
+      "extracted_sha256": "dcb31946b6c7e7ef11be09913e088ace60937bdc93bd5264dd8dd259cda051ab"
+    },
+    "_part_dsp.a9s": {
+      "equal": true,
+      "expected_size": 4038656,
+      "extracted_size": 4038656,
+      "expected_sha256": "9b56d1d2cf3bfddc3da06d4d0b7e26543f23708369e1bd13c1afac30c8edea73",
+      "extracted_sha256": "9b56d1d2cf3bfddc3da06d4d0b7e26543f23708369e1bd13c1afac30c8edea73"
+    },
+    "_part_fdt.a9s": {
+      "equal": true,
+      "expected_size": 11088,
+      "extracted_size": 11088,
+      "expected_sha256": "3c0ecea9d98f0f60051811bbf58a41ab049f73335b53eafb70cedf9a28454e9f",
+      "extracted_sha256": "3c0ecea9d98f0f60051811bbf58a41ab049f73335b53eafb70cedf9a28454e9f"
+    },
+    "_part_fw_up.a9s": {
+      "equal": true,
+      "expected_size": 362272,
+      "extracted_size": 362272,
+      "expected_sha256": "3303a78850d1e2de29b1d95817f64f9145dd4a7788539a4cd1e2673692006c7f",
+      "extracted_sha256": "3303a78850d1e2de29b1d95817f64f9145dd4a7788539a4cd1e2673692006c7f"
+    },
+    "_part_lnx.a9s": {
+      "equal": true,
+      "expected_size": 5762864,
+      "extracted_size": 5762864,
+      "expected_sha256": "d2a56ebe33f42866466b37b4a8ac29cf79a5c60c035ea776c431567ddeec1f7f",
+      "extracted_sha256": "d2a56ebe33f42866466b37b4a8ac29cf79a5c60c035ea776c431567ddeec1f7f"
+    },
+    "_part_lrtos.a9s": {
+      "equal": true,
+      "expected_size": 7491432,
+      "extracted_size": 7491432,
+      "expected_sha256": "38b88f9d87ba92f4b183f5268c4c61ec721343047c74a34025707e3abd4865c9",
+      "extracted_sha256": "38b88f9d87ba92f4b183f5268c4c61ec721343047c74a34025707e3abd4865c9"
+    },
+    "_part_rfs.a9s": {
+      "equal": true,
+      "expected_size": 28516352,
+      "extracted_size": 28516352,
+      "expected_sha256": "43f69b3148b143bec882c3de4f2601be9f75a7b652f2e4ef07da4289a3efc1f7",
+      "extracted_sha256": "43f69b3148b143bec882c3de4f2601be9f75a7b652f2e4ef07da4289a3efc1f7"
+    },
+    "_part_romfs.a9s": {
+      "equal": true,
+      "expected_size": 12943360,
+      "extracted_size": 12943360,
+      "expected_sha256": "1d29bda9567c7f931e8b5d23bdc43f96479f4d5d46a84e4c4156a3b387c576f1",
+      "extracted_sha256": "1d29bda9567c7f931e8b5d23bdc43f96479f4d5d46a84e4c4156a3b387c576f1"
+    }
+  },
+  "all_section_header_fields_except_crc_unchanged": true,
+  "container_crc_validation": {
+    "method": "existing check_image_container.inspect using independent zlib CRC32",
+    "all_partition_and_cumulative_crcs": true,
+    "main_and_final_crc": true,
+    "changed_crc_byte_count": 32,
+    "allowed_crc_ranges": [
+      [
+        32,
+        4
+      ],
+      [
+        423168,
+        4
+      ],
+      [
+        59188216,
+        4
+      ],
+      [
+        72,
+        4
+      ],
+      [
+        80,
+        4
+      ],
+      [
+        88,
+        4
+      ],
+      [
+        96,
+        4
+      ],
+      [
+        104,
+        4
+      ]
+    ]
+  },
+  "diff": {
+    "only_rtos_payload_and_crc_fields": true,
+    "signature": "The known Ambarella container/payload header has CRC fields, version/date/size/load/flags/magic and padding; no signature field or signing step exists in the pinned packer format. No cryptographic signature was added or bypassed. End-to-end authenticity behavior of every device boot/update stage is not claimed; the exact parent 429728b6 image was previously reported as accepted by the update flow, but this new image is not device-tested."
+  },
+  "device_or_camera_access": false
+}
