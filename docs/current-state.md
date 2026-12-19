@@ -137,9 +137,22 @@ guard. Selector 1 формирует пакет `{6,1,external result}`; пос�
 вызовов три слова RAM копируются в output. Их смысл и внешние эффекты
 неизвестны: это не доказанный memory-map query и не исключение guard вообще.
 Маршрут исчерпан в назначенном scope handler + один callee, внешние вызовы
-автоматически не продолжать. Для следующей контрольной точки нужны новые
-конкретные непроверенные contracts/materials, без повтора этого и прежних
-bounded routes; все безопасные методы не объявляются исчерпанными.
+автоматически не продолжать.
+[Linux examples](wiki/evidence/mem01-linux-example-lifetime-20261220.md):
+`example_framer` импортирует известные NetFifo Peek/Remove, независимый
+путь не показан. `example_sharepreview` локально публикует индекс `k` в
+reader field перед `fwrite` при `k!=0`; следующая итерация перезаписывает
+field, обязательный отдельный release сразу после `fwrite` в показанном
+body не найден. IPC-вызовы с 1 и 0 не доказаны как release per-frame token;
+acquire/release pair, DSP retention и дефект не установлены.
+[SharePreview fields](wiki/evidence/mem01-sharepreview-fields-20261220.md):
+helper отображает области из IPC response; только при успешном линейном
+mapping и корректных диапазонах поля `k` и reader соответствуют `W1+4`
+и `W4+4`. Runtime слова, семантика и связь с RTOS buffer неизвестны.
+Отдельный пакет `yi-protocol` сравнивает IPC service/proc constants с
+RTOS registration, максимум один handler, чтобы проверить применимость
+к MEM-01 или отличить другой preview domain; результат не предполагается.
+MEM-01 остаётся PARTIAL; авторски 14/20, подтверждено 9/20.
 BLD-01 normal handoff relationship — **STOP**: после чтения документов
 исполнитель сообщил, что требуемая связь зависит от отмеченной защитной
 opaque boundary; её исследование недопустимо. Новых экспортов, ребра или
