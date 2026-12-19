@@ -13,6 +13,8 @@
 - [Видеотракт и границы свидетельств 083–091](video-path.md).
 - [USB submit: ветви и границы результата](usb-submit.md) и
   [переданная трасса](evidence/usb-submit-20261219.md).
+- [UVC class: условная регистрация](uvc-class.md) и
+  [свидетельство](evidence/uvc-class-20261219.md).
 - [Начальная карта RTOS](rtos-map.md) и
   [переданное свидетельство Ghidra MCP](evidence/rtos-map-initial.md).
 - [Boot RTOS: условная цепочка](boot.md) и
@@ -21,6 +23,9 @@
   [каталог библиотек](libraries.md) и [evidence](evidence/libraries-20261219.md).
 - [Карта системы](system-map.md) и её
   [офлайн-протокол](evidence/system-map-offline-20261219.md).
+- [Модули Linux](linux-modules.md) и
+  [измеренный manifest](evidence/linux-modules-20261219.md).
+- Карта Linux userspace в работе; готовый результат здесь ещё не заявлен.
 - [Каталог опытов](../experiments.md), [аппаратура](../hardware.md),
   [сборка](../build.md).
 
