@@ -68,7 +68,9 @@ a01001d8 041081e2  add r1,4
 `0xa03bc1e4` и `0xa03bc204` передают callbacks `0xa03bc168` и
 `0xa03bc180`, номера `0x57` и `0x56`; ограничение регистрации
 прерываний `<0x60`, это не task creation. `0xa03bc208` вызывает
-`0xa03be040`; при условии по `0xa03be090` вызывается `0xa03bc260`.
+`0xa03be040`; `0xa03be090` — безусловный BL к `0xa03bc260`,
+хотя достижение этого места зависит от предыдущего потока и возвратов.
+[Исправление по raw](rtos-boot-full-export-20261219.md).
 
 В `0xa03bc284–0xa03bc2ac` формируются task object `0xa144d9d8`,
 имя `RootTask` по `0xa060cb00`, priority `0xfe`, entry `0xa02a7968`,
@@ -102,7 +104,7 @@ Wrapper `0xa03bc300` вызывает validator с object size `0xd8` и priorit
 |---|---|
 | `0xe` | null task, неверный `0xd8` или уже существующий объект |
 | `3` | null entry/stack или проверки перекрытия конца |
-| `5` | size `< 0x200`, `cmp 0xc7` по `0xa03c437c` |
+| `5` | unsigned size `<= 0xc7`, `cmp`/`movls`/`bls` по `0xa03c437c–0xa03c4388`; [исправление](rtos-boot-full-export-20261219.md) |
 | `0xf` | priority `> 0xff` |
 | `0x18` | priority ниже второго порога |
 | `0x10` | autostart `> 1` |

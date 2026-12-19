@@ -24,8 +24,10 @@ Z16V13L · psolyca v1.10.52. Цель — штатный Webcam UVC (тольк�
 [План этапа](webcam-next.md#текущий-этап-офлайн-анализ-и-wiki).
 
 Владелец запросил процент: переданный [baseline](wiki/evidence/firmware-plan-baseline-20261219.md)
-фиксированного [плана](firmware-analysis-plan.md) — **7/20 = 35%**,
-8 PARTIAL и 5 OPEN на 19.12.2026. Это не процент всей прошивки; общий
+фиксированного [плана](firmware-analysis-plan.md) — 7/20 = 35%.
+После аудитов [INV-01](wiki/evidence/firmware-inv01-audit-20261219.md) и
+[RTOS-01](wiki/evidence/rtos-boot-guard-ledger-20261219.md#переданный-независимый-аудит-критерия-rtos-01)
+текущий прогресс — **9/20 = 45%**, 6 PARTIAL и 5 OPEN. Это не процент всей прошивки; общий
 процент не определён. Все внешние артефакты и ссылки аудитором не проверены;
 VER-01 и DOC-01 остаются OPEN. [Правило](wiki/coverage.md#процент-выполнения).
 
@@ -43,6 +45,13 @@ RootTask через trampoline; verifier независимо сверил от�
 и ветвлений. Фактический выбор задачи, восстановление контекста и полнота
 MMU не доказаны. Boot-этап опубликован коммитом
 `8dba8202c59399623f07a6a352f08ed375e1dce4`.
+[Новый выбранный экспорт](wiki/evidence/rtos-boot-full-export-20261219.md)
+уточняет безусловный BL `0xa03be090` и ошибку 5 при unsigned size `<=0xc7`;
+передан PASS байтов и последующий аудит выбранного критерия RTOS-01.
+[Ledger guards](wiki/evidence/rtos-boot-guard-ledger-20261219.md) уточняет:
+scheduler может быть достигнут после ошибки создания; RootTask при этом
+не считается исполненной. Передан независимый вердикт DONE для выбранной
+условной цепи, не для runtime или полноты MMU; baseline 7/20 не изменён.
 
 Офлайн разобран [App_boot_Manager](wiki/app-boot-manager.md): исправлена
 прежняя ошибка об отсутствующем ребре создания; карта entry ограничена,
@@ -91,7 +100,8 @@ CLEAR STALL при конкретной неизменной callback-конфи
 различает state event 9 и bitstream events 4/5.
 
 [IMX377](wiki/sensor-isp.md): driver table/configure, CSV 56 mode,
-символьные payload и поглощение transport error. [Wi-Fi](wiki/network-live.md):
+символьные payload и поглощение transport error; [slot +0x18](wiki/evidence/sensor-slot18-20261219.md)
+условен, нижнее копирование и runtime не доказаны. [Wi-Fi](wiki/network-live.md):
 task → restart command → RPC. [NetFifo](wiki/netfifo-rpc.md):
 RTOS create identifier; [Linux proxy](wiki/linux-live-ipc.md) в отдельном
 headless-проекте, с постоянными экспортами на F:. Прежний отрицательный

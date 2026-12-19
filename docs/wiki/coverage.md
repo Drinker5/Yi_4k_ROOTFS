@@ -8,7 +8,7 @@
 | Область | Что проверено | Что неизвестно | Следующее различающее свидетельство |
 |---|---|---|---|
 | Идентичность RTOS | [087](../experiments/087-rtos-binding-correction.md); [независимый хеш локального 2749r](evidence/rtos-map-initial.md#независимая-read-only-сверка-локальных-файлов) совпал с metadata Ghidra. | Нет readback установленной внутренней памяти; это не проверка всего анализа MCP. | Для конкретного утверждения привязать байты, хеш и источник; наличие readback не предполагать. |
-| Boot / отображение памяти | [boot](boot.md) — условная цепочка до RootTask; [App_boot_Manager](app-boot-manager.md) — исправленное ребро и каталог вызовов; [библиотеки](libraries.md) — 54 пары. | Runtime-выбор задач, полнота MMU, ownership новых областей, семантика всех вызовов и ненайденного имени. | Проверить смысл ненайденной записи; доказательства mapping и lifetime для новых областей. |
+| Boot / отображение памяти | [boot](boot.md) — условная цепочка до RootTask и [полный экспорт выбранных точек](evidence/rtos-boot-full-export-20261219.md); [App_boot_Manager](app-boot-manager.md), [библиотеки](libraries.md). | Независимый аудит RTOS-01, runtime-выбор задач, полнота MMU, ownership и семантика непрозрачных вызовов. | Сверить критерий RTOS-01; исследовать mapping и lifetime конкретных областей. |
 | USB mode / UI | [UI menu/settings](ui-settings.md) различает index, state и selector; найден отдельный командный writer selector 3. [UVC class](uvc-class.md) — регистрация/init, выборочно сверены байты. | Runtime selector, выполнение и результат; другие настройки вне рассмотренного UI path. | Условные статические пути отделять от фактического выбора и UI-видимости. |
 | UVC callback / REC | [Переданный dispatch](evidence/rtos-start-dispatch-20261219.md): retry `E2001005`, условный вызов callback через RPC 14 и отдельное `D8200001`. | Мост команды `0x49` к RPC 14 через косвенные поля encoder, runtime и фактический start. | При следующем этапе исследовать конкретные косвенные поля encoder и остальные открытые области. |
 | FIFO / producer | Парная модель [088](../experiments/088-experimental-uvc-producer.md#парный-отказ-регистрации-fifo) уточнила отказ и retry. | Причина тайм-аутов и достижение sender на камере. | Связь структур и очередей, затем наблюдение результата подписки и готового descriptor в одной сессии. |
@@ -30,6 +30,12 @@
 задач плана, не функций, инструкций или объёма всей прошивки. Аудитор
 не проверял все внешние артефакты и ссылки; VER-01 и DOC-01 остаются OPEN.
 
+После отдельного [аудита INV-01](evidence/firmware-inv01-audit-20261219.md)
+и [аудита RTOS-01](evidence/rtos-boot-guard-ledger-20261219.md#переданный-независимый-аудит-критерия-rtos-01)
+текущий прогресс того же плана — **9 DONE / 20 = 45%**, 6 PARTIAL и
+5 OPEN. Исторический baseline 7/20 не изменён. Sensor slot не добавляет
+отдельную задачу и не изменяет знаменатель.
+
 Достоверный **общий процент всей прошивки не определён**: полный инвентарь
 и единые критерии для него пока не зафиксированы. Текущие 10 строк матрицы
 и статусы фиксированного плана не заменяют эту базу.
@@ -44,7 +50,7 @@
 |---|---|---|
 | Хранение / DCF | [Helper и CFS/DCF init](storage-dcf.md), [next-ID wait/lookup](evidence/storage-dcf-search-20261219.md), условные slots [+0x20](evidence/storage-dcf-callback20-20261219.md), [+0x28](evidence/storage-dcf-callback28-20261219.md), [+0x30](evidence/storage-dcf-callback30-20261219.md), [writer +0x08](evidence/storage-dcf-insert-20261219.md), [delete +0x0c](evidence/storage-dcf-delete-20261219.md) и [child cursor helper](evidence/storage-dcf-child-cursors-20261219.md). | Глобальная сортировка и целостность, cursor lifecycle и child ownership, другие writers/deletion, lifecycle и протокол каталога/носителя. |
 | Кадры / encoder | [VideoEnc → FIFO → UVC queue](frame-queue.md); [worker → DSP API](encoder-control.md); [ARM DSP-message dispatch](dsp-messages.md), event 9 отдельно от 4/5, queue copy 8/64 байта; ключевые фрагменты независимо сверены. | Внешний writer ring и фактические данные; связь конкретного NetFifo клиента с identifier; другие encoder modes. |
-| Sensor / ISP / DSP | [IMX377 configure](sensor-isp.md), CSV 56 mode; [DSP-каталог и ARM loader](dsp-microcode.md) с четырьмя payload и проверенными хешами; [OR1K subset](dsp-or1k-hypothesis.md): изолированный LE decoder и ограниченные entry-prefixes трёх payload. | Generic subset декодируется, но vendor cust1/4/5/8, полная ISA/ABI, DSP memory map и полный control-flow не установлены; другие sensor callbacks тоже не исчерпаны. |
+| Sensor / ISP / DSP | [IMX377 configure](sensor-isp.md), CSV 56 mode и условный [sensor slot +0x18](evidence/sensor-slot18-20261219.md); [DSP-каталог и ARM loader](dsp-microcode.md), [OR1K subset](dsp-or1k-hypothesis.md). | Runtime slot, эффекты нижних wrapper и другие sensor callbacks; vendor cust1/4/5/8, полная ISA/ABI, DSP memory map и control-flow. |
 | Сеть / Wi-Fi / Live | [Wi-Fi → RPC](network-live.md); [RTOS NetFifo](netfifo-rpc.md), [Linux proxy Create](linux-live-ipc.md), условный [media-info +0x10 → Create word 0](evidence/linux-live-media-consumer-20261219.md) и [virtual-edge slot +0x74](evidence/linux-live-vcall-slot74-20261219.md). | Runtime identity/session/lifetime и virtual invocation, transport и delivery, полный Live stream и остальные поля. |
 | UI / события | [Touch → Advanced/USB → setter и каталог 46 именованных records](ui-settings.md), отдельная команда selector 3; индексы/state различены. | Текущая видимость, остальные UI handlers и runtime nodes; этот menu path не включает UVC. |
 | Прочие разделы | [BST slice 302 instructions](bootstrap.md), [BLD boot-path](bootloader.md), [FW_UP lifecycle](updater.md), [ROMFS 69 resources](romfs.md) с reader/strings. Артефакты и CSV сверены. | Внешние RAM/аппаратные входы BST/BLD, другие updater пути, остальные ресурсы/fallback и DSP ISA; проверки пакета остаются opaque. |
