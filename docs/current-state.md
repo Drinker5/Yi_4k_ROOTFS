@@ -120,6 +120,11 @@ VER-01 и DOC-01 остаются OPEN. По решению владельца �
 controller init. Исходные no-op callbacks не описывают post-init wrappers.
 Completion controller условен на документированную семантику и применимость;
 DSP retention/reuse остаётся недоказанным. MEM-01 PARTIAL.
+Последующий [threshold caller](wiki/evidence/mem01-threshold-caller-20261219.md)
+показывает wait/retry перед enqueue трёхсловного descriptor на выбранном
+статическом пути, но не DSP payload retention. Следующее различающее
+направление — provenance и consumption этих слов; без PDF retry и target
+execution. Статус и аппаратный STOP не изменены.
 
 Новый офлайн-разбор [USB submit](wiki/usb-submit.md) и
 [переданное свидетельство](wiki/evidence/usb-submit-20261219.md):

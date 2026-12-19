@@ -228,3 +228,103 @@ headless exports; четыре function requests первого candidate про
 
 **MEM-01 PARTIAL.** Даже условно завершённый cache maintenance не
 задаёт правило времени жизни кадра или запрет DSP reuse до Remove.
+
+## Повторный поиск полного PDF: отдельные маршруты (2026-12-19)
+
+После публикации `8e9ef18` проверены не прежний HTML-fetch, а
+следующие отдельные источники/маршруты:
+
+* Поиск `"ddi0246h" pdf -site:support.arm.com` и
+  `"DDI0246H" "documentation-service"` вернул только уже известный
+  каталог cnblogs, без download URL нужного документа.
+* Поиск `"L2C-310" "Technical Reference Manual" download` нашёл
+  публичный AMD discussion с **другой** редакцией:
+  `http://infocenter.arm.com/help/topic/com.arm.doc.ddi0246f/DDI0246F_l2c310_r3p2_trm.pdf`.
+  Это ссылка на F/r3p2, не полученный H/r3p3; текст discussion
+  не использован как замена первичному TRM.
+* По аналогии проверен кандидат
+  `https://infocenter.arm.com/help/topic/com.arm.doc.ddi0246h/DDI0246H_l2c310_r3p3_trm.pdf`;
+  webfetch вернул `Unable to fetch`. URL — кандидат по naming pattern,
+  его существование и содержание не установлены.
+* `https://documentation-service.arm.com/documentation/ddi0246/h`:
+  webfetch — `Unable to fetch`; независимый `curl.exe -I --max-time 25`
+  завершился кодом 35, `Recv failure: Connection was reset`.
+  Единственный показанный HTTP status `200 Connection established`
+  относится к установлению proxy tunnel, не к ответу ARM origin.
+* Публичный directory listing
+  `https://www.haoyuelectronics.com/service/RK3066/reference/`
+  успешно прочитан: только Cortex-A9 FPU, MPCore, NEON manuals и
+  RK3066 schematics; L2C-310 TRM в этом listing нет.
+
+Полный DDI0246H **не получен**. TLS-проверки не отключались;
+логины, камера и целевая прошивка не использовались. Новых условий
+Cache Sync completion из этих отрицательных результатов не следует.
+Повторять те же запросы без нового источника нецелесообразно.
+Остаются отдельные незакрытые части MEM-01: точная applicability
+controller/revision/integration, сквозная visibility и DSP retention.
+Авторский счёт остаётся 14/20, подтверждённый 9/20.
+
+## Новый static PDF locator и ARM CMSIS reference (2026-12-19)
+
+Метод изменён с общего web search на GitHub code search. Запрос
+`"ddi0246" "documentation-service.arm.com"` нашёл один результат:
+`SkiltonUSA/ZZDosBox-ARM-68K`, `docs/amiga-tinygl-rasterisation.md`,
+commit `96b8ced7a14811dab5b801dca3b727652e55ed11`.
+Он ссылается на конкретный новый locator:
+`https://documentation-service.arm.com/static/5e8e1df188295d1e18d365bb`.
+Это сторонняя подсказка к первичному URL, не подтверждение содержания PDF.
+
+Проверки нового URL: webfetch `Unable to fetch`; Code Mode fetch —
+`ECONNRESET`; browser — navigation timeout до document commit, пустая
+вкладка закрыта автоматически. Заголовок PDF, его редакция и собственный
+SHA-256 не получены. Поиск имени файла через GitHub
+`filename:DDI0246H_l2c310_r3p3_trm.pdf` и `ddi0246 extension:pdf`
+вернул по 0 результатов; это только предел code-search index.
+Поиск static ID дал также сторонний файл
+`Tkibbs14/gc3ds/docs/research/x2/2026-10-20-runs.json`, commit
+`b75984c3126b09aeef1ea15a542501bd24ccc30b`, с заявленным manual hash
+`7905475a394e1e4fc042423f321f6eaa30721566b1e831a539e719b8eea2aea6`.
+Этот hash **не вычислен нами** и не заменяет проверку загруженного PDF.
+Listing соседнего каталога содержит два JSON, не копию manual.
+
+Вместо очередного повторения недоступного fetch получен отдельный
+первичный ARM implementation reference, HTTP 200:
+`https://raw.githubusercontent.com/ARM-software/CMSIS_5/5.9.0/CMSIS/Core_A/Include/core_ca.h`.
+Версия зафиксирована тегом 5.9.0; это **не DDI0246H** и не доказательство
+того, что прошивка собрана из CMSIS.
+
+Дословный короткий excerpt, строки 1037–1042:
+
+```c
+/** \brief Cache Sync operation by writing CACHE_SYNC register.
+*/
+__STATIC_INLINE void L2C_Sync(void)
+{
+  L2C_310->CACHE_SYNC = 0x0;
+}
+```
+
+Сопоставление с ранее сохранённым target:
+
+| Операция | ARM CMSIS 5.9.0 | Target evidence | Предел |
+|---|---|---|---|
+| Sync | 1039–1042: одна запись **0**, без polling в helper | Запись **1** в `C+0x730` | Значения отличаются; их эквивалентность требует TRM |
+| Invalidate by way | 1062–1075: mask для 8/16 ways, polling маски, затем Sync | `a04a28f8`: `0xffff→C+0x77c`, ожидание полного нуля, Sync | Похожий порядок, но не одинаковые guards/read mask |
+| Clean+invalidate by PA | 1138–1142: PA command, затем Sync | Peek: PA batch в `C+0x7f0`, затем Sync | CMSIS не доказывает target batching/integration |
+
+Это конкретный первичный пример ARM, в котором Sync helper не читает
+completion, тогда как by-way helper явно poll-ит свой register.
+Он дополнительно ограничивает прежний вывод об отсутствии polling:
+сам по себе такой CFG не доказывает дефект. Однако implementation
+reference не устанавливает аппаратную семантику write value 1,
+completion scope, silicon revision или DSP retention.
+
+**Результат:** новый точный PDF locator найден, полная редакция H пока
+не проверена; новая ARM reference реализация сопоставлена без подмены
+TRM. MEM-01 остаётся PARTIAL, авторски 14/20, подтверждено 9/20.
+
+**Контрольная точка:** повторные PDF-fetch/search DDI0246H по перечисленным
+маршрутам остановлены до появления нового конкретного источника. Locator
+`5e8e1df188295d1e18d365bb` найден, но PDF не получен; его версия и hash
+самостоятельно не проверены. CMSIS reference не заменяет TRM. Следующий
+метод выбирается по отдельному критерию, без аппаратуры.
