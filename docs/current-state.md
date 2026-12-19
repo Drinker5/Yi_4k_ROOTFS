@@ -64,6 +64,8 @@ CLEAR STALL при конкретной неизменной callback-конфи
 [Default backend slot +0x20](wiki/evidence/storage-dcf-callback20-20261219.md)
 условно возвращает первое встретившееся значение строго больше unsigned key;
 глобальная сортировка и runtime не доказаны.
+[Slot +0x28](wiki/evidence/storage-dcf-callback28-20261219.md) того же
+условного backend ищет равный key; возвращаемое слово не доказанный счётчик.
 [очередь кадров](wiki/frame-queue.md) — VideoEnc writer → FIFO dispatcher
 → virtual FIFO callback → peek (`+14` адрес, `+18` размер) → отдельная
 пятисловная UVC queue (`+0c` размер) → sender. Это условная статическая
