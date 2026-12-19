@@ -149,9 +149,14 @@ acquire/release pair, DSP retention и дефект не установлены.
 helper отображает области из IPC response; только при успешном линейном
 mapping и корректных диапазонах поля `k` и reader соответствуют `W1+4`
 и `W4+4`. Runtime слова, семантика и связь с RTOS buffer неизвестны.
-Отдельный пакет `yi-protocol` сравнивает IPC service/proc constants с
-RTOS registration, максимум один handler, чтобы проверить применимость
-к MEM-01 или отличить другой preview domain; результат не предполагается.
+[Endpoint-ID correction](wiki/evidence/mem01-preview-id-contract-20261220.md):
+Linux client-create и [RTOS registration](wiki/evidence/mem01-preview-registration-20261220.md)
+статически совпадают по `0x1000000c/v1`; прежний Linux ID `0x10000004`
+был ошибкой чтения. Поведение библиотеки, доставка, общая идентичность
+буфера и retention не доказаны. Отдельный пакет `yi-build` проверяет
+provenance `W0/W3` из существующего handler, максимум один writer/init,
+для статической идентичности буфера с MEM-01 либо точной unknown boundary;
+результат не предполагается.
 MEM-01 остаётся PARTIAL; авторски 14/20, подтверждено 9/20.
 BLD-01 normal handoff relationship — **STOP**: после чтения документов
 исполнитель сообщил, что требуемая связь зависит от отмеченной защитной
