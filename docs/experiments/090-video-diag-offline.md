@@ -37,32 +37,42 @@
 
 ## Portable core и проверки
 
-Четыре файла рабочего дерева пока не отслеживаются Git; они не являются
-интеграцией в firmware:
+Четыре файла отслеживаются с коммита `32e33f1`; приведены изменённые после
+него байты рабочего дерева, не интеграция в firmware:
 
 | Файл | SHA-256 текущих байтов |
 |---|---|
-| [video-diag-core.h](../../tools/usb-debug/device/video-diag-core.h) | `6a887fd2e05ef760921a4f1cece5646ecb79aa24a5d430d1d25e3afca5a090f6` |
-| [video-diag-core.c](../../tools/usb-debug/device/video-diag-core.c) | `9a08eb6990183901a680e54dd059217cdafeeed06bb10cb2b2d0c183d0517524` |
-| [test-video-diag-core.c](../../tools/usb-debug/device/test-video-diag-core.c) | `f4e68b36b68aeb4bd0228176a21f19612a8bb89bd3afe7b0da4b443ea02609be` |
-| [README-video-diag-core.md](../../tools/usb-debug/device/README-video-diag-core.md) | `0174a76c942f4e47a8e1896e1c16120560d22319ad53d5af9d39b9dbf38cc94b` |
+| [video-diag-core.h](../../tools/usb-debug/device/video-diag-core.h) | `dfd8a57613ae2706c2cfd7456cea68e6d78b2ab4adf9a2528015b1cba66bbbbe` |
+| [video-diag-core.c](../../tools/usb-debug/device/video-diag-core.c) | `15332cbf4d9a99f569828531e87f10bca84fc4e2e4adccaa9c1be661f89652f7` |
+| [test-video-diag-core.c](../../tools/usb-debug/device/test-video-diag-core.c) | `c5f62707d72ea299eb72ab6f01480889bb8bfce41cc0a11e351b44e8e12a60cc` |
+| [README-video-diag-core.md](../../tools/usb-debug/device/README-video-diag-core.md) | `0a76c99ef7c63ff14eee138136b1cd867f79c7c21a743007ee08f1e5c81deefb` |
 
 Изолированное portable core предлагает строгий ASCII-конфиг, default OFF,
 включение только при утверждённом вызывающим `READY`, 16 записей, насыщаемый
-счётчик потерь и revoke. Имя `video-diag.cfg` и формат из README —
+счётчик потерь и revoke. Legacy config выбирает ALL, v2 — lifecycle или ALL.
+Schema 1 содержит метаданные negotiation, start/stop, subscription, producer,
+descriptor, USB, queue, timeout и loss; C API и layout изменены, совместимость
+не обещана, схема в памяти не является wire ABI. Имя `video-diag.cfg` и форматы из README —
 предложение модели, не установленный интерфейс прошивки. Core не доказывает
 SD ownership, не открывает карту и не выполняет hooks, сериализацию или
 выгрузку; синхронизация, разрешение на чтение и ограничение задержки reader
 остаются ответственностью будущего адаптера. Уникальность идентификаторов
 ядро не устанавливает. Метаданные событий не должны содержать payload.
 
-По переданному независимому ревью P1/P2 не было, ASan/UBSan воспроизведены
-**до** исправлений P3. Затем автор внёс explicit ASCII и `CHECK`, расширил
-malformed/boundary tests; по переданному результату обычный и `NDEBUG`
-варианты ASan/UBSan прошли. Независимое повторное подтверждение этих
-финальных исправлений не заявлено. Точные команды и ожидаемый вывод —
+Чистый classifier на синтетических трассах выбирает направления pre-start
+failure или producer/buffers, не причину на камере. Закрытие окна и полнота
+захвата — отдельные утверждения вызывающего; их истинность и события, не
+переданные в core, не проверяются. При отклонённых некорректных активных
+событиях неполнота sticky; loss и неполнота дают UNKNOWN. Любое USB-событие
+даёт UNKNOWN до появления корреляции; completion не доказывает приём host.
+
+В предыдущем ревью P1/P2 не было, ASan/UBSan воспроизведены до тогдашних
+исправлений P3; последующая схема проверена отдельно. По переданному итогу
+независимо перепроверены исправления P2 ложного PRESTART и P3 повторного
+descriptor; обычный и `NDEBUG` ASan/UBSan и review harness прошли. Точные
+команды core-тестов и ожидаемый вывод —
 в [README](../../tools/usb-debug/device/README-video-diag-core.md#offline-video-diagnostics-core--proposal-not-firmware-interface).
 
 Открыты worker и стабильное SD permission/revoke, покрытие event hooks,
-экспорт и сериализация, host-логирование и сквозной контракт. STOP аппаратуры
+экспорт и сериализация, host-корреляция, ARM и сквозной контракт. STOP аппаратуры
 сохраняется, PnP-OFF закрыт; отдельного разрешения на установку нет.
