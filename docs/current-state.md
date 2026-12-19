@@ -130,6 +130,16 @@ DSP retention/reuse остаётся недоказанным. MEM-01 PARTIAL.
 один — дубль сохранённого init, второй — новый deactivation body, не
 устанавливающий guard. MEM-01 остаётся PARTIAL. Этот маршрут остановлен
 до нового конкретного writer/admission evidence; PDF retries не назначены.
+[Linux lifetime slice](wiki/evidence/mem01-linux-lifetime-20261219.md):
+в stock `amba_dspmem_ioctl` `4027f77c` для `0x800c9901` и непосредственном
+callee `4002049c` нет прямого per-frame acquire/release/refcount или reuse
+guard. Selector 1 формирует пакет `{6,1,external result}`; после внешних
+вызовов три слова RAM копируются в output. Их смысл и внешние эффекты
+неизвестны: это не доказанный memory-map query и не исключение guard вообще.
+Маршрут исчерпан в назначенном scope handler + один callee, внешние вызовы
+автоматически не продолжать. Для следующей контрольной точки нужны новые
+конкретные непроверенные contracts/materials, без повтора этого и прежних
+bounded routes; все безопасные методы не объявляются исчерпанными.
 BLD-01 normal handoff relationship — **STOP**: после чтения документов
 исполнитель сообщил, что требуемая связь зависит от отмеченной защитной
 opaque boundary; её исследование недопустимо. Новых экспортов, ребра или
