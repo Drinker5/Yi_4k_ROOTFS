@@ -59,6 +59,8 @@ CLEAR STALL при конкретной неизменной callback-конфи
 
 Новые локальные результаты: [DCF](wiki/storage-dcf.md) — helper 0/−1,
 игнорирование возврата caller и ограниченные контракты CFS/DCF init;
+[next-ID wait/lookup](wiki/evidence/storage-dcf-search-20261219.md) —
+условное сравнение тройки в списке, wait/rescan при совпадении; не file-found.
 [очередь кадров](wiki/frame-queue.md) — VideoEnc writer → FIFO dispatcher
 → virtual FIFO callback → peek (`+14` адрес, `+18` размер) → отдельная
 пятисловная UVC queue (`+0c` размер) → sender. Это условная статическая
