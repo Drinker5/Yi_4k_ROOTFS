@@ -23,6 +23,12 @@ Z16V13L · psolyca v1.10.52. Цель — штатный Webcam UVC (тольк�
 сверка её указанных измерений. Это не новые аппаратные опыты.
 [План этапа](webcam-next.md#текущий-этап-офлайн-анализ-и-wiki).
 
+Владелец запросил процент: переданный [baseline](wiki/evidence/firmware-plan-baseline-20261219.md)
+фиксированного [плана](firmware-analysis-plan.md) — **7/20 = 35%**,
+8 PARTIAL и 5 OPEN на 19.12.2026. Это не процент всей прошивки; общий
+процент не определён. Все внешние артефакты и ссылки аудитором не проверены;
+VER-01 и DOC-01 остаются OPEN. [Правило](wiki/coverage.md#процент-выполнения).
+
 Новый офлайн-разбор [USB submit](wiki/usb-submit.md) и
 [переданное свидетельство](wiki/evidence/usb-submit-20261219.md):
 найдены пути возврата 0 без нижней передачи или wait, а также условный
@@ -74,6 +80,8 @@ CLEAR STALL при конкретной неизменной callback-конфи
 глобальный инвариант и runtime не установлены.
 [DCF delete +0x0c](wiki/evidence/storage-dcf-delete-20261219.md) — условный
 фильтрованный обход; инвариант child cursors и ownership остаются открыты.
+[Child cursor helper](wiki/evidence/storage-dcf-child-cursors-20261219.md)
+имеет описанные условные переходы; глобальный lifecycle не доказан.
 [очередь кадров](wiki/frame-queue.md) — VideoEnc writer → FIFO dispatcher
 → virtual FIFO callback → peek (`+14` адрес, `+18` размер) → отдельная
 пятисловная UVC queue (`+0c` размер) → sender. Это условная статическая

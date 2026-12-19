@@ -21,6 +21,19 @@
 Учтено **10 строк областей**; у всех 10 указан хотя бы один открытый вопрос.
 Это счётчик строк этой таблицы, не метрика общего покрытия прошивки.
 
+## Процент выполнения
+
+По требованию владельца отслеживается процент выполнения
+[фиксированного плана](../firmware-analysis-plan.md): `100 × DONE / 20`,
+где PARTIAL не считается DONE. Переданный [baseline 19.12.2026](evidence/firmware-plan-baseline-20261219.md):
+**7 DONE / 20 = 35%**, ещё 8 PARTIAL и 5 OPEN. Это процент ограниченных
+задач плана, не функций, инструкций или объёма всей прошивки. Аудитор
+не проверял все внешние артефакты и ссылки; VER-01 и DOC-01 остаются OPEN.
+
+Достоверный **общий процент всей прошивки не определён**: полный инвентарь
+и единые критерии для него пока не зафиксированы. Текущие 10 строк матрицы
+и статусы фиксированного плана не заменяют эту базу.
+
 ## Отдельная очередь статического анализа
 
 Эта очередь расширяет исходную выборку, но ещё не исчерпывает все разделы.
@@ -29,7 +42,7 @@
 
 | Подсистема | Сохранённое свидетельство | Незавершённый статический контракт |
 |---|---|---|
-| Хранение / DCF | [Helper и CFS/DCF init](storage-dcf.md), [next-ID wait/lookup](evidence/storage-dcf-search-20261219.md), условные slots [+0x20](evidence/storage-dcf-callback20-20261219.md), [+0x28](evidence/storage-dcf-callback28-20261219.md), [+0x30](evidence/storage-dcf-callback30-20261219.md), [writer +0x08](evidence/storage-dcf-insert-20261219.md) и [delete +0x0c](evidence/storage-dcf-delete-20261219.md). | Глобальная сортировка и целостность, cursor invariant и child ownership, другие writers/deletion, lifecycle и протокол каталога/носителя. |
+| Хранение / DCF | [Helper и CFS/DCF init](storage-dcf.md), [next-ID wait/lookup](evidence/storage-dcf-search-20261219.md), условные slots [+0x20](evidence/storage-dcf-callback20-20261219.md), [+0x28](evidence/storage-dcf-callback28-20261219.md), [+0x30](evidence/storage-dcf-callback30-20261219.md), [writer +0x08](evidence/storage-dcf-insert-20261219.md), [delete +0x0c](evidence/storage-dcf-delete-20261219.md) и [child cursor helper](evidence/storage-dcf-child-cursors-20261219.md). | Глобальная сортировка и целостность, cursor lifecycle и child ownership, другие writers/deletion, lifecycle и протокол каталога/носителя. |
 | Кадры / encoder | [VideoEnc → FIFO → UVC queue](frame-queue.md); [worker → DSP API](encoder-control.md); [ARM DSP-message dispatch](dsp-messages.md), event 9 отдельно от 4/5, queue copy 8/64 байта; ключевые фрагменты независимо сверены. | Внешний writer ring и фактические данные; связь конкретного NetFifo клиента с identifier; другие encoder modes. |
 | Sensor / ISP / DSP | [IMX377 configure](sensor-isp.md), CSV 56 mode; [DSP-каталог и ARM loader](dsp-microcode.md) с четырьмя payload и проверенными хешами; [OR1K subset](dsp-or1k-hypothesis.md): изолированный LE decoder и ограниченные entry-prefixes трёх payload. | Generic subset декодируется, но vendor cust1/4/5/8, полная ISA/ABI, DSP memory map и полный control-flow не установлены; другие sensor callbacks тоже не исчерпаны. |
 | Сеть / Wi-Fi / Live | [Wi-Fi → RPC](network-live.md); [RTOS NetFifo](netfifo-rpc.md), [Linux proxy Create](linux-live-ipc.md), условный [media-info +0x10 → Create word 0](evidence/linux-live-media-consumer-20261219.md) и [virtual-edge slot +0x74](evidence/linux-live-vcall-slot74-20261219.md). | Runtime identity/session/lifetime и virtual invocation, transport и delivery, полный Live stream и остальные поля. |
