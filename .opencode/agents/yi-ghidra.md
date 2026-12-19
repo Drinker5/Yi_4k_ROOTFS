@@ -6,6 +6,18 @@ permissions:
   - action: "*"
     resource: "*"
     effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "docs/wiki/**"
+    effect: allow
   - action: ghidra_get_program_info
     resource: "*"
     effect: allow
@@ -67,3 +79,6 @@ SHA-256 только по доступным метаданным и явно у
 Не импортируй и не сохраняй проект, не меняй символы, типы, комментарии или
 байты. Не используй shell и не обращайся к камере, SD-карте или USB-устройству.
 Не исследуй и не воспроизводи эксплуатацию уязвимостей.
+По явному поручению читай локальную документацию и сохраняй результаты
+доступным файловым редактором в назначенных файлах `docs/wiki/`, включая
+`docs/wiki/evidence/`. Это разрешение на отчёты, не на изменение базы Ghidra.

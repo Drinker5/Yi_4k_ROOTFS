@@ -11,6 +11,9 @@
 
 - [Матрица покрытия и пробелов](coverage.md).
 - [Видеотракт и границы свидетельств 083–091](video-path.md).
+- [Локальная очередь кадров UVC: producer и consumer](frame-queue.md).
+- [Primary VideoEnc: LiveView методы и start/stop](encoder-control.md).
+- [DSP interface: ARM receive и раздельные события state/bitstream](dsp-messages.md).
 - [USB submit: ветви и границы результата](usb-submit.md) и
   [переданная трасса](evidence/usb-submit-20261219.md).
 - [UVC class: условная регистрация](uvc-class.md) и
@@ -19,13 +22,21 @@
   [переданное свидетельство Ghidra MCP](evidence/rtos-map-initial.md).
 - [Boot RTOS: условная цепочка](boot.md) и
   [статическое свидетельство](evidence/boot-startup-20261219.md).
+- [BLD: отдельный Ghidra import и boot-path; triage остальных payload](bootloader.md).
 - [App_boot_Manager](app-boot-manager.md) и [evidence](evidence/app-boot-manager-20261219.md);
   [каталог библиотек](libraries.md) и [evidence](evidence/libraries-20261219.md).
 - [Карта системы](system-map.md) и её
   [офлайн-протокол](evidence/system-map-offline-20261219.md).
 - [Модули Linux](linux-modules.md) и
   [измеренный manifest](evidence/linux-modules-20261219.md).
-- Карта Linux userspace в работе; готовый результат здесь ещё не заявлен.
+- [Linux userspace](linux-userspace.md), [команды и границы](evidence/linux-userspace-20261219.md)
+  и [полный manifest 245 ELF](evidence/linux-userspace-manifest-20261219.csv).
+- [Хранение / DCF](storage-dcf.md) и
+  [статический контракт с независимой сверкой](evidence/storage-dcf-20261219.md).
+- [Wi-Fi: задача, restart и командный RPC](network-live.md).
+- [NetFifo RTOS: RPC create и identifier](netfifo-rpc.md);
+  [Linux Live IPC в отдельном Ghidra-проекте](linux-live-ipc.md).
+- [Sensor: таблица IMX377 и configure](sensor-isp.md).
 - [Каталог опытов](../experiments.md), [аппаратура](../hardware.md),
   [сборка](../build.md).
 
@@ -38,6 +49,11 @@
 неизвестные переходы; гипотезы и предлагаемые исправления не превращать в
 наблюдения. Результат ограниченной модели не переносить на реальную камеру,
 другой образ или непрерывный поток без отдельной проверки.
+
+Завершение статического анализа и аппаратное подтверждение — разные цели.
+Нельзя требовать наблюдения камеры для доказательства локальной инструкции,
+но нельзя и подменять им неизвестные статические типы, переходы и протоколы.
+Неизвестный runtime-исход фиксируется отдельно от ещё не разобранного кода.
 
 На начало этапа передан HEAD `c45efeb8134984ac2278b53d944f5f2fd41eda0f`;
 исторические HEAD в отчётах относятся к моменту этих отчётов. Файлы текущего

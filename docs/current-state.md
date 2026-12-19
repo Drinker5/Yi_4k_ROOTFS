@@ -13,8 +13,11 @@ Z16V13L · psolyca v1.10.52. Цель — штатный Webcam UVC (тольк�
 к `0xa011dcb4`. Retry повторяет `0xe2001005`; отдельный callback может
 послать `0xd8200001` при условном вызове через RPC 14. Мост от команды
 `0x49` через косвенные поля encoder к RPC 14 и start contract остаются
-открыты. Следующий шаг — расширение coverage вне USB, включая Linux
-userspace и другие открытые подсистемы; карта userspace ещё в работе.
+открыты. Активная цель владельца — завершить статический анализ в Ghidra,
+не ограничиваясь USB. [Userspace](wiki/linux-userspace.md) теперь имеет
+сохранённый manifest 245 ELF: 245 уникальных путей, missing/extra 0,
+расхождений полей 0 по повторной сверке Build. Это инвентаризация,
+не полный разбор поведения.
 Поля encoder остаются открытым отдельным вопросом;
 параллельно выполнена ограниченная инвентаризация rootfs и независимая
 сверка её указанных измерений. Это не новые аппаратные опыты.
@@ -53,6 +56,35 @@ CLEAR STALL при конкретной неизменной callback-конфи
 независимо сверены; runtime и успех видео не доказаны.
 [Linux modules](wiki/linux-modules.md): manifest 36 локальных `.ko`,
 независимая сверка без расхождений; загрузка и ABI не доказаны.
+
+Новые локальные результаты: [DCF](wiki/storage-dcf.md) — helper 0/−1,
+игнорирование возврата caller и ограниченные контракты CFS/DCF init;
+[очередь кадров](wiki/frame-queue.md) — VideoEnc writer → FIFO dispatcher
+→ virtual FIFO callback → peek (`+14` адрес, `+18` размер) → отдельная
+пятисловная UVC queue (`+0c` размер) → sender. Это условная статическая
+цепь, не аппаратный поток; ключевые слова и relative targets сверены.
+[Encoder control](wiki/encoder-control.md) доведён до vendor Liveview API
+и отдельного state callback; [DSP interface](wiki/dsp-messages.md)
+различает state event 9 и bitstream events 4/5.
+
+[IMX377](wiki/sensor-isp.md): driver table/configure, CSV 56 mode,
+символьные payload и поглощение transport error. [Wi-Fi](wiki/network-live.md):
+task → restart command → RPC. [NetFifo](wiki/netfifo-rpc.md):
+RTOS create identifier; [Linux proxy](wiki/linux-live-ipc.md) в отдельном
+headless-проекте, с постоянными экспортами на F:. В проверенной области
+LiveServer прямой Create caller не найден; это ограниченный отрицательный
+результат, не отсутствие функции во всей прошивке.
+[BLD](wiki/bootloader.md) импортирован отдельно и имеет bounded boot map;
+пять хешей артефактов независимо сверены. Не закрыты полный sensor/ISP/DSP,
+producer/init ring, некоторые косвенные клиентские переходы, UI и другие
+разделы. Статические пробелы отделены от неизвестных аппаратных исходов
+в [coverage](wiki/coverage.md). Общая цель анализа ещё не закрыта.
+
+Финальная локальная проверка текущего этапа: **34 Markdown-файла wiki,
+206 локальных ссылок, 59 heading anchors и 3 line anchors, ошибок 0**.
+Оба CSV прочитаны обратно: 245 уникальных ELF-путей и 56 уникальных mode.
+`git diff --check` прошёл; эти результаты относятся к рабочему дереву
+перед публикацией, не к выполнению прошивки.
 
 В первой публикации созданы восемь файлов wiki: [индекс](wiki/README.md),
 [покрытие](wiki/coverage.md), [видеотракт](wiki/video-path.md),

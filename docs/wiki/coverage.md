@@ -15,8 +15,23 @@
 | USB payload / форматы | В [084](../experiments/084-video-path.md#воспроизведение-и-выбор-исправления) синтетические кадры проверены на границе подменённого USB; [статический submit](usb-submit.md) имеет пути возврата 0 без нижней передачи или wait. | Достижимость ветвей UVC, completion, descriptor bridge, реальный контроллер и медиа-контракт 082. | Проверить контракты структур и ABI; для runtime нужны отдельное разрешение и коррелированное свидетельство. |
 | DirectShow / ПК | [089](../experiments/089-install-2749r.md#единственная-h264-проба-stop): ошибка открытия графа. | HRESULT и состояние графа; причина ошибки. | Достоверные host-ошибки и состояние графа конкретного сеанса; разрешения на повтор нет. |
 | Диагностика видео | [090](../experiments/090-video-diag-offline.md) — изолированное ядро; [091 gate](../experiments/091-diagnostic-firmware-baseline.md#единственный-gate-конкретные-пробелы) — FAIL. | Три контракта, ownership, экспорт и корреляция; полезный модуль не собран. | Офлайн-свидетельства ABI start и submit и соответствия descriptor; см. [видеотракт](video-path.md#три-недоказанных-контракта). |
-| Linux / RTOS ↔ Linux | [Модули](linux-modules.md): локальный manifest 36 файлов, независимая сверка без расхождений; [RPMsg](../usb-rpmsg-restore.md) — отдельная модель. | Загрузка и ABI, полный маршрут и права владения; userspace-карта в работе, не готовый результат. | Расширить coverage userspace и остальных подсистем с проверяемыми источниками и границами. |
+| Linux / RTOS ↔ Linux | [Модули](linux-modules.md): локальный manifest 36 файлов; [userspace](linux-userspace.md): сохранён manifest 245 ELF, 460 ELF-aliases; [RPMsg](../usb-rpmsg-restore.md) — отдельная модель. | Семантика ELF и полного межсистемного маршрута, загрузка и ABI, права владения. | Анализировать конкретные dispatch и структуры; инвентаризацию не выдавать за разбор поведения. |
 | Files / Wi-Fi Live | После 2749r владелец сообщил штатное состояние камеры [089](../experiments/089-install-2749r.md). | Files и Wi-Fi Live отдельно не проверены после попытки. | Отдельное свидетельство именно соответствующей функции; текущий этап только офлайн. |
 
 Учтено **10 строк областей**; у всех 10 указан хотя бы один открытый вопрос.
 Это счётчик строк этой таблицы, не метрика общего покрытия прошивки.
+
+## Отдельная очередь статического анализа
+
+Эта очередь расширяет исходную выборку, но ещё не исчерпывает все разделы.
+Отсутствие runtime-наблюдения не блокирует доказательство условного
+статического контракта; фактическое исполнение остаётся отдельной границей.
+
+| Подсистема | Сохранённое свидетельство | Незавершённый статический контракт |
+|---|---|---|
+| Хранение / DCF | [Helper и CFS/DCF init](storage-dcf.md), флаги, буферы, mutex и нормализация ошибок; ключевые байты независимо сверены. | Внутренние cache/search операции и протокол работы с каталогом/носителем. |
+| Кадры / encoder | [VideoEnc → FIFO → UVC queue](frame-queue.md); [worker → DSP API](encoder-control.md); [ARM DSP-message dispatch](dsp-messages.md), event 9 отдельно от 4/5, queue copy 8/64 байта; ключевые фрагменты независимо сверены. | Внешний writer ring и фактические данные; связь конкретного NetFifo клиента с identifier; другие encoder modes. |
+| Sensor / ISP / DSP | [IMX377 configure](sensor-isp.md), полный CSV 56 mode, символьные payload и поглощение transport error. | Происхождение mode/channel, остальные callbacks, общий арифметический helper и ISP/DSP внутренности. |
+| Сеть / Wi-Fi / Live | [Wi-Fi → RPC](network-live.md); [RTOS NetFifo](netfifo-rpc.md) и [Linux proxy Create](linux-live-ipc.md) в отдельном Ghidra-проекте. | Transport и delivery, media-info track → Create input, полный Live stream. |
+| UI / события | Отдельные USB-mode и start/stop ветви описаны. | Общий UI state machine и связь остальных событий с обработчиками. |
+| Прочие разделы | [BLD отдельный import/boot-path и triage BST/FW_UP/ROMFS](bootloader.md); артефакты на F:, пять хешей независимо сверены. | Полные BST/BLD/FW_UP/ROMFS контракты; карта FW_UP и формат ROMFS; DSP microcode. |
