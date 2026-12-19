@@ -141,3 +141,52 @@ Linux-аналог нельзя подставить вместо этого д�
 но внутренний DSP-анализ пока не разблокирован. Нужен источник с
 подтверждённой архитектурой/форматом/entrypoints конкретной версии,
 а не ещё один loader другой Ambarella.
+
+## Новый проверяемый кандидат: generic OR1K, не по имени ORC
+
+Последующий более широкий GitHub repository search
+`ghidra openrisc` нашёл
+[smaeul/ghidra-or1k](https://github.com/smaeul/ghidra-or1k),
+commit `e8c7b4630bc2e5b7a8195128299f47dae24bf745`, Apache-2.0.
+Это generic OpenRISC 1000 processor, **не подтверждённый Ambarella module**.
+Официальная [OpenRISC architecture page](https://openrisc.io/architecture.html)
+содержит ссылки на спецификации ISA.
+
+Координатор прочитал pinned
+[ldefs](https://github.com/smaeul/ghidra-or1k/blob/e8c7b4630bc2e5b7a8195128299f47dae24bf745/data/languages/OpenRISC.ldefs),
+[SLEIGH specification](https://github.com/smaeul/ghidra-or1k/blob/e8c7b4630bc2e5b7a8195128299f47dae24bf745/data/languages/OpenRISC.slaspec)
+и [ORBIS32 definitions](https://github.com/smaeul/ghidra-or1k/blob/e8c7b4630bc2e5b7a8195128299f47dae24bf745/data/languages/OpenRISC_ORBIS32.sinc).
+Module предоставляет только `OpenRISC:BE:32:default`.
+По определениям opcode 0 — относительный jump с delay slot;
+слово `0x15000000` соответствует nop.
+
+В локальном `orccode.bin` первые **LE32**:
+
+```text
+00000026 15000000 00000081 15000000
+000000a2 15000000 000000c3 15000000
+```
+
+Для OR1K-гипотезы первая цель — offset `0x98`. Фактические LE32 там:
+
+```text
+1ae00000 aaf78000 1a60dead aa73beef
+9ea00000 d4159800 9eb50004 e435b800
+```
+
+Это основание **проверить** совместимость opcode/operands/control flow,
+а не объявить всю DSP ISA установленной. Кандидат выделен по байтам
+и relative target, не по сходству названий ORC/OpenRISC.
+BE-модуль нельзя непосредственно применить к исходным LE32-словам;
+нужен явно изолированный endian-тест и проверка ограничений semantics/ABI.
+Такая проверка начата без изменения штатной Ghidra и shared RTOS.
+До её результата блокер полной DSP-декомпиляции не снят.
+
+Последующий результат: [изолированный импорт и listing](dsp-or1k-hypothesis.md)
+успешны для выбранных позиций. Это рабочий инструмент для subset,
+не подтверждённая полная ISA Ambarella.
+Дополнительный repository search `Ambarella OpenRISC`, `Ambarella or1k`,
+`Ambarella or32` дал по 0 результатов; `"ORC" "custom instruction"` —
+один нерелевантный результат. Поиск не охватывает всё содержимое кода.
+В pinned SLEIGH `cust1..cust8` — непрозрачные p-code operations:
+vendor-определений поведения, SPR и DSP code base этим поиском не получено.

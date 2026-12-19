@@ -132,6 +132,28 @@ kernel ioctl или конструируемых строк. DSP-блокер о
 Пять CSV перечитаны: уникальные строки 245/56/69/46/4, хеши совпадают.
 Блокер ISA зафиксирован как ограничение, не как завершение полной цели.
 
+Последующая зацепка: найден generic `smaeul/ghidra-or1k` и OpenRISC manual;
+raw `orccode` имеет согласуемые jump/nop пары и первую цель `+0x98`.
+По этой конкретной byte-гипотезе, не по имени ORC, запущены независимая
+проверка и изолированная сборка decoder. Upstream module BE-only,
+оригинальные слова проверяются как LE32; совместимость ещё не установлена.
+Штатная Ghidra, shared RTOS и устройство не меняются.
+
+Независимая raw-проверка [OR1K subset](wiki/dsp-or1k-hypothesis.md):
+16/16 выбранных LE jump/nop пар против 0/16 BE, 10 слов первого блока
+и обратный target сверены координатором, CSV сохранён. Vendor custom
+opcodes и delay-slot revision остаются неизвестными; это не полный ISA PASS.
+Изолированная сборка generic decoder и импорт orccode в Ghidra 12.2
+успешны: language `OpenRISC:LE:32:hypothesis`, 24 позиции listing,
+все `applied=true`, vendor barrier `cust8` на `+0xc4`.
+Координатор проверил 25 artifact hashes. Base 0 — только file offsets;
+это не проверка vendor ABI или семантики декомпилятора.
+Ограниченная карта entry-prefixes трёх payload сохранена на той же странице:
+orccode упирается в cust5/cust8, orcme — cust1, orcmdxf — cust4.
+Для двух последних перед барьером декодируются по 32 addi, но vendor
+свойство r0=0 не доказано. Шесть headless-проходов exit 0;
+21 artifact hashes проверены координатором. Полный DSP-анализ открыт.
+
 В первой публикации созданы восемь файлов wiki: [индекс](wiki/README.md),
 [покрытие](wiki/coverage.md), [видеотракт](wiki/video-path.md),
 [карта RTOS](wiki/rtos-map.md) и её [переданное свидетельство](wiki/evidence/rtos-map-initial.md),

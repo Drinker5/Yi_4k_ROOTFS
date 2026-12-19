@@ -16,6 +16,7 @@
 - [DSP interface: ARM receive и раздельные события state/bitstream](dsp-messages.md).
 - [DSP microcode: контейнер/loader и конкретный блокер формата/ISA](dsp-microcode.md).
 - [Публичные DSP-источники: проверенные ссылки и границы применимости](dsp-public-sources.md).
+- [Проверка OR1K-гипотезы по ucode: LE32 subset, vectors и ограничения](dsp-or1k-hypothesis.md).
 - [USB submit: ветви и границы результата](usb-submit.md) и
   [переданная трасса](evidence/usb-submit-20261219.md).
 - [UVC class: условная регистрация](uvc-class.md) и
