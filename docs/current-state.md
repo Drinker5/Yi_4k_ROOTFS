@@ -74,6 +74,9 @@ RTOS create identifier; [Linux proxy](wiki/linux-live-ipc.md) в отдельн�
 headless-проекте, с постоянными экспортами на F:. Прежний отрицательный
 поиск Create caller ограничен тогда распознанными диапазонами.
 Позже найден условный [media-info +0x10 → Create word 0](wiki/evidence/linux-live-media-consumer-20261219.md), без доказательства runtime.
+[Условный virtual-edge](wiki/evidence/linux-live-vcall-slot74-20261219.md)
+устанавливает callsite slot `+0x74`; runtime session, lifetime и вызов
+остаются неизвестными, полный Live stream не доказан.
 [BLD](wiki/bootloader.md) импортирован отдельно и имеет bounded boot map;
 пять хешей артефактов независимо сверены. Не закрыты полный sensor/ISP/DSP,
 producer/init ring, некоторые косвенные клиентские переходы, UI и другие
