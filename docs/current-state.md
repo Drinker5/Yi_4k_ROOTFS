@@ -152,11 +152,17 @@ mapping и корректных диапазонах поля `k` и reader со
 [Endpoint-ID correction](wiki/evidence/mem01-preview-id-contract-20261220.md):
 Linux client-create и [RTOS registration](wiki/evidence/mem01-preview-registration-20261220.md)
 статически совпадают по `0x1000000c/v1`; прежний Linux ID `0x10000004`
-был ошибкой чтения. Поведение библиотеки, доставка, общая идентичность
-буфера и retention не доказаны. Отдельный пакет `yi-build` проверяет
-provenance `W0/W3` из существующего handler, максимум один writer/init,
-для статической идентичности буфера с MEM-01 либо точной unknown boundary;
-результат не предполагается.
+был ошибкой чтения. [Preview buffer origin](wiki/evidence/mem01-preview-buffer-origin-20261220.md):
+на выбранной success-ветви initializer запрашивает две области с alignment
+`0x20`, размерами `0x38+3*X*Y` и `8`, где `X/Y` — u16-поля конфигурации;
+pool input `C+0` и результаты allocator в runtime неизвестны. Связь или
+непересечение с NetFifo/VideoEnc не установлены, DSP retention не доказан.
+Координатор остановил preview applicability route на этой границе: allocator
+и indirect paths автоматически не продолжать; все безопасные методы не
+объявляются исчерпанными. Новую сессию начинать с оставшихся критериев и
+нового конкретного evidence, без PDF retry, повторения завершённых bounded
+routes и переэкспорта старых результатов. Поведение библиотеки и доставка
+остаются неизвестными.
 MEM-01 остаётся PARTIAL; авторски 14/20, подтверждено 9/20.
 BLD-01 normal handoff relationship — **STOP**: после чтения документов
 исполнитель сообщил, что требуемая связь зависит от отмеченной защитной
