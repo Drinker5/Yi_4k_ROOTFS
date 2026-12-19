@@ -48,8 +48,8 @@ Runtime, доставка, успешность Peek, ownership и USB completio
 завершённые аудиты и остановленные маршруты не повторять автоматически.
 Прежний `git add` был отклонён; после этого владелец отдельно сообщил
 «выдаю всё, разрешаю всё... только доделай проверки». В текущем пакете
-commit/push не выполнялись. Последний проверенный HEAD:
-`db3f45dd88caca5282c093b479643aa69e437990`.
+commit/push не выполнялись. Последний проверенный опубликованный HEAD:
+`a157c6a816365d784e7505801c0f5dfa65ab90fb`.
 
 **MEM-01 — PARTIAL.** Удержание producer до Remove, DSP retention/reuse,
 общая coherency и межсистемный ownership не доказаны.
@@ -58,6 +58,13 @@ commit/push не выполнялись. Последний проверенны
 телах не найден revision guard sync; аппаратные Cache ID/revision и integration
 не установлены. Записи sync условны, runtime не наблюдался; это не вывод
 об отсутствии completion или дефекте coherency.
+[Linux L2 init/sync 20.12.2026](wiki/evidence/mem01-linux-l2-init-sync-20261220.md):
+три выбранных тела, 31/31 байтовых сравнений; хеш исходника до/после совпал.
+Linux init условно читает `C+0`, sync условно пишет 0; фактические ID/revision
+и physical base не установлены и не отождествляются с RTOS. Начальный offset
+`0x730`, отдельная ветвь выбирает `0x700`, не `0x740`; runtime и completion
+из этого не следуют. [Полный kallsyms](wiki/evidence/mem01-linux-l2-symbols-20261220.md)
+уточняет предел прежних отфильтрованных экспортов.
 [Завершённый срез libambanetfifo_test](wiki/evidence/mem01-netfifo-test-lifetime-20261220.md)
 описывает условные Peek → локальное чтение или копирование → Remove с тем
 же handle; ошибка Peek не ведёт к Remove, не все ветви читают payload.

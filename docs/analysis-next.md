@@ -46,6 +46,13 @@ proc 2 `+0x04`, `+0x10`, `+0x14`, `+0x18`. Авторский зачёт вре�
 [Проверка выбранных target cache-ветвей 20.12.2026](wiki/evidence/mem01-target-cache-revision-20261220.md):
 28/28 байтовых сравнений совпали; hardware Cache ID/revision и integration
 не установлены. Sync имеет guards, runtime и отсутствие completion не доказаны.
+[Linux L2 init/sync 20.12.2026](wiki/evidence/mem01-linux-l2-init-sync-20261220.md):
+три выбранных тела, 31/31 byte-check, хеш исходника до/после совпал;
+[полный kallsyms](wiki/evidence/mem01-linux-l2-symbols-20261220.md)
+уточняет прежний ограниченный поиск. Linux init условно читает `C+0`;
+sync условно пишет 0, начальный offset `0x730`, отдельная ветвь — `0x700`,
+не `0x740`. Runtime ID/revision и DT physical base неизвестны; Linux base
+не отождествляется с RTOS, completion и target CONFIG не установлены.
 
 ## 2. Разделить остаток по характеру блокера
 
@@ -126,8 +133,8 @@ proc 2 `+0x04`, `+0x10`, `+0x14`, `+0x18`. Авторский зачёт вре�
 [итогового аудита](wiki/evidence/firmware-plan-final-audit-20261220.md).
 Прежний `git add` был отклонён; позже владелец сообщил «выдаю всё,
 разрешаю всё... только доделай проверки». В текущем пакете commit/push
-не выполнялись. Последний проверенный HEAD —
-`db3f45dd88caca5282c093b479643aa69e437990`.
+не выполнялись. Последний проверенный опубликованный HEAD —
+`a157c6a816365d784e7505801c0f5dfa65ab90fb`.
 
 ## 6. Формат результата и сохранение
 
