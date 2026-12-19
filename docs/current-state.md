@@ -61,6 +61,9 @@ CLEAR STALL при конкретной неизменной callback-конфи
 игнорирование возврата caller и ограниченные контракты CFS/DCF init;
 [next-ID wait/lookup](wiki/evidence/storage-dcf-search-20261219.md) —
 условное сравнение тройки в списке, wait/rescan при совпадении; не file-found.
+[Default backend slot +0x20](wiki/evidence/storage-dcf-callback20-20261219.md)
+условно возвращает первое встретившееся значение строго больше unsigned key;
+глобальная сортировка и runtime не доказаны.
 [очередь кадров](wiki/frame-queue.md) — VideoEnc writer → FIFO dispatcher
 → virtual FIFO callback → peek (`+14` адрес, `+18` размер) → отдельная
 пятисловная UVC queue (`+0c` размер) → sender. Это условная статическая
