@@ -15,6 +15,8 @@
   [переданная трасса](evidence/usb-submit-20261219.md).
 - [Начальная карта RTOS](rtos-map.md) и
   [переданное свидетельство Ghidra MCP](evidence/rtos-map-initial.md).
+- [Boot RTOS: условная цепочка](boot.md) и
+  [статическое свидетельство](evidence/boot-startup-20261219.md).
 - [Карта системы](system-map.md) и её
   [офлайн-протокол](evidence/system-map-offline-20261219.md).
 - [Каталог опытов](../experiments.md), [аппаратура](../hardware.md),
