@@ -122,9 +122,20 @@ Completion controller условен на документированную с�
 DSP retention/reuse остаётся недоказанным. MEM-01 PARTIAL.
 Последующий [threshold caller](wiki/evidence/mem01-threshold-caller-20261219.md)
 показывает wait/retry перед enqueue трёхсловного descriptor на выбранном
-статическом пути, но не DSP payload retention. Следующее различающее
-направление — provenance и consumption этих слов; без PDF retry и target
-execution. Статус и аппаратный STOP не изменены.
+статическом пути. [Provenance](wiki/evidence/mem01-descriptor-provenance-20261219.md)
+уточняет три слова; [consumer](wiki/evidence/mem01-descriptor-consumer-20261219.md)
+`a046ab38` читает запись, сдвигает read pointer на 12 с wrap; выбранный
+путь переносит byte 5 и слово `+8`, но не доказывает payload retention.
+[Два producer candidates](wiki/evidence/mem01-producer-candidates-20261219.md):
+один — дубль сохранённого init, второй — новый deactivation body, не
+устанавливающий guard. MEM-01 остаётся PARTIAL. Этот маршрут остановлен
+до нового конкретного writer/admission evidence; PDF retries не назначены.
+BLD-01 normal handoff relationship — **STOP**: после чтения документов
+исполнитель сообщил, что требуемая связь зависит от отмеченной защитной
+opaque boundary; её исследование недопустимо. Новых экспортов, ребра или
+доказательства отсутствия связи нет; BLD-01 остаётся PARTIAL. Это не
+исчерпание всего плана; запретная RTOS02 ветка не возобновляется,
+аппаратный STOP сохранён.
 
 Новый офлайн-разбор [USB submit](wiki/usb-submit.md) и
 [переданное свидетельство](wiki/evidence/usb-submit-20261219.md):
