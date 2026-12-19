@@ -53,6 +53,12 @@ proc 2 `+0x04`, `+0x10`, `+0x14`, `+0x18`. Авторский зачёт вре�
 sync условно пишет 0, начальный offset `0x730`, отдельная ветвь — `0x700`,
 не `0x740`. Runtime ID/revision и DT physical base неизвестны; Linux base
 не отождествляется с RTOS, completion и target CONFIG не установлены.
+[Ограниченный provenance-срез](wiki/evidence/mem01-linux-l2-provenance-20261220.md)
+завершён: override `405872a4` вне raw image, его начальные bytes, runtime
+значение и writer в трёх выбранных телах не установлены. Найдены пять
+compatible-строк; stride и sentinel — гипотезы, runtime match и фактический
+OF resource неизвестны. Одна строка PASS: 12 instruction-checks, 5 rows,
+exit 0; MEM-01 остаётся PARTIAL.
 
 ## 2. Разделить остаток по характеру блокера
 

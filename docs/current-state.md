@@ -65,6 +65,11 @@ Linux init условно читает `C+0`, sync условно пишет 0; 
 `0x730`, отдельная ветвь выбирает `0x700`, не `0x740`; runtime и completion
 из этого не следуют. [Полный kallsyms](wiki/evidence/mem01-linux-l2-symbols-20261220.md)
 уточняет предел прежних отфильтрованных экспортов.
+[Происхождение Linux L2 override и OF resource](wiki/evidence/mem01-linux-l2-provenance-20261220.md):
+override `405872a4` вне raw image; начальные bytes и runtime значение неизвестны,
+writer в трёх выбранных телах не установлен. Пять compatible-строк найдены,
+stride и sentinel — гипотезы; runtime match и фактический OF resource неизвестны.
+Одна строка PASS: 12 instruction-checks, 5 rows, exit 0.
 [Завершённый срез libambanetfifo_test](wiki/evidence/mem01-netfifo-test-lifetime-20261220.md)
 описывает условные Peek → локальное чтение или копирование → Remove с тем
 же handle; ошибка Peek не ведёт к Remove, не все ветви читают payload.
