@@ -69,6 +69,9 @@ CLEAR STALL при конкретной неизменной callback-конфи
 [Slot +0x30](wiki/evidence/storage-dcf-callback30-20261219.md) условно
 ищет child по threshold и обновляет cursors при находке; ноль ограничен
 выбранным обходом, сортировка и runtime не доказаны.
+[DCF writer +0x08](wiki/evidence/storage-dcf-insert-20261219.md) условно
+сохраняет строгий unsigned-порядок уже корректной первичной цепочки;
+глобальный инвариант и runtime не установлены.
 [очередь кадров](wiki/frame-queue.md) — VideoEnc writer → FIFO dispatcher
 → virtual FIFO callback → peek (`+14` адрес, `+18` размер) → отдельная
 пятисловная UVC queue (`+0c` размер) → sender. Это условная статическая
