@@ -12,6 +12,13 @@ REGIONS = ((0xa03d2800,0xa03d3000),(0xa03d4900,0xa03d4970),
            (0xa03d4990,0xa03d4b10),(0xa03d4b30,0xa03d4d70),
            (0xa03d4da0,0xa03d4f80),(0xa064e400,0xa064e700))
 STATE = 0xa03d4fc0
+# Fixed ownership boundaries: the local-busy adaptor is installed by the
+# separate 2749r builder; neither this linker's generic allocator nor arbitrary
+# writes may consume it or the proposed diagnostic reservations.
+BUSY_ADAPTOR = (0xa064e48c, 0xa064e4f8)
+DIAG_CODE = (0xa064e4f8, 0xa064e600)
+DIAG_STATE = (0xa064e600, 0xa064e700)
+RESERVED = (BUSY_ADAPTOR, DIAG_CODE, DIAG_STATE)
 
 
 class Section:
@@ -26,10 +33,20 @@ class Section:
         for lo,hi in (*REGIONS,(STATE,STATE+56)):
             if self.data[lo-BASE:hi-BASE] != bytes(hi-lo):
                 raise ValueError('occupied region')
+        for i, (lo, hi) in enumerate(RESERVED):
+            if lo % 4 or hi % 4 or lo >= hi:
+                raise ValueError('invalid reservation')
+            if not any(start <= lo and hi <= end for start, end in REGIONS):
+                raise ValueError('reservation outside region')
+            if any(lo < other_hi and other_lo < hi
+                   for other_lo, other_hi in RESERVED[:i]):
+                raise ValueError('overlapping reservations')
 
     def mem_write(self, at, data):
         if at%4 or not data or len(data)%4 or not BASE <= at <= BASE+len(self.data)-len(data):
             raise ValueError('bad write range')
+        if any(at < hi and lo < at+len(data) for lo,hi in RESERVED):
+            raise ValueError('write overlaps reservation')
         if any(at < a+n and a < at+len(data) for a,n in self.writes.items()):
             raise ValueError('overlap')
         self.writes[at] = len(data)
@@ -48,6 +65,8 @@ class Section:
             dest = self.cursor[i]
             body = bytes(self.ks.asm(source,dest)[0])
             if dest+len(body)>end:
+                continue
+            if any(dest < hi and lo < dest+len(body) for lo,hi in RESERVED):
                 continue
             branch = bytes(self.ks.asm(f'{op} 0x{dest:x}',at)[0])
             word = int.from_bytes(branch,'little')
