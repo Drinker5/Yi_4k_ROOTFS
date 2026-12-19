@@ -11,6 +11,8 @@
 
 - [Матрица покрытия и пробелов](coverage.md).
 - [Видеотракт и границы свидетельств 083–091](video-path.md).
+- [USB submit: ветви и границы результата](usb-submit.md) и
+  [переданная трасса](evidence/usb-submit-20261219.md).
 - [Начальная карта RTOS](rtos-map.md) и
   [переданное свидетельство Ghidra MCP](evidence/rtos-map-initial.md).
 - [Карта системы](system-map.md) и её
