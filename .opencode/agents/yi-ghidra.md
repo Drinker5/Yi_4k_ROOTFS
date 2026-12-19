@@ -30,6 +30,9 @@ permissions:
   - action: ghidra_search_functions_by_name
     resource: "*"
     effect: allow
+  - action: ghidra_list_functions
+    resource: "*"
+    effect: allow
   - action: ghidra_disassemble_function
     resource: "*"
     effect: allow

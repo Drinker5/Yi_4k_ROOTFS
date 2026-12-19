@@ -14,6 +14,8 @@
 - [Локальная очередь кадров UVC: producer и consumer](frame-queue.md).
 - [Primary VideoEnc: LiveView методы и start/stop](encoder-control.md).
 - [DSP interface: ARM receive и раздельные события state/bitstream](dsp-messages.md).
+- [DSP microcode: контейнер/loader и конкретный блокер формата/ISA](dsp-microcode.md).
+- [Публичные DSP-источники: проверенные ссылки и границы применимости](dsp-public-sources.md).
 - [USB submit: ветви и границы результата](usb-submit.md) и
   [переданная трасса](evidence/usb-submit-20261219.md).
 - [UVC class: условная регистрация](uvc-class.md) и
@@ -23,6 +25,11 @@
 - [Boot RTOS: условная цепочка](boot.md) и
   [статическое свидетельство](evidence/boot-startup-20261219.md).
 - [BLD: отдельный Ghidra import и boot-path; triage остальных payload](bootloader.md).
+- [BST: отдельный Ghidra import, RAM-copy и handoff](bootstrap.md).
+- [USB settings: меню, GUI index и отдельный selector writer](ui-settings.md).
+- [ROMFS: каталог 69 ресурсов и strings.bin](romfs.md).
+- [FW_UP: штатный lifecycle без разбора механизмов проверки пакета](updater.md)
+  и [отдельное Ghidra-свидетельство](evidence/updater-20261219.md).
 - [App_boot_Manager](app-boot-manager.md) и [evidence](evidence/app-boot-manager-20261219.md);
   [каталог библиотек](libraries.md) и [evidence](evidence/libraries-20261219.md).
 - [Карта системы](system-map.md) и её
@@ -41,6 +48,14 @@
   [сборка](../build.md).
 
 ## Правила свидетельств
+
+Полный анализ внутренних DSP uCode пока не завершён: известны контейнер и
+ARM loader, но не подтверждены DSP ISA/сегменты/entrypoints.
+[Конкретные недостающие сведения](dsp-microcode.md#что-препятствует-завершению-dsp-декомпиляции)
+отделены от остальных открытых статических вопросов. По решению владельца
+[проверены Google и публичные репозитории](dsp-public-sources.md):
+найдены сведения о платформе и loader-аналогах, но не DSP ISA/module.
+Этот результат не объявляется доказательством отсутствия документации.
 
 Указывать точный файл, SHA-256 и вариант образа, базу адреса и метод:
 статический анализ, модель с её подстановками, результат ПК или сообщение
