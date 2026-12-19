@@ -17,6 +17,8 @@
   [переданное свидетельство Ghidra MCP](evidence/rtos-map-initial.md).
 - [Boot RTOS: условная цепочка](boot.md) и
   [статическое свидетельство](evidence/boot-startup-20261219.md).
+- [App_boot_Manager](app-boot-manager.md) и [evidence](evidence/app-boot-manager-20261219.md);
+  [каталог библиотек](libraries.md) и [evidence](evidence/libraries-20261219.md).
 - [Карта системы](system-map.md) и её
   [офлайн-протокол](evidence/system-map-offline-20261219.md).
 - [Каталог опытов](../experiments.md), [аппаратура](../hardware.md),
