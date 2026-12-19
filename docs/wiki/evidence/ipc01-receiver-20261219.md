@@ -244,9 +244,9 @@ raw-инструкциями экспорта, не служат доказат�
 |---|---|
 | `P[0..0xf]` | netlink header, не RPMsg header; его length word используется для `N`, остальные байты не копируются как RPMsg header |
 | `P[0x10..0x5b]` | 76-byte RPC/service block передаётся в `X[0x10..0x5b]`, кроме записи kernel timer в service `+0x38` = `P/X+0x48`; исходный send buffer и skb/RPMsg buffer — разные объекты |
-| `P[0x5c..0xb3]` | 88-byte application copy сохраняется в `X[0x5c..0xb3]` на показанном normal path; RTOS proc sees those 88 bytes, если frame доставлен и выбран endpoint |
+| `P[0x5c..0xb3]` | 88-byte application copy сохраняется в `X[0x5c..0xb3]` на показанном условном normal path; RTOS proc sees those 88 bytes, если frame доставлен и выбран endpoint. В частности, proc2 reads words `+4,+0x10,+0x14,+0x18`; см. исправленные строки [ledger](netfifo-cross-system-contract-20261219.md#сопоставление-полей-каждая-исследованная-позиция) и primary `constructor-export.txt:1293–1343`. |
 | `X+0xc` | `0xa4`, сумма service header `0x4c` и application length `0x58`; RTOS вычитает `0x4c` |
-| Create words 0..6 и tail | значения и unknown reader/initialization как в [предыдущей таблице](ipc01-completion-20261219.md#сопоставление-позиций-и-граница-сериализации); byte-copy path теперь связан через обе стороны, но неизвестные значения не становятся известными |
+| Create words 0..6 и tail | raw application byte-copy path условно связан через Linux kernel/RPMsg и RTOS input; RTOS proc2 чтение `+4,+0x10,+0x14,+0x18` и дальнейшие ограниченные переносы/выборы подтверждены primary `constructor-export.txt:1293–1343` и перечислены в [исправленном ledger](netfifo-cross-system-contract-20261219.md#сопоставление-полей-каждая-исследованная-позиция). Предыдущие утверждения «reader отсутствует/не установлен» для этих четырёх позиций исторически superseded аудитом FAIL IPC-01 (2026-12-20). Значения/semantic names и ownership не выводятся из этих инструкций. |
 | reply H | RTOS success записывает 4-byte H; обратный RTOS `a03c86d8` передаёт `reply_len+0x4c`; Linux `rpmsg_rpc_recv` routes service packet, `aipc_nl_send` `4001ee70–4001eea4` копирует его в новый netlink payload, client `nl_recv_pkt` и bounded memcpy передают результат daemon. Все шаги условны на normal reply и matching ports |
 
 Kernel явно меняет timer в service header, поэтому утверждать полное
