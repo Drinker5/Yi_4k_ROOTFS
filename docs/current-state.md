@@ -72,6 +72,8 @@ CLEAR STALL при конкретной неизменной callback-конфи
 [DCF writer +0x08](wiki/evidence/storage-dcf-insert-20261219.md) условно
 сохраняет строгий unsigned-порядок уже корректной первичной цепочки;
 глобальный инвариант и runtime не установлены.
+[DCF delete +0x0c](wiki/evidence/storage-dcf-delete-20261219.md) — условный
+фильтрованный обход; инвариант child cursors и ownership остаются открыты.
 [очередь кадров](wiki/frame-queue.md) — VideoEnc writer → FIFO dispatcher
 → virtual FIFO callback → peek (`+14` адрес, `+18` размер) → отдельная
 пятисловная UVC queue (`+0c` размер) → sender. Это условная статическая
