@@ -71,9 +71,9 @@ CLEAR STALL при конкретной неизменной callback-конфи
 символьные payload и поглощение transport error. [Wi-Fi](wiki/network-live.md):
 task → restart command → RPC. [NetFifo](wiki/netfifo-rpc.md):
 RTOS create identifier; [Linux proxy](wiki/linux-live-ipc.md) в отдельном
-headless-проекте, с постоянными экспортами на F:. В проверенной области
-LiveServer прямой Create caller не найден; это ограниченный отрицательный
-результат, не отсутствие функции во всей прошивке.
+headless-проекте, с постоянными экспортами на F:. Прежний отрицательный
+поиск Create caller ограничен тогда распознанными диапазонами.
+Позже найден условный [media-info +0x10 → Create word 0](wiki/evidence/linux-live-media-consumer-20261219.md), без доказательства runtime.
 [BLD](wiki/bootloader.md) импортирован отдельно и имеет bounded boot map;
 пять хешей артефактов независимо сверены. Не закрыты полный sensor/ISP/DSP,
 producer/init ring, некоторые косвенные клиентские переходы, UI и другие
@@ -153,6 +153,35 @@ orccode упирается в cust5/cust8, orcme — cust1, orcmdxf — cust4.
 Для двух последних перед барьером декодируются по 32 addi, но vendor
 свойство r0=0 не доказано. Шесть headless-проходов exit 0;
 21 artifact hashes проверены координатором. Полный DSP-анализ открыт.
+
+Для exact `cust5` `0xf3e01009` [статический corpus](wiki/evidence/dsp-cust5-f3e01009-20261219.md)
+дал шесть совпадений; по переданному результату `yi-verifier` подтвердил
+их число и хеш источника. Две гипотезы эффектов не различены, семантика
+не восстановлена, прежний exact-corpus метод исчерпан; продолжение только
+офлайн другим методом. Это не runtime-свидетельство.
+
+Уточнение [контроля `l.jr`](wiki/evidence/dsp-jr-delay-control-20261219.md):
+ранее `UNDECODED` слово `0x44004800` распознаётся generic decoder с nop,
+но не с наблюдавшимся следующим branch. Точная причина `null` и vendor
+delay-slot поведение неизвестны; это не подтверждает семантику `cust5`.
+
+[Сравнение delay/no-delay](wiki/evidence/dsp-delay-models-20261219.md):
+на 21 слове без byte mismatch получены 13/8 против 21/0 decoded/NULL.
+No-delay — неполная инструментальная модель, не доказанный vendor ND;
+семантика `cust5` и полный DSP-анализ остаются открыты.
+
+[CPUCFGR-аудит](wiki/evidence/dsp-cpucfgr-feature-audit-20261219.md)
+не дал различающего свидетельства для выбора delay-модели: один raw
+кандидат чтения совместим по immediate, но не идентифицирован как
+CPUCFGR или код. Последующая ограниченная проверка reaching definitions
+не устранила пробел: неизвестны `r3`, entry и `r0`. ND-цепочка не
+исключена; ветка закрыта как неразличающая, семантика `cust5` не закрыта.
+
+Открыта задача владельца: офлайн восстановить и документировать семантику
+конкретных vendor-кодировок DSP `cust1/4/5/8`; generic-метки не являются
+vendor-семантикой. Критерии свидетельств, ограничения и остановки —
+[в плане](webcam-next.md#открытая-задача-семантика-специальных-команд-dsp);
+существующая [карта](wiki/dsp-or1k-hypothesis.md) не подтверждает их эффекты.
 
 В первой публикации созданы восемь файлов wiki: [индекс](wiki/README.md),
 [покрытие](wiki/coverage.md), [видеотракт](wiki/video-path.md),
