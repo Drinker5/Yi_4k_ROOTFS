@@ -66,6 +66,9 @@ CLEAR STALL при конкретной неизменной callback-конфи
 глобальная сортировка и runtime не доказаны.
 [Slot +0x28](wiki/evidence/storage-dcf-callback28-20261219.md) того же
 условного backend ищет равный key; возвращаемое слово не доказанный счётчик.
+[Slot +0x30](wiki/evidence/storage-dcf-callback30-20261219.md) условно
+ищет child по threshold и обновляет cursors при находке; ноль ограничен
+выбранным обходом, сортировка и runtime не доказаны.
 [очередь кадров](wiki/frame-queue.md) — VideoEnc writer → FIFO dispatcher
 → virtual FIFO callback → peek (`+14` адрес, `+18` размер) → отдельная
 пятисловная UVC queue (`+0c` размер) → sender. Это условная статическая
