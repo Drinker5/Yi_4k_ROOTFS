@@ -122,3 +122,16 @@ analyzeHeadless.bat <project-dir> BLD -import <_part_bld.a9s>
 Второй проход: `-process _part_bld.a9s -noanalysis`,
 `BldBootExtra.java`. Реальные пути и результаты — `paths.txt`.
 Это bounded boot map, не полный разбор BLD, BST, updater или ROMFS.
+
+## Условия и операнды: BLD-01 остаётся PARTIAL
+
+[Накопленный ledger](evidence/bld-conditions-ledger-20261219.md):
+309 INS и 7 DATA без raw mismatch, 75 строк branch/call; дополнительный
+локальный проход описал 30 предицированных non-branch инструкций, но
+179 из 196 позиций call operands остались unknown на границах скрипта.
+Это ограничение метода, не невозможность дальнейшего статического разбора.
+Непрозрачная граница проверки сохраняется; runtime RAM и handoff неизвестны.
+Критерий BLD-01 не закрыт, процент плана не повышается.
+Последующий [def-use одного вызова](evidence/bld-conditions-ledger-20261219.md#уточнение-def-use-вызова-0x10006860)
+снял локальный `movt`-барьер для `r0`; его return может использовать
+следующий вызов. Остальные операнды и runtime по-прежнему не закрыты.
