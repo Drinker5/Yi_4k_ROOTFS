@@ -5,6 +5,14 @@ Z16V13L · psolyca v1.10.52. Цель — штатный Webcam UVC (тольк�
 
 ## Сейчас
 
+**Организация работы обновлена:** [единый регламент](analysis-workflow.md)
+и [проектные инструкции](../AGENTS.md) заменяют микросрезы полными пакетами
+ID плана. Активны 13 профилей вместо 20; модели не менялись, новых агентов
+нет. Независимые пакеты выполняются параллельно (до четырёх), промежуточные
+ревью и публикации не запускаются автоматически. После 18 аналитических
+строк — один общий проход VER-01/DOC-01. Это не меняет статусы задач
+и не снимает аппаратный STOP.
+
 **Текущий этап — систематический офлайн-анализ прошивки и wiki.** Владелец
 снял прежний STOP исследований в части офлайн-анализа и документации;
 аппаратный STOP сохраняется, установка `2750d` не планируется. Уже начата
@@ -14,7 +22,44 @@ Z16V13L · psolyca v1.10.52. Цель — штатный Webcam UVC (тольк�
 послать `0xd8200001` при условном вызове через RPC 14. Мост от команды
 `0x49` через косвенные поля encoder к RPC 14 и start contract остаются
 открыты. Активная цель владельца — завершить статический анализ в Ghidra,
-не ограничиваясь USB. [Userspace](wiki/linux-userspace.md) теперь имеет
+не ограничиваясь USB.
+[Срез composite callback](wiki/evidence/rtos-composite-callback-20261219.md)
+условно связывает поле `+0x84` с `a021cc7c` и отправкой `0x10010001`;
+это не прямой callback NetFifo/RPC 14, косвенная связь не исключена.
+[Маршрут `0x10010001`](wiki/evidence/rtos-event-10010001-route-20261219.md)
+условно проходит через очередь до application callback `+0x28`; runtime
+target неизвестен и связь с RPC 14 не доказана.
+[Регистрация application](wiki/evidence/rtos-app-dispatch-registration-20261219.md)
+условно задаёт target `a01002d0` при начальном `I=0` и сохранности таблицы;
+runtime выбор и доставка остаются неизвестными.
+[Два условных callback-пути](wiki/evidence/rtos-event-10010001-apps-20261219.md):
+`I=0` возвращает `0xffffffff` без пересылки; при `I=1` событие может
+передаваться как команда 5, не непосредственно `0x49`. Выбор `I=1`,
+сохранность целевого поля и косвенная связь с RPC 14 не установлены.
+[Выбранная ветвь команды `0x49`](wiki/evidence/rtos-command49-selected-field-20261219.md)
+при достаточных условиях достигает composite `O+0x84`; прямой target
+отличается от callback RPC 14, но дальнейшая косвенная связь не исключена.
+[Источник RPC 14](wiki/evidence/rtos-rpc14-source-callback-20261219.md)
+уточняет условный Linux `ReportStatus(1)` и регистрацию RTOS callback;
+связь encoder/start с предшествующей Linux-операцией не установлена.
+[Linux guard ReportStatus](wiki/evidence/linux-reportstatus-create-guard-20261219.md)
+уточняет условный GetDefaultCFG/Create перед вызовом и установку флага
+после него без проверки результата; связь с `0x49` остаётся открытой.
+[Авторский синтез RTOS-02](wiki/evidence/rtos02-author-synthesis-20261219.md):
+не установлено и не исключено происхождение trigger и track metadata Linux
+Create от encoder/start по `0x49`. Различие прямых callbacks не исключает
+асинхронный мост.
+RTOS-02 остаётся PARTIAL, доставка события не наблюдалась.
+[Локальная RTOS-очередь события](wiki/evidence/rtos-local-event-ownership-20261219.md)
+уточняет копирование 16 байт, но ошибочно выбранная для MEM-01 очередь не
+является доказанным общим RTOS/Linux буфером;
+filter, последующие readers и lifetime storage не закрыты.
+Последующее [межсистемное payload evidence](wiki/evidence/shared-payload-ownership-20261219.md)
+переводит MEM-01 в PARTIAL: условное отображение и Linux reader уточнены,
+но остаются (1) allocator/ring, принадлежность type-0 mapping и физическая
+трансляция и (2) identity FIFO handle и удержание producer до Remove.
+Прежний локальный выбор сам по себе межсистемный буфер не доказал.
+[Userspace](wiki/linux-userspace.md) теперь имеет
 сохранённый manifest 245 ELF: 245 уникальных путей, missing/extra 0,
 расхождений полей 0 по повторной сверке Build. Это инвентаризация,
 не полный разбор поведения.
@@ -27,9 +72,54 @@ Z16V13L · psolyca v1.10.52. Цель — штатный Webcam UVC (тольк�
 фиксированного [плана](firmware-analysis-plan.md) — 7/20 = 35%.
 После аудитов [INV-01](wiki/evidence/firmware-inv01-audit-20261219.md) и
 [RTOS-01](wiki/evidence/rtos-boot-guard-ledger-20261219.md#переданный-независимый-аудит-критерия-rtos-01)
-текущий прогресс — **9/20 = 45%**, 6 PARTIAL и 5 OPEN. Это не процент всей прошивки; общий
+подтверждённый счёт — **9/20 = 45%** с ограничениями baseline-аудита.
+По авторским результатам [LNX-01](wiki/evidence/linux-inventory-provenance-20261219.md),
+[LNX-02](wiki/evidence/linux-rpc-contract-ledger-20261219.md) и
+[RTOS-03](wiki/evidence/video-frame-contract-ledger-20261219.md) и
+[FWU-01](wiki/evidence/updater-lifecycle-ledger-20261219.md)
+вместе с последующим [IPC-01 receiver/kernel ledger](wiki/evidence/ipc01-receiver-20261219.md)
+выполнено **14/20 = 70%**: пять задач `COMPLETE_PENDING`, 3 PARTIAL,
+3 OPEN; 70% не являются итогово подтверждёнными. FWU-01 ограничен выбранным
+channel 0 и непрозрачной границей; `a013efa4` не продолжение sink, который
+имеет возвраты в сохранённом CFG. RTOS-03 ограничен
+условным трактом; DSP producer, успешность Peek и runtime остаются за
+границей доказанного. Уточнён [аргумент USB submit](wiki/evidence/usb-submit-20261219.md#caller-и-аргументы):
+`0x64` вместо ранее указанного `0x100`, единицы неизвестны; прежний
+RTOS-04 DONE автоматически не отменяется. Linux RPC ledger не
+доказывает runtime, доставку, полную инициализацию 88-байтного буфера или
+межсистемный ownership; IPC-01 остаётся отдельной задачей.
+Новый [RTOS ledger default configuration](wiki/evidence/netfifo-defaultcfg-layout-20261219.md)
+уточняет соответствующие записи proc 1 и чтения proc 2; Thumb export задаёт
+условное обнуление временного T, но не всего O. Доставка и ownership не
+установлены. [Новый срез libambaipc](wiki/evidence/ambaipc-payload-copy-20261219.md)
+описывает условное копирование 88 байт до границы libc `send`/`recv`;
+доставку и межсистемный ownership он сам не доказывает. На этом прежнем
+срезе IPC-01 был PARTIAL; последующий receiver/kernel ledger выше
+перевёл выбранную нормальную пару в COMPLETE_PENDING.
+[Срез FIFO-конструктора](wiki/evidence/netfifo-constructor-retention-20261219.md)
+уточняет callback `C+0x0c`, найденную ссылку и объект H в ответе; передача
+владения, время жизни и release-протокол остаются открыты.
+[Срез Delete](wiki/evidence/netfifo-delete-lifecycle-20261219.md) описывает
+условную очистку полей живого H и записи таблицы; нижний release,
+callback quiescence, reuse и владение base остаются открыты.
+По прежнему решению координатора IPC-01 был `PARTIAL`: авторский контрпример
+гипотетического callback-адреса не доказывает несовместимость реальной
+пары. Тогдашний остаток — межсторонняя сериализация и ownership выбранных
+позиций — сопоставлен в новом receiver/kernel ledger. Runtime и lifecycle
+всех ресурсов не заявляются.
+Это не процент всей прошивки; общий
 процент не определён. Все внешние артефакты и ссылки аудитором не проверены;
-VER-01 и DOC-01 остаются OPEN. [Правило](wiki/coverage.md#процент-выполнения).
+VER-01 и DOC-01 остаются OPEN. По решению владельца — одна итоговая проверка
+после 18 аналитических строк, затем VER-01/DOC-01 одним проходом,
+без кругового ожидания предварительных 20/20.
+[Правило](wiki/coverage.md#процент-выполнения).
+
+Последующее [MEM-01 cache/PTE evidence](wiki/evidence/mem01-cachemap-20261219.md)
+и [outer-cache continuation](wiki/evidence/mem01-outer-cache-20261219.md)
+установили Linux mapping fields, RTOS maintenance, callback writers и
+controller init. Исходные no-op callbacks не описывают post-init wrappers.
+Completion controller условен на документированную семантику и применимость;
+DSP retention/reuse остаётся недоказанным. MEM-01 PARTIAL.
 
 Новый офлайн-разбор [USB submit](wiki/usb-submit.md) и
 [переданное свидетельство](wiki/evidence/usb-submit-20261219.md):
@@ -126,8 +216,13 @@ headless-проекте, с постоянными экспортами на F:.
 имеет условный контракт выбранной пары `(1,1)`; runtime RAM неизвестна.
 [Аудит выбранных условий BLD](wiki/evidence/bld-selected-conditions-audit-20261219.md)
 дополнен [условными bounds clear-loop](wiki/evidence/bld-startup-clear-20261219.md);
-альтернатива `0x10006b54` и контекст `0x10002120` остаются открыты;
+альтернатива `0x10006b54` остаётся открытой; для `0x10002120` сохранена
+[непрозрачная граница](wiki/evidence/bld-10002120-boundary-20261219.md),
+назначение не установлено;
 BLD-01 остаётся PARTIAL, без изменения процента плана.
+[Итог BLD](wiki/evidence/bld-selected-synthesis-20261219.md): связь opaque
+границы с primary handoff не установлена; ветка остановлена без повтора
+микросрезов. Это авторский результат, не финальная проверка.
 Пять прежних хешей артефактов независимо сверены. Не закрыты
 полный sensor/ISP/DSP, producer/init ring, некоторые косвенные переходы, UI и другие
 разделы. Статические пробелы отделены от неизвестных аппаратных исходов

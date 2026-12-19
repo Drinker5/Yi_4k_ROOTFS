@@ -32,9 +32,41 @@
 
 После отдельного [аудита INV-01](evidence/firmware-inv01-audit-20261219.md)
 и [аудита RTOS-01](evidence/rtos-boot-guard-ledger-20261219.md#переданный-независимый-аудит-критерия-rtos-01)
-текущий прогресс того же плана — **9 DONE / 20 = 45%**, 6 PARTIAL и
-5 OPEN. Исторический baseline 7/20 не изменён. Sensor slot не добавляет
-отдельную задачу и не изменяет знаменатель.
+подтверждённый счёт того же плана — **9 DONE / 20 = 45%**. Он включает
+исторические baseline-DONE с указанными ограничениями их аудита, не новую
+независимую проверку всех артефактов.
+
+По авторским результатам [LNX-01](evidence/linux-inventory-provenance-20261219.md),
+[LNX-02](evidence/linux-rpc-contract-ledger-20261219.md) и
+[RTOS-03](evidence/video-frame-contract-ledger-20261219.md) и
+[FWU-01](evidence/updater-lifecycle-ledger-20261219.md)
+и последующему [IPC-01 receiver/kernel ledger](evidence/ipc01-receiver-20261219.md)
+**авторски выполнено 14/20 = 70%**, включая пять `COMPLETE_PENDING`;
+остаются 3 PARTIAL и 3 OPEN. Эти задачи ожидают единственной итоговой проверки,
+70% не независимо подтверждены. Исторический baseline 7/20 не изменён;
+sensor slot не добавляет отдельную задачу.
+
+[Локальный разбор очереди](evidence/rtos-local-event-ownership-20261219.md)
+сохраняет полезное свидетельство копирования 16 байт, но выбор этой очереди
+для межсистемного MEM-01 был ошибочным: общий RTOS/Linux буфер не показан.
+Этот локальный результат сам по себе не закрывает MEM-01; runtime и полный
+локальный lifetime не установлены. Последующее
+[payload evidence](evidence/shared-payload-ownership-20261219.md) переводит
+MEM-01 в PARTIAL: остались привязка producer allocator/ring к type-0 mapping
+и физической трансляции, а также identity FIFO handle и retention payload
+до Remove. Очищение descriptor не доказывает освобождение payload.
+
+Прежний IPC-01 был **PARTIAL** по решению координатора, несмотря на авторский
+`COMPLETE_PENDING` в [межсистемном evidence](evidence/netfifo-cross-system-contract-20261219.md):
+гипотетическая трактовка callback не является контрпримером несовместимости
+реальной пары. Измерены отдельные поля и условный normal Create → Delete;
+остаток критерия — межсторонняя сериализация и ownership исследованных
+позиций, а не runtime или lifecycle всех ресурсов.
+
+Последующий [receiver/kernel ledger](evidence/ipc01-receiver-20261219.md)
+закрыл межсторонний byte-copy path на точных Linux/RTOS образах и сопоставил
+исследованные ownership-позиции. IPC-01 теперь COMPLETE_PENDING для
+выбранной нормальной пары; не заявляются runtime, все holders и полная reclamation.
 
 Достоверный **общий процент всей прошивки не определён**: полный инвентарь
 и единые критерии для него пока не зафиксированы. Текущие 10 строк матрицы
@@ -49,8 +81,8 @@
 | Подсистема | Сохранённое свидетельство | Незавершённый статический контракт |
 |---|---|---|
 | Хранение / DCF | [Helper и CFS/DCF init](storage-dcf.md), [next-ID wait/lookup](evidence/storage-dcf-search-20261219.md), условные slots [+0x20](evidence/storage-dcf-callback20-20261219.md), [+0x28](evidence/storage-dcf-callback28-20261219.md), [+0x30](evidence/storage-dcf-callback30-20261219.md), [writer +0x08](evidence/storage-dcf-insert-20261219.md), [delete +0x0c](evidence/storage-dcf-delete-20261219.md) и [child cursor helper](evidence/storage-dcf-child-cursors-20261219.md). | Глобальная сортировка и целостность, cursor lifecycle и child ownership, другие writers/deletion, lifecycle и протокол каталога/носителя. |
-| Кадры / encoder | [VideoEnc → FIFO → UVC queue](frame-queue.md); [worker → DSP API](encoder-control.md); [ARM DSP-message dispatch](dsp-messages.md), event 9 отдельно от 4/5, queue copy 8/64 байта; ключевые фрагменты независимо сверены. | Внешний writer ring и фактические данные; связь конкретного NetFifo клиента с identifier; другие encoder modes. |
+| Кадры / encoder | [VideoEnc → FIFO → UVC queue](frame-queue.md); [worker → DSP API](encoder-control.md); условная [цепь composite callback](evidence/rtos-composite-callback-20261219.md), [очередь события](evidence/rtos-event-10010001-route-20261219.md), [регистрация application](evidence/rtos-app-dispatch-registration-20261219.md), [два callback-пути](evidence/rtos-event-10010001-apps-20261219.md), [команда 0x49](evidence/rtos-command49-selected-field-20261219.md), [источник RPC 14](evidence/rtos-rpc14-source-callback-20261219.md) и [Linux guard](evidence/linux-reportstatus-create-guard-20261219.md); [ARM DSP-message dispatch](dsp-messages.md); ключевые прежние фрагменты независимо сверены. | Связь encoder/start с Linux Create inputs/trigger, runtime выбор и сохранность target, дальнейшие эффекты команды 5 и доставка; внешний writer ring и другие encoder modes. RTOS-02 PARTIAL. |
 | Sensor / ISP / DSP | [IMX377 configure](sensor-isp.md), CSV 56 mode и условный [sensor slot +0x18](evidence/sensor-slot18-20261219.md); [DSP-каталог и ARM loader](dsp-microcode.md), [OR1K subset](dsp-or1k-hypothesis.md). | Runtime slot, эффекты нижних wrapper и другие sensor callbacks; vendor cust1/4/5/8, полная ISA/ABI, DSP memory map и control-flow. |
-| Сеть / Wi-Fi / Live | [Wi-Fi → RPC](network-live.md); [RTOS NetFifo](netfifo-rpc.md), [Linux proxy Create](linux-live-ipc.md), условный [media-info +0x10 → Create word 0](evidence/linux-live-media-consumer-20261219.md) и [virtual-edge slot +0x74](evidence/linux-live-vcall-slot74-20261219.md). | Runtime identity/session/lifetime и virtual invocation, transport и delivery, полный Live stream и остальные поля. |
+| Сеть / Wi-Fi / Live | [Wi-Fi → RPC](network-live.md); [RTOS NetFifo](netfifo-rpc.md), [Linux proxy Create](linux-live-ipc.md), [receiver/kernel ledger](evidence/ipc01-receiver-20261219.md), условные [media-info +0x10 → Create word 0](evidence/linux-live-media-consumer-20261219.md) и [virtual-edge slot +0x74](evidence/linux-live-vcall-slot74-20261219.md). | IPC-01 COMPLETE_PENDING для выбранной нормальной пары. Runtime identity/session/lifetime, delivery, неизвестные значения O, нижний release и остальные Live stream пути не заявляются. |
 | UI / события | [Touch → Advanced/USB → setter и каталог 46 именованных records](ui-settings.md), отдельная команда selector 3; индексы/state различены. | Текущая видимость, остальные UI handlers и runtime nodes; этот menu path не включает UVC. |
-| Прочие разделы | [BST slice 302 instructions](bootstrap.md), [BLD boot-path](bootloader.md), [FW_UP lifecycle](updater.md), [ROMFS 69 resources](romfs.md) с reader/strings. Артефакты и CSV сверены. | Внешние RAM/аппаратные входы BST/BLD, другие updater пути, остальные ресурсы/fallback и DSP ISA; проверки пакета остаются opaque. |
+| Прочие разделы | [BST slice 302 instructions](bootstrap.md), [BLD boot-path](bootloader.md), [FW_UP lifecycle](updater.md) и его [авторский ledger](evidence/updater-lifecycle-ledger-20261219.md), [ROMFS 69 resources](romfs.md) с reader/strings. Артефакты и CSV сверены в ранее указанных границах. | Внешние RAM/аппаратные входы BST/BLD, другие updater пути, остальные ресурсы/fallback и DSP ISA; граница проверки пакета остаётся opaque. |

@@ -44,3 +44,9 @@ virtual-edge](evidence/linux-live-vcall-slot74-20261219.md) нашёл callsite
 Координатор передал независимую выбранную проверку PASS для исходного
 57-файлового комплекта, Linux dispatcher и RTOS procedure-index; она не
 подтверждает полную wire-совместимость, доставку или runtime-поведение.
+
+[Авторский ledger LNX-02](evidence/linux-rpc-contract-ledger-20261219.md)
+сводит байты, guards, layout и результаты выбранных Linux-рёбер Create до
+daemon AmbaIPC; автор считает критерий выполненным, итоговая проверка
+ожидается. Доставка RPC, полная инициализация 88-байтного буфера и
+межсистемный ownership не доказаны; IPC-01 рассматривается отдельно.

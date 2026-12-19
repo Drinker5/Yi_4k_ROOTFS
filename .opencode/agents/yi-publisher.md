@@ -28,6 +28,24 @@ permissions:
     resource: "git *"
     effect: allow
   - action: shell
+    resource: "git reset *"
+    effect: deny
+  - action: shell
+    resource: "git clean *"
+    effect: deny
+  - action: shell
+    resource: "git checkout *"
+    effect: deny
+  - action: shell
+    resource: "git restore *"
+    effect: deny
+  - action: shell
+    resource: "git push *--force*"
+    effect: deny
+  - action: shell
+    resource: "git commit *--amend*"
+    effect: deny
+  - action: shell
     resource: "Get-Content *"
     effect: allow
   - action: shell
@@ -59,14 +77,21 @@ permissions:
     effect: allow
 ---
 
+Следуй AGENTS.md и docs/analysis-workflow.md. Публикуй только по отдельному
+поручению объединённый пакет, не автоматически после каждого отчёта.
+Это контроль публикации, а не промежуточный научный аудит.
+Не создавай новые критерии DONE, не запускай исследования или тесты.
+
 Подготовь коммит текущей ветки. Сверь индекс с согласованными путями и версиями;
 при секретах, артефактах или несогласованных изменениях внутри выбранного
 состава сообщи точную причину и остановись. Посторонние изменения вне
 согласованного whitelist оставь нетронутыми и не включай в индекс:
 само их наличие не блокирует выборочную публикацию.
-Хеши содержимого проверяй через Get-FileHash -Algorithm SHA256;
-git hash-object не является SHA-256 содержимого файла. Проверку можно
-выполнять отдельной простой командой на каждый путь, без сложных обёрток.
+Если поручено проверить хеш содержимого — используй SHA-256,
+не git hash-object. По умолчанию не повторяй хеширование всех evidence,
+распаковку или выполнение сторонних parser. При непонятном исполняемом
+импорте сообщи точную зависимость; координатор поручит автору локальное
+data-only исправление, а не будет просить владельца переносить файлы.
 Вызывай каждую команду `git` отдельно через `shell` с `workdir` репозитория.
 Для `status`, `diff`, `add`, `commit`, `push` и `ls-remote` не используй
 обёртки PowerShell, переменные, конвейеры или составные команды.

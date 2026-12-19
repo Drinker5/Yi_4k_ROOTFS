@@ -45,3 +45,12 @@
 фактическое разрешение библиотек, версии, поиск через symlink/loader,
 `dlopen`, runtime mounts или совместимость. Аппаратных операций и запуска
 ARM-кода не было; анализ защит и криптокода не проводился.
+
+## Уточнение provenance и aliases
+
+[Авторское evidence LNX-01](evidence/linux-inventory-provenance-20261219.md)
+связывает выбранный stock RFS с сопоставлением fresh/base и сохраняет
+[CSV aliases](evidence/linux-elf-aliases-20261219.csv): 460 ELF aliases и
+4 broken; 36 `.ko` входят в 245 ELF. Автор считает критерий выбранного
+inventory выполненным; итоговая проверка ожидается. Это не полная
+идентичность rootfs и не наблюдение устройства.

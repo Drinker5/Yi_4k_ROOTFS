@@ -13,6 +13,13 @@ ARM LE v7, mapped `a0100000–a0824f67`, metadata image base `0`.
 
 ## Условная статическая цепочка
 
+[Авторский whole-edge ledger RTOS-03](evidence/video-frame-contract-ledger-20261219.md)
+сводит producer/consumer, поля, guards и первичные байты заявленных рёбер.
+Авторский статус `COMPLETE_PENDING`; внешний DSP producer, успех Peek и
+runtime остаются предпосылками или вне среза. Последующий ledger также
+уточнил [третий аргумент USB submit](evidence/usb-submit-20261219.md#caller-и-аргументы)
+на `0x64` вместо ранее указанного `0x100`; единицы неизвестны.
+
 1. `a0233608 → a02337bc → a03bc534` создаёт очередь `a142fa30`
    с элементом `0x14` байт и 128 элементами. Wrapper `a03bc548`
    переводит размер в слова через `lsr #2`.
