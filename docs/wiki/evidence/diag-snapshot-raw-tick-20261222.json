@@ -1,0 +1,12 @@
+{
+  "status": "PARTIAL",
+  "source": "exact marked 2751r _part_lrtos.a9s",
+  "established_sha256": "dc612a31cc4bd4fd51e729ec9d48534189907ac52414a3e442726dc344a5ac6f",
+  "mapping": "runtime VA = 0xa0100000 + file offset; metadata imageBase 0",
+  "scheduler_getter": {"isa": "A32", "entry": "0xa03bc6a0", "offset": "0x2bc6a0", "word": "0xa1796810", "result": "r0", "clobber": ["r3"], "bits": 32},
+  "scheduler_producer": {"entry": "0xa03c2d64", "increment": "0xa03c2d98..0xa03c2da4", "condition": "core-id low two bits zero", "modulus": "2^32"},
+  "initializer": {"entry": "0xa03c2c4c", "store": "0xa03c2c9c", "value": 0},
+  "other_getter": {"entry": "0xa048e63c", "word": "0xa1a3a528", "producer": "ISR 0xa0495c30", "not_identical_to_scheduler_word": true},
+  "blocker": "Completeness of indirect writers and non-reinitialization in one boot, plus Shell memory accessibility and visibility, not established.",
+  "primary": "F:\\TEMP\\opencode\\yi-preserved-20261219\\diag-snapshot-raw-tick-20261222\\"
+}

@@ -1,0 +1,18 @@
+{
+  "status": "PARTIAL",
+  "source_kind": "marked 2751r extracted RTOS, not stock",
+  "container_sha256_reused": "072c2bb0f40a369f5e1ae43cc20b29ab992f1026cc554251766db37df29a4ccc",
+  "mapping": "A32 runtime VA = 0xa0100000 + file offset; metadata imageBase 0 is not runtime base",
+  "artifact": "F:\\TEMP\\opencode\\yi-preserved-20261219\\diag-webcam-stock-trigger-20261221\\raw-callers.log",
+  "method_scope": "old A32 objdump direct B/BL candidates with displayed words compared against exact 2751r; indirect, Thumb, and changed-source new callers not exhaustively searched",
+  "dispatcher_direct_call_sites": ["0xa029d46c", "0xa029d548"],
+  "dispatcher_tail_wrapper": "0xa029de98",
+  "wrapper_candidate_call_sites": ["0xa019e160", "0xa01ac5fc", "0xa01ac630", "0xa01ac65c", "0xa01ac6a8", "0xa01ac6dc"],
+  "flag2_direct_candidate_call_site": "0xa01a0c94",
+  "open_edges": [
+    "local user input source to Shell and availability in Webcam",
+    "indirect and Thumb callers or flag2 writers",
+    "one completed Windows attempt to exactly one command invocation",
+    "SD availability in Webcam and completed I/O before poweroff"
+  ]
+}

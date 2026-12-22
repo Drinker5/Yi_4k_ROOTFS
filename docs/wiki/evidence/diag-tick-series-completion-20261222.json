@@ -1,0 +1,15 @@
+{
+  "status": "PARTIAL",
+  "source": "marked 2751r",
+  "source_sha256_previously_established": "dc612a31cc4bd4fd51e729ec9d48534189907ac52414a3e442726dc344a5ac6f",
+  "runtime_mapping": "VA = 0xa0100000 + file offset",
+  "ghidra_metadata_image_base": "0x00000000",
+  "candidate": "isolated raw-tick Thumb 520/520; not installed",
+  "shell_status_address": "0xa14466a8",
+  "close_path": ["0xa032e0d0", "0xa033a1e0", "0xa034f6a0"],
+  "false_success": "state observed by LDREX equals zero: return 0 without write; runtime reachability not established",
+  "write_full_and_close_zero": "necessary for zero on normal claimed open/write/close path, not physical durability",
+  "observable_ack": "not established",
+  "missing_edge": "safe observable producer after checked full write and checked close for this handle; lower flush/media completion separately required for durability",
+  "primary_artifacts": "F:\\TEMP\\opencode\\yi-preserved-20261219\\diag-tick-series-completion-20261222"
+}

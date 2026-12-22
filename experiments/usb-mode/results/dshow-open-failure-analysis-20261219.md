@@ -62,3 +62,15 @@ Files/Wi-Fi Live.
 исполненным сторонним бинарником 9.0.2 не доказано; вывод о внутренней ветви
 условен относительно соответствия этой реализации. Сохранённое сообщение об
 ошибке подтверждено независимо содержимым output.
+
+## Сохранение хост-отчёта
+
+`probe_dshow.py --host-report NEW_DIRECTORY` сохраняет `stdout.bin`,
+`stderr.bin` и `report.json` при отдельно разрешённом live-запуске.
+Потоки сохраняются побайтно, включая частичный вывод при timeout. В отчёте
+есть SHA-256, размеры, framehash-счётчики и уникальный ID запуска на хосте.
+HRESULT Run/GetState, graph state и ID сессии устройства остаются `null`.
+Без этого флага формат сводки не изменился.
+
+Офлайн: `python -B -m unittest -v test_probe_dshow_host_report test_parse_dshow_result`
+из `experiments/usb-mode`: **8 PASS**. FFmpeg и камера не запускались.

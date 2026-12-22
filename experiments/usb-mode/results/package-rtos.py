@@ -16,6 +16,13 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def check_shared_read_mode(raw):
+    # Z16 1.10.52: the last character of Build doubles as fopen("r")
+    # for firmware.bin and autoexec.ash. Check the actual staged payload.
+    if raw[0x441AE0:0x441AE2] != b"r\0":
+        raise ValueError("unsafe RTOS: shared firmware.bin read mode at 0xa0541ae0")
+
+
 def checked_input(path, expected, size=None):
     data = path.read_bytes()
     if len(expected) != 64 or digest(data) != expected.lower():
@@ -50,6 +57,7 @@ def main():
     rtos = next(part for part in before if part["index"] == 4)
     if len(raw) != rtos["payload_size"]:
         raise ValueError("RTOS size differs from parent RTOS payload")
+    check_shared_read_mode(raw)
     out.mkdir(parents=False, exist_ok=False)
     parts = out / "parts"
     verify = out / "verify"

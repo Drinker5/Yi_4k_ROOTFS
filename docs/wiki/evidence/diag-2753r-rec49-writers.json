@@ -1,0 +1,19 @@
+{
+  "status": "PARTIAL",
+  "source_sha256_supplied_not_rehashed": "7cf1b064ca1c9fbd5e69d36b60b635bc2fe3d2b453fe7bcc132de71819c16acb",
+  "mapping": "VA=0xa0100000+file_offset",
+  "method": "linear A32 raw objdump; MOVW low halves and literal text candidate windows, manually filtered",
+  "writers": [
+    {"address": "a03d2ea0", "target": "a03d4fe4", "value": "ffffffff"},
+    {"address": "a03d4d44", "target": "a03d4fe4", "value": "nonzero incoming r0"},
+    {"address": "a03d49f4", "target": "a03d4fc8", "value": "G[0]+1, except wrap to zero"},
+    {"address": "a03d4a58", "target": "a03d4fc8", "value": "0 if saved token nonzero and equals G+8 and r0=0"},
+    {"address": "a0127508", "target": "a0fb334c", "value": "ff"},
+    {"address": "a0127564", "target": "a0fb334c", "value": "ff"},
+    {"address": "a0128df0", "target": "a0fb334c", "value": "ff"},
+    {"address": "a0129f80", "target": "a0fb334c", "value": "ff"},
+    {"address": "a011df9c", "target": "a0fb334c", "value": "00"},
+    {"address": "a01299d4", "target": "a0fb334c", "value": "00"}
+  ],
+  "missing": "startup initialization and reset of G+24; byte writers for other values; reachability and ordering of setters for the observed REC49 attempt; indirect and Thumb aliases"
+}
