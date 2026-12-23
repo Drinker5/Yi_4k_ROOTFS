@@ -16,7 +16,7 @@
 | 2754r | 2753r | [`V`](../../experiments/usb-mode/results/diag-rec49-outcome-2754r-trial.md): `LiveViewStop` вернул −1 до `localbusy`. |
 | 2755r v1 | 2754r | [Исключена](../wiki/evidence/rec49-cold-2755r.md): пропущены шесть пар полей. Не устанавливалась. |
 | 2755r v2 | 2754r | [Установлена](../../experiments/usb-mode/results/rec49-cold-2755r-v2-trial.md). `W`: проверка прошла, возврат start не записан, зависание. |
-| 2756r | [план](../roadmap/video-diagnosis.md) | Готового контейнера нет. |
+| 2756r | 2755r v2 | [Офлайн-кандидат](../../experiments/usb-mode/results/rec49-phase-2756r-offline.md), журнал X. Не установлен, допуска нет. |
 
 ## SHA-256 контейнеров
 
@@ -31,6 +31,7 @@
 2754r     e9b546c2c2297bcbf25673da5bac81022a5137fc8f5317981c9c4c51bd8008da
 2755r v1  2ff42196150dec4056e51b6bea7c63c88836bfdddba8591e85d8d2ccc09d959b
 2755r v2  caccdb80ddfeb33238c30a547f07dcc914a8b7e197fa52b4aa391c41ce4f2b0a
+2756r     e542e6bcfe9c39c5115162e2d399b6a99c03c2a958b4c0ca75df131fe0ab24d8
 ```
 
 Для других производных 2749r см. [варианты размещения](../diagnostics/legacy-layouts.md).

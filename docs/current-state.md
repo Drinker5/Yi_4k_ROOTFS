@@ -24,7 +24,9 @@ Webcam на `2755r v2` завершены, оба допуска исчерпа�
 
 ## Дальше
 
-[План 2756r](roadmap/video-diagnosis.md): начать с ожиданий в `ConfigVinMain`.
+[2756r](../experiments/usb-mode/results/rec49-phase-2756r-offline.md) собран
+и распакован офлайн, не установлен и не допущен. [Дальше](roadmap/video-diagnosis.md):
+проверить потребителей частично созданных объектов вне защиты REC49.
 Цель — [нативное UVC-видео по USB](usb-webcam.md) с сохранением Files и Wi-Fi Live.
 [Карта тракта](wiki/video/README.md) · [история сборок](firmware/versions.md) ·
 [навигация](README.md). Общий анализ прошивки отложен на 16/20.

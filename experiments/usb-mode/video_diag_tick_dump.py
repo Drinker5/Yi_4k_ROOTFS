@@ -25,6 +25,14 @@ COLD_FIELDS = (
 )
 COLD_REJECT = {i: f"a13c{off:04x}" for i, off in enumerate(COLD_FIELDS, 1)}
 COLD_REJECT.update({27: "a06d4788", 28: "transition_guard"})
+PHASE_2756 = {
+    0x27560000: "not_recorded",
+    0x2756D9F8: "before_create",
+    0x2756DA00: "after_create",
+    0x2756DA28: "before_config_vin",
+    0x2756DA30: "after_config_vin",
+    0x27562CEC: "before_liveview_start",
+}
 
 
 def cold_stop_source(tag):
@@ -43,9 +51,9 @@ def cold_stop_source(tag):
 
 
 def decode(log, *, single_boot=False, max_gap=None, expected_rows=None,
-           rec49_outcome=False, rec49_cold=False):
+           rec49_outcome=False, rec49_cold=False, rec49_phase=False):
     """Return bounded modular deltas only under an explicit single-boot assumption."""
-    if rec49_outcome and rec49_cold:
+    if sum((rec49_outcome, rec49_cold, rec49_phase)) > 1:
         raise ValueError("select only one REC49 layout")
     if max_gap is not None and not 0 < max_gap <= U32 >> 1:
         raise ValueError("max_gap must be in 1..2147483647")
@@ -62,12 +70,14 @@ def decode(log, *, single_boot=False, max_gap=None, expected_rows=None,
         if not ROW.fullmatch(row):
             return {"format": "UNKNOWN", "reason": "invalid_row", "offset": offset}
         tick, mask, *values = (int(field, 16) for field in row.split())
-        if rec49_cold:
+        if rec49_cold or rec49_phase:
             stop, start, stamp, *reserved = values
-            if (stamp != 0x27550002 or any(reserved)
+            valid = stamp in PHASE_2756 if rec49_phase else stamp == 0x27550002
+            if (not valid or any(reserved)
                     or (mask not in (0, 33) and mask not in COLD_REJECT)
                     or start not in (0, 0x100, U32)):
-                return {"format": "UNKNOWN", "reason": "invalid_2755r_row", "offset": offset}
+                reason = "invalid_2756r_row" if rec49_phase else "invalid_2755r_row"
+                return {"format": "UNKNOWN", "reason": reason, "offset": offset}
             rows.append({
                 "tick": tick,
                 "empty_check": {0: "UNKNOWN", 33: "accepted"}.get(mask, "rejected"),
@@ -78,6 +88,8 @@ def decode(log, *, single_boot=False, max_gap=None, expected_rows=None,
                 "last_liveview_start": {0: "UNKNOWN", 0x100: "returned_zero",
                                         U32: "returned_minus_one"}[start],
             })
+            if rec49_phase:
+                rows[-1].update(last_phase=PHASE_2756[stamp], phase_word=f"{stamp:08x}")
             continue
         if mask >= (128 if rec49_outcome else 64) or any(
                 value and not (mask & (1 << i)) for i, value in enumerate(values)):
@@ -86,8 +98,9 @@ def decode(log, *, single_boot=False, max_gap=None, expected_rows=None,
 
     result = {"format": "tick_rows", "rows": rows, "timing": "UNKNOWN",
               "series": "UNKNOWN"}
-    if rec49_cold:
-        result.update(layout="rec49-cold", scope="independent last values; no shared attempt ID")
+    if rec49_cold or rec49_phase:
+        result.update(layout="rec49-phase" if rec49_phase else "rec49-cold",
+                      scope="independent last values; no shared attempt ID")
     if expected_rows is not None:
         if len(rows) != expected_rows:
             return {**result, "reason": "unexpected_row_count", "expected_rows": expected_rows}
@@ -170,7 +183,7 @@ def main():
     parser.add_argument("--single-boot", action="store_true")
     parser.add_argument("--max-gap", type=int, help="independently justified bound in ticks")
     parser.add_argument("--expected-rows", type=int, help="length of the planned finite series")
-    parser.add_argument("--layout", choices=("raw", "2753r-early", "rec49-outcome", "rec49-cold"), default="raw",
+    parser.add_argument("--layout", choices=("raw", "2753r-early", "rec49-outcome", "rec49-cold", "rec49-phase"), default="raw",
                         help="non-default layouts require independently identified fresh rows")
     args = parser.parse_args()
     try:
@@ -179,7 +192,8 @@ def main():
                             single_boot=args.single_boot, max_gap=args.max_gap,
                             expected_rows=args.expected_rows,
                             rec49_outcome=args.layout == "rec49-outcome",
-                            rec49_cold=args.layout == "rec49-cold")
+                            rec49_cold=args.layout == "rec49-cold",
+                            rec49_phase=args.layout == "rec49-phase")
     except (OSError, ValueError) as error:
         parser.error(str(error))
     if args.layout == "2753r-early":
