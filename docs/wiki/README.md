@@ -9,25 +9,33 @@
 
 ## Указатель
 
-- [Матрица покрытия и пробелов](coverage.md).
+### USB и видео
+
+- [Карта запуска Webcam](video/README.md), [FIFO](video/start-fifo.md) и [связь с сеансом](video/start-attribution.md).
 - [Видеотракт и границы свидетельств 083–091](video-path.md).
 - [Локальная очередь кадров UVC: producer и consumer](frame-queue.md).
 - [Primary VideoEnc: LiveView методы и start/stop](encoder-control.md).
+- [USB submit: ветви и границы результата](usb-submit.md) и [трасса](evidence/usb-submit-20261219.md).
+- [UVC class: условная регистрация](uvc-class.md) и [свидетельство](evidence/uvc-class-20261219.md).
+- [USB settings: меню, GUI index и отдельный selector writer](ui-settings.md).
+
+### Сенсор и DSP
+
+- [Sensor: таблица IMX377 и configure](sensor-isp.md).
 - [DSP interface: ARM receive и раздельные события state/bitstream](dsp-messages.md).
 - [DSP microcode: контейнер/loader и конкретный блокер формата/ISA](dsp-microcode.md).
 - [Публичные DSP-источники: проверенные ссылки и границы применимости](dsp-public-sources.md).
 - [Проверка OR1K-гипотезы по ucode: LE32 subset, vectors и ограничения](dsp-or1k-hypothesis.md).
-- [USB submit: ветви и границы результата](usb-submit.md) и
-  [переданная трасса](evidence/usb-submit-20261219.md).
-- [UVC class: условная регистрация](uvc-class.md) и
-  [свидетельство](evidence/uvc-class-20261219.md).
+
+### Архитектура, RTOS и загрузка
+
+- [Матрица покрытия и пробелов](coverage.md).
 - [Начальная карта RTOS](rtos-map.md) и
   [переданное свидетельство Ghidra MCP](evidence/rtos-map-initial.md).
 - [Boot RTOS: условная цепочка](boot.md) и
   [статическое свидетельство](evidence/boot-startup-20261219.md).
 - [BLD: отдельный Ghidra import и boot-path; triage остальных payload](bootloader.md).
 - [BST: отдельный Ghidra import, RAM-copy и handoff](bootstrap.md).
-- [USB settings: меню, GUI index и отдельный selector writer](ui-settings.md).
 - [ROMFS: каталог 69 ресурсов и strings.bin](romfs.md).
 - [FW_UP: штатный lifecycle без разбора механизмов проверки пакета](updater.md)
   и [отдельное Ghidra-свидетельство](evidence/updater-20261219.md).
@@ -35,6 +43,9 @@
   [каталог библиотек](libraries.md) и [evidence](evidence/libraries-20261219.md).
 - [Карта системы](system-map.md) и её
   [офлайн-протокол](evidence/system-map-offline-20261219.md).
+
+### Linux, хранение и сеть
+
 - [Модули Linux](linux-modules.md) и
   [измеренный manifest](evidence/linux-modules-20261219.md).
 - [Linux userspace](linux-userspace.md), [команды и границы](evidence/linux-userspace-20261219.md)
@@ -44,7 +55,6 @@
 - [Wi-Fi: задача, restart и командный RPC](network-live.md).
 - [NetFifo RTOS: RPC create и identifier](netfifo-rpc.md);
   [Linux Live IPC в отдельном Ghidra-проекте](linux-live-ipc.md).
-- [Sensor: таблица IMX377 и configure](sensor-isp.md).
 - [Каталог опытов](../experiments.md), [аппаратура](../hardware.md),
   [сборка](../build.md).
 

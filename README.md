@@ -1,5 +1,9 @@
 # Repository of Yi 4k Linux filesystem #
 
+**Z16V13L USB Webcam work:** [Current status and hardware restrictions](docs/current-state.md)
+· [Offline plan](docs/roadmap/video-diagnosis.md) · [Documentation index](docs/README.md).
+The original Linux filesystem instructions below describe the upstream project.
+
 The goal is to optimize / debug Yi 4k Linux filesystem.
 
 **Only Yi 4k (aka Z16V13L****)

@@ -24,9 +24,9 @@ manifest и `instruction-comparison.tsv`: **674/674** слов инструкц�
 совпали с exact raw по соответствующим offsets. Это перенос интерпретации
 только сравниваемых слов; данные, косвенные вызовы и несравнённые области
 так не подтверждаются. Экспорты функций взяты из
-[attempt-boundary](diag-webcam-attempt-boundary-20261220.md) и
+`diag-webcam-attempt-boundary-20261220` ([вывод](../video/start-attribution.md#граница-webcam)) и
 `diag-deferred-shutdown-20261220`, callback — из
-[start-registration](diag-start-registration-contract-20261220.md).
+`diag-start-registration-contract-20261220` ([вывод](../video/start-fifo.md)).
 Старый CFG повторно не дизассемблировался.
 
 ## Setup и guards

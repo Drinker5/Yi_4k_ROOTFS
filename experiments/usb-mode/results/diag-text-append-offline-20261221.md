@@ -39,7 +39,7 @@ worker могут объединиться.
 `test_video_diag_poweroff_dump`, `test_probe_dshow_host_report`).
 Готовность `c:` и worker на камере, дописывание на носителе и
 безопасное завершение I/O аппаратно ещё не проверены.
-[Отдельный SD smoke trigger](../../../docs/wiki/evidence/diag-sd-smoke-trigger-20261221.md)
+[Отдельный SD smoke trigger](../../../docs/diagnostics/known-issues.md#события-и-запись-на-sd)
 не доказан. Новый SHA-256 требует отдельной проверки и разрешения;
 на `J:` ничего не записано.
 
@@ -133,7 +133,7 @@ mtime `YDXJ0006.JPG`, 5283245 байт, SOI/EOI корректны. Дата ф�
 файла самим RTOS; отсутствие новых строк не различит worker и SD.
 Это предложение, не повторный допуск; `J:` не изменялся.
 
-[Цепь старта logger worker](../../../docs/wiki/evidence/diag-2749a-worker-gates-20261221.md)
+[Цепь старта logger worker](../../../docs/diagnostics/known-issues.md#события-и-запись-на-sd)
 дополнена headless-экспортом: штатный путь до logger-init установлен
 условно, есть ранние ветви возврата и отдельные статусы создания/resume.
 Ни одна не подтверждена как причина пробы. Для startup trace остаются

@@ -11,7 +11,7 @@
 
 Использованы ранее сохранённые первичные данные
 `F:\TEMP\opencode\yi-preserved-20261219\diag-native-arm-control\`
-и [контракт штатного caller](diag-native-arm-control-20261220.md).
+и локальный `diag-native-arm-control-20261220.md` ([границы](../../diagnostics/legacy-layouts.md#почему-перешли-к-серии)).
 MCP `get_program_info` вернул `BACKEND_UNAVAILABLE` для
 `127.0.0.1:8482`. Новый изолированный Ghidra-экспорт полного CFG и
 назначенный каталог `diag-shell-command-20261221` не созданы.

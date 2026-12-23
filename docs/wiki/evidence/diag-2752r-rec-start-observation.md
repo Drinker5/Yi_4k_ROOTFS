@@ -72,7 +72,7 @@ guard доказывает проход именно начальной пров
 
 `G=a03d4fc0`; таблица описывает выбранные проверенные фрагменты, не все
 выходы и не runtime состояния. Существующие create/registration/lower-start
-контракты в [diag-start-registration](diag-start-registration-contract-20261220.md)
+контракты в [разборе регистрации](../video/start-attribution.md)
 относятся к marked 2749r и условным ordinary paths: простая проверка
 рёбер выше не переносит их на 2752r как завершённую коррелированную цепь.
 Особенно не отождествлять FIFO output, encoder object и сырой lower status.
